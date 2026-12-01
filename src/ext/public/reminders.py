@@ -265,12 +265,14 @@ class Reminders(Component):
         await self.send(job, message)
 
     @scheduler.handler(LIVE_KIND, retry_delay=dt.timedelta(seconds=30))
-    async def send_live_reminder(self, job: Job[ReminderData]) -> None:
-        """Ping the chatter when the stream started (`run_now` sets `retry_at`); at the expiry, drop it quietly."""
+    async def send_live_reminder(self, job: Job[ReminderData]) -> scheduler.Outcome:
+        """Ping the chatter once when the stream started (`run_now` sets `retry_at`); at the expiry, drop it quietly."""
         if job.retry_at is None:
             logger.info("Stream-start reminder {} expired: the stream didn't start in time.", job.id)
-            return
+            return None
         await self.send(job, f"@{job.data['user_name']} 🔴 the stream is live: {job.data['text']}")
+        # fired before its due time (the expiry), so the scheduler would keep the job for the next stream otherwise
+        return scheduler.STOP
 
     async def send(self, job: Job[ReminderData], message: str) -> None:
         """Send a reminder to the job's channel, as a reply to the message it was set with if that still works."""
