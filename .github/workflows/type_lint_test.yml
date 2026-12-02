@@ -37,7 +37,7 @@ jobs:
       - name: Checkout Dota2Bot's migrations
         uses: actions/checkout@v6
         with:
-          repository: AluBot/Dota2Bot
+          repository: Aluerie/Dota2Bot
           path: .deps/Dota2Bot
           sparse-checkout: migrations
 
