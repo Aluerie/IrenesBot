@@ -22,3 +22,5 @@ build:
 
 sphinx:
   configuration: docs/conf.py
+  # Otherwise a build passes even when the commands fail to import and go missing from the pages.
+  fail_on_warning: true
