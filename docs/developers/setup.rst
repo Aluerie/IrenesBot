@@ -127,6 +127,8 @@ An example of my ``.service`` file is in the repository root folder.
    A good template for ``.service`` files can be found in `gist by @mikeshardmind <https://gist.github.com/mikeshardmind/4c88f17cc607e30be57a27a840fde617>`_. 
    The options are explained pretty well at `freedesktop.org <https://www.freedesktop.org/software/systemd/man/latest/systemd.service.html>`_.
 
+.. _adapter_setup:
+
 🔌 Adapter Setup
 #################
 
@@ -182,21 +184,49 @@ An example of my ``.service`` file is in the repository root folder.
 
       uv run src/main.py --adapter=local
 
-   Now users should be able to visit a link like this
+   Now, while the bot is running, accounts can authorize it by opening these links (logged into the matching account).
+   The bot saves their tokens to the database and subscribes to their EventSub events, no restart needed.
+
+   * **Bot** - the bot's own account (``@IrenesBot``), so it can read and send chat messages, moderate, etc.
+   * **Public** - broadcasters adding the bot to their channels (the same link as in :ref:`how_to_invite`).
+   * **Personal** - my own account (``@Irene_Adler__``): the public scopes plus extras for my personal features.
 
    .. tab-set::
 
       .. tab-item:: Local
 
-         http://localhost:4343/oauth?scopes=channel:bot&force_verify=true
+         Bot:
+
+         .. oauth-link:: bot
+            :adapter: local
+
+         Public:
+
+         .. oauth-link:: public
+            :adapter: local
+
+         Personal:
+
+         .. oauth-link:: personal
+            :adapter: local
 
       .. tab-item:: Ngrok
 
-         https://parrot-thankful-trivially.ngrok-free.app/oauth?scopes=channel:bot&force_verify=true
+         Bot:
 
-   and be able to authorize the bot.
-   Note, to get a proper link with ALL proper scopes - launch the bot in `-s` (`--scopes-only`) mode. 
-   Or use the link provided in the :ref:`how_to_invite` section.
+         .. oauth-link:: bot
+
+         Public:
+
+         .. oauth-link:: public
+
+         Personal:
+
+         .. oauth-link:: personal
+
+   The links are built from the bot's code, so they always ask for the current scopes.
+   You can also print them with ``uv run src/main.py oauth-links``
+   (or ``uv run src/main.py --adapter=local oauth-links`` for the local ones).
 
 ✅ Troubleshooting
 ##################
@@ -204,3 +234,6 @@ An example of my ``.service`` file is in the repository root folder.
 *  If something goes wrong with conduits or permissions - it's likely that running the bot with ``uv run src/main.py --force-subscribe`` will solve the issue.
    The conduits stay alive only for 72 hours. 
    They also don't automatically refresh when adding new permissions (unless I fixed that in the ``core.bot`` module?).
+*  If Helix requests fail with ``401 Missing User OAUTH Token``, the bot has no token for that broadcaster anymore
+   (e.g. it was revoked or failed to refresh). Re-authorize that account with its link from the :ref:`adapter_setup` section.
+   ``--force-subscribe`` doesn't help with this one, it only resets the EventSub conduits.

@@ -27,7 +27,7 @@ from utils import const
 
 from .context import Context
 from .stv_token import load_stv_token, register_stv_token_page
-from .subscriptions import get_oauth_urls, get_user_subscriptions
+from .subscriptions import get_user_subscriptions
 
 if TYPE_CHECKING:
     import datetime as dt
@@ -64,10 +64,15 @@ class Streamer:
 
 
 class AdapterEnum(enum.Enum):
-    """Adapter Enum."""
+    """Where the bot's web adapter is reachable from: only this machine, or the public internet via ngrok."""
 
-    local = enum.auto()
-    remote = enum.auto()
+    local = "http://localhost:4343"
+    remote = "https://parrot-thankful-trivially.ngrok-free.app"
+
+    @property
+    def domain(self) -> str:
+        """Domain the adapter serves its pages (e.g. Twitch OAuth links) at."""
+        return self.value
 
 
 async def _get_profile_image(user: twitchio.PartialUser) -> str | None:
@@ -96,7 +101,6 @@ class Bot(BotBase, commands.AutoBot):
         session: ClientSession,
         pool: PoolTypedWithAny,
         subscriptions: list[eventsub.SubscriptionPayload],
-        scopes_only: bool,
         force_subscribe: bool,
         adapter_enum: AdapterEnum,
         is_subset_mode: bool,
@@ -112,8 +116,6 @@ class Bot(BotBase, commands.AutoBot):
             PoolTypedWithAny
         subscriptions
             list[eventsub.SubscriptionPayload],
-        scopes_only
-            bool
         force_subscribe
             bool
         adapter_enum
@@ -124,12 +126,10 @@ class Bot(BotBase, commands.AutoBot):
         is_test_account
             bool
         """
+        self.domain: str = adapter_enum.domain
         if adapter_enum is AdapterEnum.local:
-            self.domain = "http://localhost:4343"
             adapter = None
         else:
-            # AdapterEnum.remote
-            self.domain = "https://parrot-thankful-trivially.ngrok-free.app"
             adapter = StarletteAdapter(
                 host="0.0.0.0",  # ruff: ignore[hardcoded-bind-all-interfaces]
                 domain=self.domain,
@@ -170,7 +170,6 @@ class Bot(BotBase, commands.AutoBot):
         )
         self.session: ClientSession = session
         self.pool: PoolTypedWithAny = pool
-        self.scopes_only: bool = scopes_only
         # Components register their job handlers when they are added (see `add_component`);
         # the scheduler starts running jobs in `setup_hook`.
         self.scheduler: Scheduler = Scheduler(pool, on_error=self.on_scheduler_error)
@@ -341,25 +340,15 @@ class Bot(BotBase, commands.AutoBot):
 
         TwitchIO OAuth Tokens Magic
         ---------------------------
-        In order to get the required oath tokens into the database when running the bot
-        for the first time (or after adding extra scopes):
-            1. Run the bot with `uv run main.py -s`;
-            2. Click generated links using proper accounts:
+        To get the required OAuth tokens into the database (first launch, new scopes, or a revoked token):
+            1. Run the bot as usual, so its web adapter serves the `/oauth` route;
+            2. Get the links with `uv run src/main.py oauth-links` (or from the docs) and open each one
+               logged into the proper account:
                 * bot - bot account (@IrenesBot)
                 * personal - my own account
                 * public - public accounts
-            3. The bot will update the tokens in the database automatically;
-            4. Run the bot normally (with `uv run main.py`).
-
+            3. The bot saves the tokens to the database and subscribes to the account's EventSub events.
         """
-        if self.scopes_only:
-            msg = (
-                "Scopes Only Mode: print oauth urls and start the bot in adapter-only mode (no modules enabled).\n"
-                f"{get_oauth_urls(self.domain)}"
-            )
-            logger.warning(msg)
-            return
-
         await load_stv_token(self)
         # jobs of kinds without a handler just wait, and nothing runs before the bot is ready
         await self.scheduler.start(wait_until=self.wait_until_ready)

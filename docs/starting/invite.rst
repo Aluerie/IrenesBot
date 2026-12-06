@@ -14,8 +14,8 @@
 Use this link:
 
 .. highlights::
-    
-    https://parrot-thankful-trivially.ngrok-free.app/oauth?scopes=channel:bot+channel:read:redemptions+channel:manage:redemptions+channel:manage:moderators&force_verify=true
+
+    .. oauth-link:: public
 
 Yes, I'm sorry - I know the link looks ugly and the host ``parrot-thankful-trivially.ngrok-free.app`` looks suspicious as hell, 
 but I don't really care to pay money to get a proper domain name (see how it says "free").
@@ -68,5 +68,3 @@ Thanks for adding the bot.
 
     If I add more public features or if you ask me to add some feature - I might add more permissions to the link. 
     In that case you will have to reauthorize the bot order to have access to the new features.
-
-.. _invite_link: https://parrot-thankful-trivially.ngrok-free.app/oauth?scopes=channel:bot+channel:read:redemptions+channel:manage:redemptions&force_verify=true

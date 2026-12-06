@@ -28,7 +28,7 @@ TwitchIO  Docs
 from __future__ import annotations
 
 import copy
-from typing import TYPE_CHECKING, TypedDict
+from typing import TYPE_CHECKING, Literal, TypedDict
 
 import twitchio
 from twitchio import eventsub
@@ -127,33 +127,20 @@ async def get_eventsub_subscriptions(
     return subscriptions
 
 
-def get_oauth_urls(domain: str) -> str:
-    """Get all oauth urls.
+type OAuthAccount = Literal["bot", "public", "personal"]
+"""The kind of Twitch account an OAuth link is for."""
 
-    In order to add the bot to their channels - users need to authorize the bot via twitch oauth link with proper
-    scopes. This is required for Twitch Eventsub events and API requests (such as helix) to work an overall a
-    standard permissions kinda system.
 
-    Currently, I divide the bot's feature set into 2 categories:
-    * Public - for general public, features ready and useful for general public.
-    * Personal - that are only used by me, and they need some extra scopes.
-    So public features need a set of scopes for broadcasters to allow. Personal features extend that so Irene needs to
-    allow extra scopes so that's a 2nd set of scopes.
+def get_oauth_scopes() -> dict[OAuthAccount, twitchio.Scopes]:
+    """Get the scopes each kind of account should authorize the bot with.
 
-    The way twitch bot development works is that the developers also need to authorize the bot's account with
-    bot-user-related scopes. That's a 3rd set of scopes.
+    Users need to authorize the bot via Twitch OAuth link with proper scopes, so EventSub events and
+    Helix API requests work for their channels. There are three sets of scopes:
 
-    This functions prints authorization links for all these 3 sets of scopes:
-    * public - for public broadcasters to use;
-    * personal - for irene only;
-    * bot - for irene to authorize the bot account with;
-
-    Parameters
-    ----------
-    domain
-        Callback domain to use for the oauth. Either localhost or a public domain where a web-app is running.
+    * bot - the bot's own account (@IrenesBot) authorizes these, e.g. to read and send chat messages;
+    * public - broadcasters that add the bot authorize these for the public features;
+    * personal - Irene authorizes these: the public scopes plus some extras for her personal features.
     """
-    # BOT SCOPES - developers should authorize the bot's account with these.
     bot_scopes = twitchio.Scopes(
         user_read_chat=True,
         user_write_chat=True,
@@ -164,26 +151,32 @@ def get_oauth_urls(domain: str) -> str:
         moderator_manage_banned_users=True,
         clips_edit=True,
     )
-    # PUBLIC SCOPES - general public should authorize with these.
     public_scopes = twitchio.Scopes(
         channel_bot=True,
         channel_read_redemptions=True,
         channel_manage_redemptions=True,
         channel_manage_moderators=True,
     )
-    # PERSONAL SCOPES - Irene should authorize with these because of extra personal features.
     personal_scopes = copy.deepcopy(public_scopes)
-    personal_scopes.channel_edit_commercial = True
     personal_scopes.channel_edit_commercial = True
     personal_scopes.channel_moderate = True
     personal_scopes.channel_manage_broadcast = True
     personal_scopes.channel_read_subscriptions = True
 
-    return "\n".join(
-        f"{title}\n{domain}/oauth?scopes={scopes.urlsafe(unquote=True)}&force_verify=true"
-        for scopes, title in (
-            (bot_scopes, "🤖🤖🤖 BOT OAUTH LINK: 🤖🤖🤖"),
-            (public_scopes, "🌈🌈🌈 PUBLIC OAUTH LINK: 🌈🌈🌈"),
-            (personal_scopes, "🎬🎬🎬 PERSONAL OAUTH LINK: 🎬🎬🎬"),
-        )
-    )
+    return {"bot": bot_scopes, "public": public_scopes, "personal": personal_scopes}
+
+
+def get_oauth_urls(domain: str) -> dict[OAuthAccount, str]:
+    """Get the OAuth links each kind of account should authorize the bot with.
+
+    Parameters
+    ----------
+    domain
+        Domain of the bot's web adapter that serves the `/oauth` route and Twitch's callback,
+        e.g. `http://localhost:4343` or the bot's public ngrok URL.
+    """
+    # `Scopes.urlsafe()` joins them in set order, which changes between runs, so sort them for links that stay the same.
+    return {
+        account: f"{domain}/oauth?scopes={'+'.join(sorted(scopes))}&force_verify=true"
+        for account, scopes in get_oauth_scopes().items()
+    }

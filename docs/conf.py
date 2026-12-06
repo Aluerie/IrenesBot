@@ -91,6 +91,7 @@ extensions = [
     "sphinx_design",
     "sphinx_iconify",
     "chat_command",
+    "oauth_link",
     "sphinx_copybutton",
     "sphinx_togglebutton",
     "translate_lang_table"

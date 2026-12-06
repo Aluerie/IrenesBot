@@ -76,10 +76,10 @@ ride:  # Run (ride) the bot with all components
 	uv run src/main.py --adapter=local --test-account
 
 
-.PHONY: scopes
-.SILENT: scopes
-scopes:  # Run the bot in the scopes-only mode
-	uv run src/main.py --subset-mode --adapter=local --test-account --scopes-only
+.PHONY: oauth
+.SILENT: oauth
+oauth:  # Print the OAuth links for the local adapter, to open while "make run" or "make ride" is running
+	uv run src/main.py --adapter=local oauth-links
 
 
 ##@ Linters, type-checkers, formatters and tests

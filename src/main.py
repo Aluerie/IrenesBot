@@ -19,7 +19,7 @@ import aiohttp
 import click
 
 from config import env
-from core import AdapterEnum, Bot, get_eventsub_subscriptions
+from core import AdapterEnum, Bot, get_eventsub_subscriptions, get_oauth_urls
 from shared import runtime, ut
 from shared.concepts import db, logs
 
@@ -50,7 +50,6 @@ ASCII_STARTING_UP_ART = r"""
 
 async def start_the_bot(
     *,
-    scopes_only: bool,
     force_subscribe: bool,
     adapter_enum: AdapterEnum,
     is_subset_mode: bool,
@@ -70,7 +69,6 @@ async def start_the_bot(
                 session=session,
                 pool=pool,
                 subscriptions=await get_eventsub_subscriptions(pool, test_account=is_test_account),
-                scopes_only=scopes_only,
                 force_subscribe=force_subscribe,
                 adapter_enum=adapter_enum,
                 is_subset_mode=is_subset_mode,
@@ -84,17 +82,6 @@ async def start_the_bot(
 
 @click.group(invoke_without_command=True, options_metavar="[options]")
 @click.pass_context
-@click.option(
-    "--scopes-only",
-    "-s",
-    is_flag=True,
-    default=False,  # usual default: False ✅
-    help=(
-        "Launches the bot without any functionality except for Auth Token management."
-        "This also show OATH urls with scopes for a bot account, the bot owner and broadcasters to authorize with."
-        "The bot will add their tokens to the database upon authorization thanks to Auth Token management being on."
-    ),
-)
 @click.option(
     "--force-subscribe",
     "-f",
@@ -133,13 +120,13 @@ async def start_the_bot(
 def launch(
     click_ctx: click.Context,
     *,
-    scopes_only: bool,
     force_subscribe: bool,
     adapter: AdapterEnum,
     subset_mode: bool,
     test_account: bool,
 ) -> None:
     """Launch the bot."""
+    click_ctx.obj = adapter
     if click_ctx.invoked_subcommand is None:
         with logs.setup_logging(
             starting_up_art=ASCII_STARTING_UP_ART,
@@ -148,7 +135,6 @@ def launch(
                 ut.run(
                     runtime.run_until_sigterm(
                         start_the_bot(
-                            scopes_only=scopes_only,
                             force_subscribe=force_subscribe,
                             adapter_enum=adapter,
                             is_subset_mode=subset_mode,
@@ -160,6 +146,18 @@ def launch(
                 print("Aborted! The bot was interrupted with `KeyboardInterrupt`!")  # ruff: ignore[print]
             except asyncio.CancelledError:
                 print("Aborted! The bot was interrupted with `asyncio.CancelledError`!")  # ruff: ignore[print]
+
+
+@launch.command(name="oauth-links")
+@click.pass_obj
+def oauth_links(adapter: AdapterEnum) -> None:
+    """Print the OAuth links for the bot, public and personal accounts, then exit.
+
+    Open a link logged into the matching account while the bot is running with the same `--adapter`:
+    the bot saves the new token and subscribes to the account's EventSub events.
+    """
+    for account, url in get_oauth_urls(adapter.domain).items():
+        click.echo(f"{account}:\n{url}\n")
 
 
 if __name__ == "__main__":
