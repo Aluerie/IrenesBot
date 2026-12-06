@@ -323,14 +323,14 @@ class UserEmoteConverter(commands.Converter[PartialEmote]):
 #############################################################################################################################
 
 
-class StvFlags(commands.FlagConverter, prefix="--", delimiter=" ", case_insensitive=True):
-    """Base flag converter for 7TV commands: POSIX-like ``--flag value`` syntax."""
+class StvFlags(commands.FlagConverter, prefix=("--", "-"), delimiter=" ", case_insensitive=True):
+    """Base flag converter for 7TV commands: POSIX-like ``--flag value`` (or ``-flag value``) syntax."""
 
 
 class RewardCreateFlags(StvFlags):
     """Flags for ``!7tv <reward> create`` commands."""
 
-    recreate: bool = False
+    recreate: bool = commands.flag(aliases=["r"], default=False)
     cost: int | None = None
     title: str | None = None
 
@@ -885,6 +885,7 @@ class SevenTVPublic(Component):
         ----------
         --recreate
             Optional switch. Delete the old reward known to the bot (if any) and create a new one.
+            Short version: ``-r``.
         --cost
             Optional, the reward's cost in channel points. Defaults to 10.
         --title
@@ -1025,6 +1026,7 @@ class SevenTVPublic(Component):
         ----------
         --recreate
             Optional switch. Delete the old reward known to the bot (if any) and create a new one.
+            Short version: ``-r``.
         --cost
             Optional, the reward's cost in channel points. Defaults to 10.
         --title
@@ -1629,6 +1631,7 @@ class SevenTVPublic(Component):
         ----------
         --recreate
             Optional switch. Delete the old reward known to the bot (if any) and create a new one.
+            Short version: ``-r``.
         --cost
             Optional, the reward's cost in channel points. Defaults to 10.
         --title

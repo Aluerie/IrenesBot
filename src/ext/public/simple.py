@@ -43,15 +43,15 @@ class LanguageConverter(commands.Converter[str]):
         raise errors.BadUserInputError(msg)
 
 
-class TranslateFlags(commands.FlagConverter, prefix="--", delimiter=" ", case_insensitive=True):
+class TranslateFlags(commands.FlagConverter, prefix=("--", "-"), delimiter=" ", case_insensitive=True):
     """Flags for ``!translate``."""
 
     text: str = commands.flag(positional=True, default="")
-    to: str = commands.flag(converter=LanguageConverter, default="en")
-    from_: str = commands.flag(name="from", converter=LanguageConverter, default="auto")
+    to: str = commands.flag(aliases=["t"], converter=LanguageConverter, default="en")
+    from_: str = commands.flag(name="from", aliases=["f"], converter=LanguageConverter, default="auto")
 
 
-class ClipFlags(commands.FlagConverter, prefix="--", delimiter=" ", case_insensitive=True):
+class ClipFlags(commands.FlagConverter, prefix=("--", "-"), delimiter=" ", case_insensitive=True):
     """Flags for ``!clip``."""
 
     title: str | None = commands.flag(positional=True)
@@ -72,13 +72,14 @@ class Simple(Component):
             Optional, the title of the clip. Twitch picks a default title if not provided.
         --duration
             Optional, the length of the clip in seconds, from 5 to 60. Twitch uses 30 if not provided.
-            Short alias: ``--d``.
+            Short version: ``-d``.
 
         Examples
         --------
         * ``!clip``
         * ``!clip what a play``
         * ``!clip what a play --duration 15``
+        * ``!clip what a play -d 15``
         """
         # TODO: try to experiment with edit_url
         if flags.duration is not None and not 5 <= flags.duration <= 60:
@@ -152,8 +153,10 @@ class Simple(Component):
             The text to translate. Can be omitted when replying to a message.
         --from
             Optional, the language of the text. If not provided then the bot autodetects it.
+            Short version: ``-f``.
         --to
             Optional, the language to translate into. Defaults to ``en`` (English).
+            Short version: ``-t``.
 
             The languages (for both ``--to`` and ``--from``) can be given as a 2-letter code
             (some languages use 3 letters though), e.g. ``fr`` for French, ``de`` for German,
@@ -168,6 +171,7 @@ class Simple(Component):
         * ``!translate Je t'aime``
         * ``!translate Ich liebe dich --to fr``
         * ``!translate i love you --to french --from en``
+        * ``!translate i love you -t fr -f en``
         * ``!translate`` (but as a reply to somebody's message "Hola te amo")
         """
         text = ctx.message.reply.parent_message_body if ctx.message.reply else flags.text
