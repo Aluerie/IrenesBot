@@ -736,7 +736,7 @@ requires-dist = [
     { name = "pygit2" },
     { name = "python-dateutil", specifier = ">=2.9.0.post0" },
     { name = "steamio", git = "https://github.com/Aluerie/steam.py?rev=main" },
-    { name = "twitchio", extras = ["starlette"], git = "https://github.com/PythonistaGuild/TwitchIO.git?rev=main" },
+    { name = "twitchio", extras = ["starlette"], git = "https://github.com/Aluerie/TwitchIO.git?rev=main" },
     { name = "tzdata", specifier = ">=2026.6" },
     { name = "uvloop", marker = "sys_platform == 'linux'" },
     { name = "websockets" },
@@ -1783,8 +1783,8 @@ wheels = [
 
 [[package]]
 name = "twitchio"
-version = "3.3.3"
-source = { git = "https://github.com/PythonistaGuild/TwitchIO.git?rev=main#7340b19b100bcb263c43f751625b4488e5825872" }
+version = "3.4.0a2083"
+source = { git = "https://github.com/Aluerie/TwitchIO.git?rev=main#6dab5b18da94af63ed40290b9d14fe896d40aca4" }
 dependencies = [
     { name = "aiohttp" },
 ]

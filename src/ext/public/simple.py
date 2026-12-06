@@ -6,7 +6,7 @@ from __future__ import annotations
 
 import datetime as dt
 import random
-from typing import TYPE_CHECKING, Annotated, TypedDict
+from typing import TYPE_CHECKING, TypedDict, override
 
 import twitchio  # ruff: ignore[typing-only-third-party-import]
 from twitchio.ext import commands
@@ -14,7 +14,6 @@ from twitchio.ext import commands
 from core import Component
 from shared import errors, globs, translate
 from utils import const, guards
-from utils.converters import TranslateArguments, TranslateConverter
 
 if TYPE_CHECKING:
     from core import Bot, Context
@@ -28,30 +27,70 @@ if TYPE_CHECKING:
 __all__ = ("Simple",)
 
 
+class LanguageConverter(commands.Converter[str]):
+    """Convert a language code or English language name, e.g. ``fr`` or ``French``, to a language code."""
+
+    @override
+    async def convert(self, ctx: Context, arg: str) -> str:  # ty: ignore[invalid-method-override]
+        """Convert ``arg`` to a language code supported by Google Translate."""
+        language = arg.strip().lower()
+        if language in translate.LANGUAGES:
+            return language
+        for code, name in translate.LANGUAGES.items():
+            if name.lower() == language:
+                return code
+        msg = f'Unknown language "{arg}". See !languages for the list of language codes.'
+        raise errors.BadUserInputError(msg)
+
+
+class TranslateFlags(commands.FlagConverter, prefix="--", delimiter=" ", case_insensitive=True):
+    """Flags for ``!translate``."""
+
+    text: str = commands.flag(positional=True, default="")
+    to: str = commands.flag(converter=LanguageConverter, default="en")
+    from_: str = commands.flag(name="from", converter=LanguageConverter, default="auto")
+
+
+class ClipFlags(commands.FlagConverter, prefix="--", delimiter=" ", case_insensitive=True):
+    """Flags for ``!clip``."""
+
+    title: str | None = commands.flag(positional=True)
+    duration: float | None = commands.flag(aliases=["d"])
+
+
 class Simple(Component):
     """Meta commands."""
 
     @guards.is_online()
     @commands.command()
-    async def clip(self, ctx: Context, *, title: str | None = None) -> None:
-        """Create a clip."""
-        # TODO: include `duration` argument
-        # I guess we have to use some regex converter cause twitchio doesnt have duration = None, *, title: str support
+    async def clip(self, ctx: Context, *, flags: ClipFlags) -> None:
+        """Create a clip.
+
+        Parameters
+        ----------
+        <title>
+            Optional, the title of the clip. Twitch picks a default title if not provided.
+        --duration
+            Optional, the length of the clip in seconds, from 5 to 60. Twitch uses 30 if not provided.
+            Short alias: ``--d``.
+
+        Examples
+        --------
+        * ``!clip``
+        * ``!clip what a play``
+        * ``!clip what a play --duration 15``
+        """
         # TODO: try to experiment with edit_url
-        clip = await ctx.broadcaster.create_clip(token_for=const.UserID.Bot, title=title)
+        if flags.duration is not None and not 5 <= flags.duration <= 60:
+            msg = "Clip duration must be between 5 and 60 seconds."
+            raise errors.BadUserInputError(msg)
+        clip = await ctx.broadcaster.create_clip(
+            token_for=const.UserID.Bot,
+            title=flags.title,
+            duration=flags.duration,
+        )
         await ctx.send(f"clips.twitch.tv/{clip.id}")
         # await ctx.send(f"Editing Link: {clip.edit_url}")
-
-    @clip.error
-    async def clip_error(self, payload: commands.CommandErrorPayload) -> None:
-        """Error handler for !clip command."""
-        error = payload.exception
-        if isinstance(error, ValueError):
-            # clip duration is bad value
-            await payload.context.send(str(error))
-            return
-        # Unresolved
-        raise error
 
     @commands.command(name="coin-flip")
     async def coin_flip(self, ctx: Context) -> None:
@@ -96,16 +135,9 @@ class Simple(Component):
         who = user or ctx.author
         await ctx.send(f"Twitch ID for {who.mention}: {who.id} {const.Stv.donkDetective}")
 
-    TRANSLATE_ARGUMENT_DEFAULT = TranslateArguments("")
-
     @commands.cooldown(rate=1, per=dt.timedelta(seconds=5), key=commands.BucketType.channel)
     @commands.command()
-    async def translate(
-        self,
-        ctx: Context,
-        *,
-        translate_arguments: Annotated[TranslateArguments, TranslateConverter] = TRANSLATE_ARGUMENT_DEFAULT,
-    ) -> None:
+    async def translate(self, ctx: Context, *, flags: TranslateFlags) -> None:
         """Translate given text.
 
         Uses Google Translate.
@@ -116,15 +148,16 @@ class Simple(Component):
 
         Parameters
         ----------
-        translate_arguments
-            The formatting for this argument: ``<text_to_translate> --to <target_language> --from <source_language>``.
-            Both flag arguments (``--to`` and ``--from``) are optional.
+        <text>
+            The text to translate. Can be omitted when replying to a message.
+        --from
+            Optional, the language of the text. If not provided then the bot autodetects it.
+        --to
+            Optional, the language to translate into. Defaults to ``en`` (English).
 
-            * By default, ``--to <target_language>`` is assumed to be ``en`` (English).
-            * If ``--from <source_language>`` is not provided then the bot autodetect the used language.
-
-            The languages needs to be passed as a 2-letters code (some languages use 3 letters though),
-            e.g. ``fr`` for French, ``de`` for German.
+            The languages (for both ``--to`` and ``--from``) can be given as a 2-letter code
+            (some languages use 3 letters though), e.g. ``fr`` for French, ``de`` for German,
+            or as an English name, e.g. ``french``.
             You can see the list of supported languages with ``!languages`` command or in the table below.
 
             .. language-table::
@@ -134,18 +167,18 @@ class Simple(Component):
         --------
         * ``!translate Je t'aime``
         * ``!translate Ich liebe dich --to fr``
-        * ``!translate  i love you --to fr --from en``
+        * ``!translate i love you --to french --from en``
         * ``!translate`` (but as a reply to somebody's message "Hola te amo")
         """
-        text = ctx.message.reply.parent_message_body if ctx.message.reply else translate_arguments.text
+        text = ctx.message.reply.parent_message_body if ctx.message.reply else flags.text
         if not text:
             msg = "You need to provide text to translate"
             raise errors.RespondWithError(msg)
 
         result = await translate.translate(
             text,
-            source_language=translate_arguments.from_,
-            target_language=translate_arguments.to,
+            source_language=flags.from_,
+            target_language=flags.to,
             session=self.bot.session,
         )
         answer = f"{const.Stv.ApuBritish} [{result.source_language} to {result.target_language}] {result.translated}"
@@ -155,7 +188,7 @@ class Simple(Component):
     async def languages(self, ctx: Context) -> None:
         """Get list of supported languages for the ``!translate`` command.
 
-        The language codes from this command are supposed to be used in ``to:``, ``from:`` argument flags of the said
+        The language codes from this command are supposed to be used in ``--to``, ``--from`` flags of the said
         command.
         """
         answer = f"{const.Stv.ApuBritish} Supported languages: {' '.join(translate.LANGUAGES)}"

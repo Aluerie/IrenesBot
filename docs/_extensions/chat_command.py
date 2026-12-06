@@ -20,6 +20,11 @@ if TYPE_CHECKING:
 log = getLogger(__name__)
 
 
+def is_flag_converter(annotation: Any) -> bool:
+    """Whether a command parameter's annotation is a ``commands.FlagConverter`` subclass."""
+    return isinstance(annotation, type) and hasattr(annotation, "__commands_is_flag__")
+
+
 PREFIX = "!"
 
 GUARD_NOTE_MAPPING = {
@@ -52,9 +57,28 @@ class ChatCommandDocumenter(MethodDocumenter):
             "-" * len(command_name),
         )
 
+    @staticmethod
+    def _flags_syntax(converter: type[commands.FlagConverter]) -> str:
+        """Usage syntax of a flag converter, e.g. ``<text> [--to <to>] [--recreate]``."""
+        prefix: str = converter.__commands_flag_prefix__
+        delimiter: str = converter.__commands_flag_delimiter__
+        positional: list[str] = []
+        others: list[str] = []
+        for flag in converter.get_flags().values():
+            if flag.positional:
+                positional.append(f"<{flag.name}>")
+                continue
+            text = f"{prefix}{flag.name}" if flag.switch else f"{prefix}{flag.name}{delimiter}<{flag.name}>"
+            others.append(text if flag.required else f"[{text}]")
+        return " ".join(positional + others)
+
     def _add_syntax(self, cmd: commands.Command[Any, Any]) -> None:
         command_name = f"{PREFIX}{cmd.qualified_name}"
-        params = " " + " ".join(f"<{param}>" for param in cmd.parameters) if cmd.parameters else ""
+        parts = [
+            self._flags_syntax(param.annotation) if is_flag_converter(param.annotation) else f"<{name}>"
+            for name, param in cmd.parameters.items()
+        ]
+        params = " " + " ".join(part for part in parts if part) if parts else ""
         self._emit(
             ".. code-block::",
             "   :caption: Usage Syntax",
@@ -126,7 +150,9 @@ class ChatCommandDocumenter(MethodDocumenter):
         ]
         for param in doc["Parameters"]:
             first, *rest = param.desc or [""]
-            lines.append(f"   * ``<{param.name}>`` - {first}")
+            # Flags are documented as ``--flag``, positional flags as ``<name>``: show those names as they are.
+            name = param.name if param.name.startswith(("-", "<")) else f"<{param.name}>"
+            lines.append(f"   * ``{name}`` - {first}")
             lines.extend(f"     {line}" for line in rest)
             lines.append("")
         self._emit(*lines)

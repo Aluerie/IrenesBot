@@ -319,6 +319,37 @@ class UserEmoteConverter(commands.Converter[PartialEmote]):
 
 
 #############################################################################################################################
+# FLAGS
+#############################################################################################################################
+
+
+class StvFlags(commands.FlagConverter, prefix="--", delimiter=" ", case_insensitive=True):
+    """Base flag converter for 7TV commands: POSIX-like ``--flag value`` syntax."""
+
+
+class RewardCreateFlags(StvFlags):
+    """Flags for ``!7tv <reward> create`` commands."""
+
+    recreate: bool = False
+    cost: int | None = None
+    title: str | None = None
+
+
+class CycleSettingsFlags(StvFlags):
+    """Flags for ``!7tv cycle settings``."""
+
+    emote_limit: int | None = commands.flag(name="limit", aliases=["emote-limit", "emote_limit"])
+
+
+class BlacklistSettingsFlags(StvFlags):
+    """Flags for ``!7tv blacklist settings``."""
+
+    days: int | None = None
+    hours: int | None = None
+    remove_only: bool | None = commands.flag(name="remove-only", aliases=["remove_only"])
+
+
+#############################################################################################################################
 # GUARDS
 #############################################################################################################################
 
@@ -720,20 +751,19 @@ class SevenTVPublic(Component):
         reward: Reward,
         reward_title: str,
         reward_prompt: str,
-        recreate: str,
+        flags: RewardCreateFlags,
     ) -> str:
         """Create reward helper."""
         await self.validate_editor_status(ctx)
         # Validate arguments
-        recreate_flag = recreate == "--recreate"
-        if recreate and not recreate_flag:
-            # TODO: wait for twitchio flag converters
-            msg = "Only '--recreate' flag is currently supported; did you make a typo?"
-            raise errors.RespondWithError(msg)
-
+        reward_title = flags.title or reward_title
+        reward_cost = 10 if flags.cost is None else flags.cost
         if len(reward_title) > 45:
             msg = "Custom reward title is not allowed to be more than 45 characters"
-            raise ValueError(msg)
+            raise errors.BadUserInputError(msg)
+        if reward_cost < 1:
+            msg = "Custom reward cost must be at least 1"
+            raise errors.BadUserInputError(msg)
         if len(reward_prompt) > 200:
             msg = "Custom reward prompt is not allowed to be more than 200 characters"
             raise ValueError(msg)
@@ -743,7 +773,7 @@ class SevenTVPublic(Component):
 
         # Validate database data
         if old_reward_id is not None:
-            if not recreate_flag:
+            if not flags.recreate:
                 msg = (
                     f"The bot's database already has information about {reward.name} channel points reward "
                     "for this channel;"
@@ -770,7 +800,7 @@ class SevenTVPublic(Component):
 
         custom_reward = await ctx.broadcaster.create_custom_reward(
             title=reward_title,
-            cost=10,
+            cost=reward_cost,
             prompt=reward_prompt,
         )
         query = f"""
@@ -835,10 +865,9 @@ class SevenTVPublic(Component):
         """
         await ctx.group_default_response()
 
-    # TODO: Wait for FlagConverter
     @guards.is_broadcaster_or_dev()
     @stv_permanent.command(name="create")
-    async def stv_permanent_create(self, ctx: Context, recreate: str = "") -> None:
+    async def stv_permanent_create(self, ctx: Context, *, flags: RewardCreateFlags) -> None:
         """Create 'Add Permanent Emote' channel points reward.
 
         The bot will listen to the redemptions of this reward and process them to add permanent 7tv emotes.
@@ -852,6 +881,20 @@ class SevenTVPublic(Component):
 
           Example: "https://7tv.app/emotes/01FP8TR8G8000EJT2EVEY3JQTF smh" will add the "MinaSmh" emote as "smh".
 
+        Parameters
+        ----------
+        --recreate
+            Optional switch. Delete the old reward known to the bot (if any) and create a new one.
+        --cost
+            Optional, the reward's cost in channel points. Defaults to 10.
+        --title
+            Optional, the reward's title, up to 45 characters. Defaults to "Add 7TV emote".
+
+        Examples
+        --------
+        * ``!7tv permanent create``
+        * ``!7tv permanent create --recreate``
+        * ``!7tv permanent create --cost 5000 --title Add a new emote``
         """
         await self.create_custom_reward_helper(
             ctx,
@@ -861,7 +904,7 @@ class SevenTVPublic(Component):
                 "Give me a 7TV emote link or emote ID. Optionally, type an emote alias. "
                 'Example: "https://7tv.app/emotes/01FP8TR8G8000EJT2EVEY3JQTF SMH"'
             ),
-            recreate=recreate,
+            flags=flags,
         )
 
     @stv_permanent.command(name="status")
@@ -964,10 +1007,9 @@ class SevenTVPublic(Component):
         """
         await ctx.group_default_response()
 
-    # TODO: Wait for FlagConverter
     @guards.is_broadcaster_or_dev()
     @stv_cycle.command(name="create")
-    async def stv_cycle_create(self, ctx: Context, recreate: str = "") -> None:
+    async def stv_cycle_create(self, ctx: Context, *, flags: RewardCreateFlags) -> None:
         """Create 'Add Cycle Emote' channel points reward, redeems for which will be and process to add/remove emotes.
 
         A few notes about the created channel points reward:
@@ -978,6 +1020,22 @@ class SevenTVPublic(Component):
         * If ``<emote_alias>`` is also provided then the specified emote will be added with an alias.
 
           Example: "https://7tv.app/emotes/01FP8TR8G8000EJT2EVEY3JQTF smh" will add the "MinaSmh" emote as "smh".
+
+        Parameters
+        ----------
+        --recreate
+            Optional switch. Delete the old reward known to the bot (if any) and create a new one.
+        --cost
+            Optional, the reward's cost in channel points. Defaults to 10.
+        --title
+            Optional, the reward's title, up to 45 characters.
+            Defaults to "Add 7TV emote (limited slots, old cycle out)".
+
+        Examples
+        --------
+        * ``!7tv cycle create``
+        * ``!7tv cycle create --recreate``
+        * ``!7tv cycle create --cost 5000 --title Add a temporary emote``
         """
         await self.create_custom_reward_helper(
             ctx,
@@ -987,7 +1045,7 @@ class SevenTVPublic(Component):
                 "Give me a 7TV emote link or emote ID. Optionally, type an emote alias. "
                 'Example: "https://7tv.app/emotes/01FP8TR8G8000EJT2EVEY3JQTF SMH"'
             ),
-            recreate=recreate,
+            flags=flags,
         )
 
     @stv_cycle.command(name="status")
@@ -1016,21 +1074,25 @@ class SevenTVPublic(Component):
         ])
         await ctx.send(f"{status} {self.EMOTE}")
 
-    # TODO: Wait for FlagConverter
     @is_broadcaster_dev_or_editor()
     @stv_cycle.command(name="settings")
-    async def stv_cycle_settings(self, ctx: Context, emote_limit: int | None = None) -> None:
+    async def stv_cycle_settings(self, ctx: Context, *, flags: CycleSettingsFlags) -> None:
         """Change 'Add Cycle Emote' channel points reward's settings.
 
         Parameters
         ----------
-        emote_limit
+        --limit
             Integer, emote limit setting. When total amount of cycle emote becomes more than this number,
             the bot will have to start deleting the oldest cycle emotes.
             When reward is initially created - this equals 10).
             Lowering the limit doesn't trim current 'Add Cycle Emote' emotes pool until the next redemption due
             implementation specifics.
+
+        Examples
+        --------
+        * ``!7tv cycle settings --limit 15``
         """
+        emote_limit = flags.emote_limit
         if all(arg is None for arg in (emote_limit,)):
             msg = "You need to input at least one of the settings"
             raise errors.RespondWithError(msg)
@@ -1550,10 +1612,9 @@ class SevenTVPublic(Component):
         """
         await ctx.group_default_response()
 
-    # TODO: Wait for FlagConverter
     @guards.is_broadcaster_or_dev()
     @stv_blacklist.command(name="create")
-    async def stv_blacklist_create(self, ctx: Context, recreate: str = "") -> None:
+    async def stv_blacklist_create(self, ctx: Context, *, flags: RewardCreateFlags) -> None:
         """Create 'Blacklist/Remove Emote' channel points reward.
 
         A few notes:
@@ -1563,6 +1624,21 @@ class SevenTVPublic(Component):
           :ref:`channel_points_reward_tips`.
         * The created channel points reward accepts emote links, emote ids and emote names in its user input.
           If emote name was provided then the bot will search for a match within the broadcaster's cycling emotes.
+
+        Parameters
+        ----------
+        --recreate
+            Optional switch. Delete the old reward known to the bot (if any) and create a new one.
+        --cost
+            Optional, the reward's cost in channel points. Defaults to 10.
+        --title
+            Optional, the reward's title, up to 45 characters. Defaults to "Remove and blacklist 7TV emote".
+
+        Examples
+        --------
+        * ``!7tv blacklist create``
+        * ``!7tv blacklist create --recreate``
+        * ``!7tv blacklist create --cost 5000 --title Remove an emote``
         """
         await self.create_custom_reward_helper(
             ctx,
@@ -1573,7 +1649,7 @@ class SevenTVPublic(Component):
                 "Give me a 7TV emote name, link or emote ID. "
                 'Example: "https://7tv.app/emotes/01FP8TR8G8000EJT2EVEY3JQTF"'
             ),
-            recreate=recreate,
+            flags=flags,
         )
 
     @stv_blacklist.command(name="status")
@@ -1587,23 +1663,18 @@ class SevenTVPublic(Component):
         ])
         await ctx.send(f"{status} {self.EMOTE}")
 
-    # TODO: Wait for FlagConverter
     @is_broadcaster_dev_or_editor()
     @stv_blacklist.command(name="settings")
-    async def stv_blacklist_settings(
-        self,
-        ctx: Context,
-        days: int | None,
-        hours: int | None,
-        remove_only: bool | None,  # ruff: ignore[boolean-type-hint-positional-argument]
-    ) -> None:
+    async def stv_blacklist_settings(self, ctx: Context, *, flags: BlacklistSettingsFlags) -> None:
         """Show or change settings related to 'Blacklist/Remove Emote' channel points reward.
+
+        Without any flags, shows the current settings.
 
         Parameters
         ----------
-        days
+        --days
             Amount of days the emotes will be blacklisted.
-        hours
+        --hours
             Additionally, amount of hours the emotes will be blacklisted.
 
             A few notes:
@@ -1617,12 +1688,18 @@ class SevenTVPublic(Component):
               blacklisted at 2:01AM will
               have its status lifted at the same time as an emote "BBB" that got blacklisted at 2:59AM.
 
+        --remove-only
+            Optional switch. If enabled, the reward only removes emotes and does not blacklist them.
+            ``--remove-only`` alone turns it on, ``--remove-only no`` turns it off.
+
         Examples
         --------
-        * ``!7tv blacklist --days 10 --hours 13`` - 10 days, 13 hours.
-        * ``!7tv blacklist --days 14`` - 2 weeks (14 days).
-        * ``!7tv blacklist --remove_only yes``
+        * ``!7tv blacklist settings`` - show current settings.
+        * ``!7tv blacklist settings --days 10 --hours 13`` - 10 days, 13 hours.
+        * ``!7tv blacklist settings --days 14`` - 2 weeks (14 days).
+        * ``!7tv blacklist settings --remove-only``
         """
+        days, hours, remove_only = flags.days, flags.hours, flags.remove_only
         await self.validate_reward_exists(self.blacklist, ctx.broadcaster.id)
 
         if all(x is None for x in (days, hours, remove_only)):
@@ -1658,8 +1735,9 @@ class SevenTVPublic(Component):
                     f"This broadcaster does not have 'Blacklist/Remove Emote' channel points reward set up {self.EMOTE}"
                 )
                 raise errors.RespondWithError(msg)
+            behavior = "remove-only" if remove_only else "remove and blacklist"
             await ctx.send(
-                f"Changed 'Blacklist/Remove Emote' channel points reward behavior to remove-only {self.EMOTE}"
+                f"Changed 'Blacklist/Remove Emote' channel points reward behavior to {behavior} {self.EMOTE}"
             )
 
     async def process_blacklist_redemption(
@@ -1727,11 +1805,6 @@ class SevenTVPublic(Component):
                 AND e.blacklisted_at + make_interval(hours => r.duration) < now() AT TIME zone 'utc';
         """
         await self.bot.pool.execute(query)
-
-    @is_broadcaster_dev_or_editor()
-    @stv_blacklist.command(name="duration")
-    async def stv_blacklist_duration(self, ctx: Context, days: int, hours: int = 0) -> None:
-        """Set duration for which the emotes are going to be blacklisted."""
 
     #########################################################################################################################
     # SOME MODERATION RELATED

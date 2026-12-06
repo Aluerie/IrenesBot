@@ -256,6 +256,15 @@ class Bot(BotBase, commands.AutoBot):
                 await ctx.send(
                     f'You need to provide "{error.param.name}" argument for this command {const.Ffz.peepoPolice}'
                 )
+            case commands.BadFlagArgument():
+                logger.opt(exception=error.original).error("{}: {}", type(error), error)
+                await ctx.send(
+                    f"Couldn't convert value '{error.argument}' for flag '{error.flag.name}' "
+                    f"to required type/format {const.Stv.dankFix}"
+                )
+            case commands.FlagError():
+                # MissingRequiredFlag, MissingFlagArgument, TooManyFlags: their messages are user-friendly.
+                await ctx.send(f"{error} {const.Ffz.peepoPolice}")
             case commands.BadArgument():
                 logger.error("{}: {} name={} value={}", type(error), error, error.name, error.value)
                 if cause := error.__cause__:

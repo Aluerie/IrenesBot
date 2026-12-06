@@ -39,7 +39,7 @@ dependencies = [
 ]
 
 [tool.uv.sources]
-twitchio = { git = "https://github.com/PythonistaGuild/TwitchIO.git", rev = "main" }
+twitchio = { git = "https://github.com/Aluerie/TwitchIO.git", rev = "main" }
 steamio = { git = "https://github.com/Aluerie/steam.py", rev = "main" }
 
 [dependency-groups]
