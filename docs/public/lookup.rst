@@ -1,7 +1,7 @@
 🔎 Lookups
 ============
 
-Translate, and look things up on the internet: dictionaries, Wikipedia, weather.
+Translate, and look things up on the internet: dictionaries, Wikipedia, weather, speedrun world records.
 
 ☝️ Commands
 ###########
@@ -17,3 +17,5 @@ Translate, and look things up on the internet: dictionaries, Wikipedia, weather.
 .. autochatcommand:: ext.public.lookup.Lookup.wiki
 
 .. autochatcommand:: ext.public.lookup.Lookup.weather
+
+.. autochatcommand:: ext.public.lookup.Lookup.speedrun
