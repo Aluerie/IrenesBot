@@ -8,7 +8,7 @@ Then you can beta-test some random code snippets with ease.
 
 from __future__ import annotations
 
-from base_beta import *
+from devtools.base_beta import *
 
 
 class BetaTest(BetaCog):

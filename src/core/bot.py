@@ -52,6 +52,17 @@ __all__ = (
 )
 
 
+def load_subset() -> dict[str, list[str]]:
+    """Load the extensions listed in the git-ignored `devtools/subset.py`, or none if that file doesn't exist."""
+    try:
+        # only subset mode needs it, and the file isn't in the Docker image
+        from devtools.subset import SUBSET  # ruff: ignore[import-outside-top-level]  # ty: ignore[unresolved-import, unused-ignore-comment]
+    except ModuleNotFoundError:
+        logger.warning("Subset mode without `devtools/subset.py`: only `ext.beta` will be loaded.")
+        return {}
+    return SUBSET
+
+
 @dataclass
 class Streamer:
     """Streamer dataclass.
@@ -177,7 +188,10 @@ class Bot(BotBase, commands.AutoBot):
         self.timezones: ChatterTimezones = ChatterTimezones(pool)
         """Timezones that chatters saved with ``!timezone``."""
 
-        self.extensions_to_load: tuple[str, ...] = self.get_extensions(is_subset_mode=is_subset_mode, package=ext)
+        self.extensions_to_load: tuple[str, ...] = self.get_extensions(
+            package=ext,
+            subset=load_subset() if is_subset_mode else None,
+        )
         logger.info("List of modules ({} total) to load: {}", len(self.extensions_to_load), self.extensions_to_load)
 
         self.streamers: dict[str, Streamer] = {}

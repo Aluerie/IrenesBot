@@ -1,14 +1,14 @@
 # Copyright (C) 2020-present, Irene Adler 💜 (@Aluerie).
 # Licensed under MPL-2.0, see the LICENSE file for details.
-"""Contains base class for BetaCog for `ext.beta.py`.
+"""Base class `BetaCog` and a pile of star-importable names for `ext/beta.py`.
 
-In `ext.beta.py` I quickly beta-test some things.
+`ext/beta.py` is a git-ignored module where I quickly beta-test things; the bot loads it in subset mode.
 
 It might be a bit silly, but the purpose of the current file is to minimize amount of imports and lines of code
-for anything we're going to do in `ext.beta.py`. The performance cost of extra imports is probably
+for anything we're going to do in `ext/beta.py`. The performance cost of extra imports is probably
 negligible compared to annoyance of typing them manually out every time we need them.
 
-For an example of how starting template for `ext.beta.py` looks - you can look in the `templates` folder.
+A starting template for `ext/beta.py` is `devtools/templates/fresh_beta.py`.
 """
 
 # ruff: file-ignore[unused-import]

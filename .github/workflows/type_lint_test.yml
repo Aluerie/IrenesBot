@@ -53,10 +53,10 @@ jobs:
         run: uv run ty check src tests --output-format github
 
       - name: Ruff Lint Checking
-        run: uv run ruff check src tests templates --output-format github
+        run: uv run ruff check src tests --output-format github
 
       - name: Ruff Format Checking
-        run: uv run ruff format --check src tests templates
+        run: uv run ruff format --check src tests
 
       - name: Pytest Tests
         run: uv run pytest

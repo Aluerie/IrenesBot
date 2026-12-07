@@ -103,7 +103,8 @@ async def start_the_bot(
     default=False,  # usual default: False ✅
     help=(
         "Whether to launch the bot in subset-mode. "
-        "In this mode the bot only loads modules that are listed in `modules_subset.py` file."
+        "In this mode the bot only loads `ext.beta` and the modules listed in `src/devtools/subset.py` "
+        "(copy it from `subset.example.py`). "
         "Useful for debugging as it makes launch times much faster."
     ),
 )

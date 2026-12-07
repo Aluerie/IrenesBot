@@ -11,7 +11,7 @@ endif
 MAKEFLAGS += --no-print-directory
 
 # Sources to run type-checkers / linters against
-sources = src tests templates
+sources = src tests
 # Default commit message for `make commit` and `make com`
 m = 🔨 Various fixes and updates
 # SSH destination of the VPS: a `Host` alias from ~/.ssh/config or user@host.
