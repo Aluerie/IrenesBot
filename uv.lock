@@ -1783,8 +1783,8 @@ wheels = [
 
 [[package]]
 name = "twitchio"
-version = "3.4.0a2084"
-source = { git = "https://github.com/Aluerie/TwitchIO.git?rev=main#2c468fb2e85bfc2d890967ae3eb72995eaf56e51" }
+version = "3.4.0a2089"
+source = { git = "https://github.com/Aluerie/TwitchIO.git?rev=main#462e478b1d15276d4822a97f2f57218ac37895c8" }
 dependencies = [
     { name = "aiohttp" },
 ]
