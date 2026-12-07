@@ -7,7 +7,7 @@ from __future__ import annotations
 import asyncio
 import datetime as dt
 import random
-from typing import TYPE_CHECKING, TypedDict, override
+from typing import TYPE_CHECKING, override
 
 import twitchio  # ruff: ignore[typing-only-third-party-import]
 from twitchio.ext import commands
@@ -18,11 +18,6 @@ from utils import const, guards
 
 if TYPE_CHECKING:
     from core import Bot, Context
-
-    class RunDict(TypedDict):
-        keywords: list[str]
-        game: str
-        desc: str
 
 
 __all__ = ("Simple",)
@@ -44,12 +39,23 @@ class LanguageConverter(commands.Converter[str]):
         raise errors.BadUserInputError(msg)
 
 
+class SourceLanguageConverter(LanguageConverter):
+    """Convert a language code, English language name or ``auto`` (autodetect) to a source language code."""
+
+    @override
+    async def convert(self, ctx: Context, arg: str) -> str:
+        """Convert ``arg`` to a language code supported by Google Translate, or ``auto``."""
+        if arg.strip().lower() == "auto":
+            return "auto"
+        return await super().convert(ctx, arg)
+
+
 class TranslateFlags(commands.FlagConverter, prefix=("--", "-"), delimiter=" ", case_insensitive=True):
     """Flags for ``!translate``."""
 
     text: str = commands.flag(positional=True, default="")
     to: str = commands.flag(aliases=["t"], converter=LanguageConverter, default="en")
-    from_: str = commands.flag(name="from", aliases=["f"], converter=LanguageConverter, default="auto")
+    from_: str = commands.flag(name="from", aliases=["f"], converter=SourceLanguageConverter, default="auto")
 
 
 class ClipFlags(commands.FlagConverter, prefix=("--", "-"), delimiter=" ", case_insensitive=True):
@@ -60,9 +66,10 @@ class ClipFlags(commands.FlagConverter, prefix=("--", "-"), delimiter=" ", case_
 
 
 class Simple(Component):
-    """Meta commands."""
+    """Simple commands."""
 
     @guards.is_online()
+    @commands.cooldown(rate=1, per=dt.timedelta(seconds=30), key=commands.BucketType.channel)
     @commands.command()
     async def clip(self, ctx: Context, *, flags: ClipFlags) -> None:
         """Create a clip.
@@ -113,10 +120,7 @@ class Simple(Component):
 
     @commands.command(aliases=["hi", "yo", "hallo"])
     async def hello(self, ctx: Context) -> None:
-        """Respond with "hello Hello" response.
-
-        Simple command.
-        """
+        """Say hello back."""
         await ctx.send(f"{const.Stv.hello} Hello!")
 
     @commands.command()
@@ -126,10 +130,7 @@ class Simple(Component):
 
     @commands.command()
     async def ping(self, ctx: Context) -> None:
-        """Ping the bot.
-
-        Currently doesn't provide any useful info.
-        """
+        """Ping the bot to check that it's alive and responding."""
         await ctx.send("\N{TABLE TENNIS PADDLE AND BALL} Pong!")
 
     @commands.command()
@@ -139,7 +140,7 @@ class Simple(Component):
 
     @commands.command(aliases=["id", "twitchid"])
     async def twitch_id(self, ctx: Context, *, user: twitchio.User | None = None) -> None:
-        """Get mentioned @user numeric twitch_id."""
+        """Get the numeric Twitch ID of the mentioned @user, or your own if nobody is mentioned."""
         who = user or ctx.author
         await ctx.send(f"Twitch ID for {who.mention}: {who.id} {const.Stv.donkDetective}")
 
@@ -159,7 +160,7 @@ class Simple(Component):
         <text>
             The text to translate. Can be omitted when replying to a message.
         --from
-            Optional, the language of the text. If not provided then the bot autodetects it.
+            Optional, the language of the text. If not provided (or given as ``auto``) then the bot autodetects it.
             Short version: ``-f``.
         --to
             Optional, the language to translate into. Defaults to ``en`` (English).
@@ -181,10 +182,10 @@ class Simple(Component):
         * ``!translate i love you -t fr -f en``
         * ``!translate`` (but as a reply to somebody's message "Hola te amo")
         """
-        text = ctx.message.reply.parent_message_body if ctx.message.reply else flags.text
+        text = flags.text or (ctx.message.reply.parent_message_body if ctx.message.reply else "")
         if not text:
-            msg = "You need to provide text to translate"
-            raise errors.RespondWithError(msg)
+            msg = "You need to provide text to translate."
+            raise errors.BadUserInputError(msg)
 
         result = await translate.translate(
             text,

@@ -6,7 +6,7 @@ from __future__ import annotations
 
 import datetime as dt
 import re
-from typing import TYPE_CHECKING, TypedDict
+from typing import TYPE_CHECKING
 
 from twitchio.ext import commands
 
@@ -16,11 +16,6 @@ from utils import const
 
 if TYPE_CHECKING:
     from core import Bot, Context
-
-    class RunDict(TypedDict):
-        keywords: list[str]
-        game: str
-        desc: str
 
 
 __all__ = ("TemporaryCommands",)

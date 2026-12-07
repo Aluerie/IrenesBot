@@ -7,7 +7,7 @@ from __future__ import annotations
 import importlib.metadata
 import sys
 import unicodedata
-from typing import TYPE_CHECKING, TypedDict
+from typing import TYPE_CHECKING
 
 from twitchio.ext import commands
 
@@ -16,11 +16,6 @@ from shared import clock, globs
 
 if TYPE_CHECKING:
     from core import Bot, Context
-
-    class RunDict(TypedDict):
-        keywords: list[str]
-        game: str
-        desc: str
 
 
 __all__ = ("OtherDevCommands",)
