@@ -449,6 +449,11 @@ class Bot(BotBase, commands.AutoBot):
         # Make sure to call super() as it will add the tokens internally and return us some data...
         resp: twitchio.authentication.ValidateTokenPayload = await super().add_token(token, refresh)
 
+        # TwitchIO refreshes an expired or expiring token while adding it: store the pair it actually holds.
+        stored = self.tokens.get(resp.user_id) if resp.user_id is not None else None
+        if stored is not None:
+            token, refresh = stored["token"], stored["refresh"]
+
         # Store our tokens in a simple SQLite Database when they are authorized...
         query = """
             INSERT INTO tokens
@@ -482,7 +487,18 @@ class Bot(BotBase, commands.AutoBot):
         query = "SELECT * FROM tokens"
         rows: list[LoadTokensQueryRow] = await self.pool.fetch(query)
         for row in rows:
-            await self.add_token(row["token"], row["refresh"])
+            try:
+                await self.add_token(row["token"], row["refresh"])
+            except twitchio.InvalidTokenException:
+                # The user revoked the bot's access: skip them instead of failing the whole login.
+                # Their row stays, and authorizing again through the OAuth link replaces the token.
+                logger.warning("Skipped the token of user {}: it is invalid and could not be refreshed", row["user_id"])
+
+    async def event_token_refreshed(self, payload: twitchio.TokenRefreshedPayload) -> None:
+        """Save a token TwitchIO refreshed while running, so a restart loads the current pair."""
+        query = "UPDATE tokens SET token = $1, refresh = $2 WHERE user_id = $3;"
+        await self.pool.execute(query, payload.token, payload.refresh_token, payload.user_id)
+        logger.debug("Saved the refreshed token of user {}", payload.user_id)
 
     @override
     def get_context(
