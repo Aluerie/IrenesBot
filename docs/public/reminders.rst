@@ -28,6 +28,20 @@ until you stop it with ``!remind delete <id>``:
 ``!remind live watch the start`` pings you as soon as this channel goes live
 (if it does within 30 days).
 
+👋 When you're back
+###################
+
+``!remind here check the clip`` doesn't need a time: it waits until you come back to this chat
+and arrives as a reply to your first message here after at least 10 minutes of silence
+(if you come back within 30 days).
+
+🙈 Missed reminders
+###################
+
+A ping is easy to miss if you aren't in chat at the time.
+If you don't write in chat within 10 minutes after a reminder, the bot repeats it on your next message here:
+``@you ⏰ stretch (you missed it 3 days ago)``. Answering in time (any message) counts as seen.
+
 🌍 Timezones
 ############
 
@@ -46,6 +60,8 @@ Two ways to use your own clocks instead:
 .. autochatcommand:: ext.public.reminders.Reminders.remind_group
 
 .. autochatcommand:: ext.public.reminders.Reminders.remind_live
+
+.. autochatcommand:: ext.public.reminders.Reminders.remind_here
 
 .. autochatcommand:: ext.public.reminders.Reminders.remind_list
 
