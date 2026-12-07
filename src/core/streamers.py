@@ -5,6 +5,7 @@
 from __future__ import annotations
 
 import datetime as dt
+import itertools
 from dataclasses import dataclass
 from typing import TYPE_CHECKING, TypedDict, override
 
@@ -27,6 +28,9 @@ __all__ = (
     "Streamer",
     "StreamerIndex",
 )
+
+# The most user ids Twitch accepts in one "Get Streams" or "Get Users" request, and the largest page size.
+TWITCH_MAX_IDS = 100
 
 
 @dataclass
@@ -67,10 +71,13 @@ class StreamerIndex(commands.Component):
         if not user_ids:
             # with no `user_ids`, `fetch_streams` returns the top live streams on all of Twitch
             return
-        for stream in await self.bot.fetch_streams(user_ids=[*user_ids]):
-            streamer = self.bot.streamers[stream.user.id]
-            streamer.online = True
-            streamer.started_dt = stream.started_at
+        # Twitch takes at most 100 ids per request, and `await fetch_streams(...)` would return only the first page
+        # (20 streams by default): iterate over every page instead.
+        for batch in itertools.batched(user_ids, TWITCH_MAX_IDS, strict=False):
+            async for stream in self.bot.fetch_streams(user_ids=list(batch), first=TWITCH_MAX_IDS):
+                streamer = self.bot.streamers[stream.user.id]
+                streamer.online = True
+                streamer.started_dt = stream.started_at
 
     @loop(count=1)
     async def fill_index(self) -> None:
@@ -108,7 +115,9 @@ class StreamerIndex(commands.Component):
         if not database_names:
             return
 
-        for user in await self.bot.fetch_users(ids=list(database_names)):
-            if user.display_name is not None and user.display_name != database_names[user.id]:
-                query = "UPDATE tokens SET display_name = $1 WHERE user_id = $2"
-                await self.bot.pool.execute(query, user.display_name, user.id)
+        # `fetch_users` raises ValueError for more than 100 ids.
+        for batch in itertools.batched(database_names, TWITCH_MAX_IDS, strict=False):
+            for user in await self.bot.fetch_users(ids=list(batch)):
+                if user.display_name is not None and user.display_name != database_names[user.id]:
+                    query = "UPDATE tokens SET display_name = $1 WHERE user_id = $2"
+                    await self.bot.pool.execute(query, user.display_name, user.id)
