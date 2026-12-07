@@ -1,110 +1,114 @@
 # Copyright (C) 2020-present, Irene Adler 💜 (@Aluerie).
 # Licensed under MPL-2.0, see the LICENSE file for details.
-"""Some caches and features for other extensions."""
+"""Index of the streamers who authorized the bot, with their online state."""
 
 from __future__ import annotations
 
 import datetime as dt
+from dataclasses import dataclass
 from typing import TYPE_CHECKING, TypedDict, override
 
 from loguru import logger
 from twitchio.ext import commands
 
-from core import DevComponent, Streamer
-from shared import clock
 from shared.concepts import loop
 
 if TYPE_CHECKING:
     import twitchio
 
-    from core import Bot
+    from .bot import Bot
 
     class StreamersUserQueryRow(TypedDict):
         user_id: str
         display_name: str
 
 
-__all__ = ("StreamerIndexManagement",)
+__all__ = (
+    "Streamer",
+    "StreamerIndex",
+)
 
 
-class StreamerIndexManagement(DevComponent):
-    """Component managing `self.bot.streamers` index.
+@dataclass
+class Streamer:
+    """A streamer who authorized the bot, as stored in `Bot.streamers`."""
 
-    This index is used to cache some information about streamers
-    that twitchio does not cache for me by itself, such as their `online` state
-    (twitchio only allows fetching their state at the exact moment).
+    id: str
+    online: bool = False
+    started_dt: dt.datetime | None = None
 
-    This class is an attempt to reduce amount of `.fetch_streams` API calls across the bot.
+
+class StreamerIndex(commands.Component):
+    """Keep `Bot.streamers` up to date: who authorized the bot and whether they are live.
+
+    TwitchIO doesn't cache streams, it only fetches their state at the moment of the request.
+    Keeping the online state here saves a `fetch_streams` call every time a feature asks whether a channel is live.
+
+    The bot adds this component itself before it loads any extension, since many of them depend on the index.
     """
 
     def __init__(self, bot: Bot) -> None:
-        super().__init__(bot)
+        self.bot: Bot = bot
 
     @override
     async def component_load(self) -> None:
-        self.fill_streamers_index.start()
+        self.fill_index.start()
+        self.sync_display_names.start()
 
     @override
     async def component_teardown(self) -> None:
-        self.fill_streamers_index.cancel()
+        self.fill_index.cancel()
+        self.sync_display_names.cancel()
+
+    async def add(self, user_ids: list[str]) -> None:
+        """Add streamers to the index, fetching which of them are live right now."""
+        for user_id in user_ids:
+            self.bot.streamers.setdefault(user_id, Streamer(user_id))
+        if not user_ids:
+            # with no `user_ids`, `fetch_streams` returns the top live streams on all of Twitch
+            return
+        for stream in await self.bot.fetch_streams(user_ids=[*user_ids]):
+            streamer = self.bot.streamers[stream.user.id]
+            streamer.online = True
+            streamer.started_dt = stream.started_at
 
     @loop(count=1)
-    async def fill_streamers_index(self) -> None:
-        """Fill `bot.streamers` index on bot's startup."""
-        logger.debug("Filling `self.bot.streamers` index")
+    async def fill_index(self) -> None:
+        """Fill the index with every streamer from the `tokens` table on startup."""
+        logger.debug("Filling `bot.streamers` index")
         query = "SELECT user_id FROM tokens WHERE user_type != 'bot';"
-        user_ids = [r for (r,) in await self.bot.pool.fetch(query)]
-        self.bot.streamers = {id_: Streamer(id_) for id_ in user_ids}
-
-        if not user_ids:
-            # `fetch_stream` in this case fetches top global streams which we don't want;
-            # And nobody online, I guess;
-            pass
-        else:
-            streams = await self.bot.fetch_streams(user_ids=user_ids)
-            for stream in streams:
-                streamer = self.bot.streamers[stream.user.id]
-                streamer.online = True
-                streamer.started_dt = stream.started_at
-
-        logger.debug("Finished initial filling of `self.bot.streamers` index")
+        await self.add([user_id for (user_id,) in await self.bot.pool.fetch(query)])
+        logger.debug("Finished filling `bot.streamers` index")
         self.bot.streamers_index_ready.set()
 
     @commands.Component.listener(name="stream_online")
-    async def add_stream_to_online_cache(self, online: twitchio.StreamOnline) -> None:
-        """Set streamer's state to online in the index."""
-        streamer = self.bot.streamers[online.broadcaster.id]
+    async def mark_online(self, online: twitchio.StreamOnline) -> None:
+        """Mark the streamer as live."""
+        streamer = self.bot.streamers.setdefault(online.broadcaster.id, Streamer(online.broadcaster.id))
         streamer.online = True
         streamer.started_dt = online.started_at
 
     @commands.Component.listener(name="stream_offline")
-    async def remove_stream_from_online_cache(self, offline: twitchio.StreamOffline) -> None:
-        """Set streamer's state to offline in the index."""
-        streamer = self.bot.streamers[offline.broadcaster.id]
+    async def mark_offline(self, offline: twitchio.StreamOffline) -> None:
+        """Mark the streamer as offline."""
+        streamer = self.bot.streamers.setdefault(offline.broadcaster.id, Streamer(offline.broadcaster.id))
         streamer.online = False
         streamer.started_dt = None
 
     @loop(time=dt.time(hour=6, minute=34, second=10))
-    async def check_twitch_accounts_renames(self) -> None:
-        """Check if people in FPC database renamed themselves on twitch.tv.
+    async def sync_display_names(self) -> None:
+        """Update `tokens.display_name` for streamers who renamed themselves on Twitch.
 
-        I think we're using twitch ids everywhere so this timer is more for convenience matter
-        when I'm browsing the database, but still.
+        The bot identifies everyone by their Twitch id,
+        so this only keeps the names readable when I browse the database.
         """
-        if clock.utcnow().day != 31:
-            return
-
         query = "SELECT user_id, display_name FROM tokens;"
         rows: list[StreamersUserQueryRow] = await self.bot.pool.fetch(query)
-        database_streamers = {row["user_id"]: row["display_name"] for row in rows}
+        database_names = {row["user_id"]: row["display_name"] for row in rows}
+        if not database_names:
+            return
 
-        twitch_users = await self.bot.fetch_users(ids=list(database_streamers.keys()))
-        for user in twitch_users:
-            if (user.display_name or "").lower() != database_streamers[user.id]:
+        for user in await self.bot.fetch_users(ids=list(database_names)):
+            if user.display_name is not None and user.display_name != database_names[user.id]:
                 query = "UPDATE tokens SET display_name = $1 WHERE user_id = $2"
                 await self.bot.pool.execute(query, user.display_name, user.id)
-
-
-async def setup(bot: Bot) -> None:
-    """Load the module (twitchio entry point)."""
-    await bot.add_component(StreamerIndexManagement(bot))

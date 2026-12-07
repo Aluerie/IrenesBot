@@ -7,7 +7,6 @@ from __future__ import annotations
 import asyncio
 import contextlib
 import enum
-from dataclasses import dataclass
 from typing import TYPE_CHECKING, Any, TypedDict, override
 
 import discord
@@ -26,6 +25,7 @@ from shared.scheduler import Scheduler
 from utils import const
 
 from .context import Context
+from .streamers import Streamer, StreamerIndex
 from .stv_token import load_stv_token, register_stv_token_page
 from .subscriptions import get_user_subscriptions
 from .timezones import ChatterTimezones
@@ -48,7 +48,6 @@ if TYPE_CHECKING:
 __all__ = (
     "AdapterEnum",
     "Bot",
-    "Streamer",
 )
 
 
@@ -61,18 +60,6 @@ def load_subset() -> dict[str, list[str]]:
         logger.warning("Subset mode without `devtools/subset.py`: only `ext.beta` will be loaded.")
         return {}
     return SUBSET
-
-
-@dataclass
-class Streamer:
-    """Streamer dataclass.
-
-    Object of such class are stored in `IreBot.streamers` index.
-    """
-
-    id: str
-    online: bool = False
-    started_dt: dt.datetime | None = None
 
 
 class AdapterEnum(enum.Enum):
@@ -196,6 +183,7 @@ class Bot(BotBase, commands.AutoBot):
 
         self.streamers: dict[str, Streamer] = {}
         self.streamers_index_ready: asyncio.Event = asyncio.Event()
+        self.streamer_index: StreamerIndex = StreamerIndex(self)
 
         self.stv: stv.StvClient = stv.StvClient(
             bearer_token=env.SEVEN_TV_BEARER,
@@ -378,6 +366,8 @@ class Bot(BotBase, commands.AutoBot):
         await load_stv_token(self)
         # jobs of kinds without a handler just wait, and nothing runs before the bot is ready
         await self.scheduler.start(wait_until=self.wait_until_ready)
+        # not an extension: many of them depend on the index, so it can't be unloaded
+        await self.add_component(self.streamer_index)
 
         for module in self.extensions_to_load:
             logger.debug("Loading module: {}", module)
@@ -448,6 +438,8 @@ class Bot(BotBase, commands.AutoBot):
         if payload.user_id == self.bot_id:
             # We usually don't want subscribe to events on the bots channel...
             return
+
+        await self.streamer_index.add([payload.user_id])
 
         subs: list[eventsub.SubscriptionPayload] = get_user_subscriptions(payload.user_id, self.bot_id)
         resp: twitchio.MultiSubscribePayload = await self.multi_subscribe(subs)
@@ -572,7 +564,7 @@ class Bot(BotBase, commands.AutoBot):
         try:
             return self.streamers[user_id]
         except KeyError:
-            msg = f"Either module 'dev.required' is not loaded or {user_id} is not in the bots' streamer index."
+            msg = f"{user_id} is not in the bot's streamer index: they haven't authorized the bot."
             raise errors.SomethingWentWrongError(msg) from None
 
     def irene(self) -> PartialUser:

@@ -5,4 +5,5 @@
 from .bot import *
 from .component import *
 from .context import *
+from .streamers import *
 from .subscriptions import *
