@@ -1,40 +1,48 @@
 # Copyright (C) 2020-present, Irene Adler 💜 (@Aluerie).
 # Licensed under MPL-2.0, see the LICENSE file for details.
-"""Developer control features."""
+"""Developer controls: load/reload/unload modules, restart or stop the bot, the healthcheck heartbeat."""
 
 from __future__ import annotations
 
 import asyncio
-from typing import TYPE_CHECKING, Annotated, override
+import re
+from typing import TYPE_CHECKING, ClassVar, override
 
 import aiohttp
 from loguru import logger
 from twitchio.ext import commands
 
+import ext
 from config import env
 from core import DevComponent
-from shared import runtime
+from shared import errors, fuzzy, runtime
 from shared.concepts import loop
 from utils import const, guards
 
 if TYPE_CHECKING:
+    from collections.abc import Awaitable, Callable, Iterable
+
     from core import Bot, Context
 
 
-class ExtConverter(commands.Converter[str]):
-    """Simple converter to add `ext.` prefix to user input.
+__all__ = ("Control",)
 
-    So I can use !reload and similar commands like this `!reload personal.emotes_check`.
-    """
+PREFIX = f"{ext.__name__}."
 
-    @override
-    async def convert(self, ctx: Context, arg: str) -> str:  # ty: ignore[invalid-method-override]
-        # TODO: do something like where "stv" and "public.stv" are allowed to be used
-        return f"ext.{arg}"
+
+def short_name(module: str) -> str:
+    """Strip the `ext.` prefix: `ext.public.seven_tv` -> `public.seven_tv`."""
+    return module.removeprefix(PREFIX)
 
 
 class Control(DevComponent):
-    """Dev Only Commands."""
+    """Developer controls: load/reload/unload modules, restart or stop the bot, the healthcheck heartbeat."""
+
+    ALIASES: ClassVar[dict[str, str]] = {
+        "7tv": "public.seven_tv",
+        "stv": "public.seven_tv",
+    }
+    """Nicknames for modules whose short name is ambiguous or hard to type."""
 
     def __init__(self, bot: Bot) -> None:
         super().__init__(bot)
@@ -51,6 +59,8 @@ class Control(DevComponent):
     async def component_teardown(self) -> None:
         self.heartbeat_task.stop()
         await super().component_teardown()
+
+    # --- PROCESS ------------------------------------------------------------------------------------------------------
 
     @guards.is_production()
     @commands.command(aliases=["kill"])
@@ -86,48 +96,128 @@ class Control(DevComponent):
             # it might not go off
             await ctx.send("Something went wrong.")
 
-    @commands.command()
-    async def unload(self, ctx: Context, *, modules: Annotated[str, ExtConverter]) -> None:
-        """Unload the modules (I also call them 'extensions')."""
-        await self.bot.unload_module(modules)
-        logger.info("!unload - unloaded {}", modules)
-        await ctx.send(f"{const.Stv.DankApprove} unloaded {modules}")
+    # --- MODULES ------------------------------------------------------------------------------------------------------
+
+    def loaded_modules(self) -> list[str]:
+        """Names of the loaded extension modules, e.g. `ext.public.seven_tv`."""
+        return sorted(name for name in self.bot.modules if name.startswith(PREFIX))
+
+    def resolve(self, query: str, candidates: Iterable[str]) -> str:
+        """Turn what I typed into the full name of one of `candidates`.
+
+        Accepts the full name (`ext.public.seven_tv`), the name without `ext.` (`public.seven_tv`),
+        the bare module name (`seven_tv`), a nickname from `ALIASES` (`stv`) or a fuzzy abbreviation (`svntv`).
+
+        Raises
+        ------
+        errors.BadUserInputError
+            Nothing matches, or several modules match equally well.
+        """
+        by_short = {short_name(name): name for name in candidates}
+        query = query.lower().removeprefix(PREFIX).replace("/", ".")
+        query = self.ALIASES.get(query, query)
+
+        if query in by_short:
+            return by_short[query]
+
+        same_stem = [short for short in by_short if short.rpartition(".")[2] == query]
+        if len(same_stem) == 1:
+            return by_short[same_stem[0]]
+        if same_stem:
+            matches = same_stem
+        else:
+            # (length of the matched span, its start, name): a shorter span is a closer match
+            scored = fuzzy.finder(query, by_short, raw=True)
+            if len(scored) == 1 or (len(scored) > 1 and scored[0][0] < scored[1][0]):
+                return by_short[scored[0][2]]
+            matches = [short for _, _, short in scored]
+
+        if not matches:
+            msg = f'No module matches "{query}" {const.Stv.How2Read}'
+            raise errors.BadUserInputError(msg)
+        msg = f'"{query}" is ambiguous, did you mean: {", ".join(matches[:5])}?'
+        raise errors.BadUserInputError(msg)
+
+    async def run_on_modules(
+        self,
+        ctx: Context,
+        action: Callable[[str], Awaitable[None]],
+        verb: str,
+        modules: list[str],
+    ) -> None:
+        """Run `action` on each module, then report in one message which ones succeeded and which ones failed."""
+        done: list[str] = []
+        failed: list[str] = []
+        for module in modules:
+            try:
+                await action(module)
+            except Exception as exc:  # report every failure in chat and keep going
+                logger.exception("!{} - failed for {}", verb, module)
+                self.bot.failed_modules[module] = f"{type(exc).__name__}: {exc.__cause__ or exc}"
+                failed.append(f"{short_name(module)} ({type(exc).__name__})")
+            else:
+                logger.info("!{} - {} {}", verb, verb, module)
+                self.bot.failed_modules.pop(module, None)
+                done.append(short_name(module))
+
+        parts = []
+        if done:
+            parts.append(f"{const.Stv.DankApprove} {verb}ed {', '.join(done)}")
+        if failed:
+            parts.append(f"{const.Stv.dankFix} failed: {', '.join(failed)}")
+        await ctx.send(" \N{BULLET} ".join(parts))
+
+    @staticmethod
+    def split(names: str) -> list[str]:
+        """Split `"mmrbot, tags  stv"` into `["mmrbot", "tags", "stv"]`."""
+        return [name for name in re.split(r"[\s,]+", names) if name]
 
     @commands.command()
-    async def reload(self, ctx: Context, *, modules: Annotated[str, ExtConverter]) -> None:
-        """Reload the modules (I also call them 'extensions')."""
-        await self.bot.reload_module(modules)
-        logger.info("!reload - reloaded {}", modules)
-        await ctx.send(f"{const.Stv.DankApprove} reloaded {modules}")
+    async def load(self, ctx: Context, *, names: str) -> None:
+        """Load one or more modules that aren't loaded yet, e.g. `!load tags timers`."""
+        loaded = set(self.loaded_modules())
+        available = [name for name in self.bot.get_extensions(package=ext) if name not in loaded]
+        modules = [self.resolve(name, available) for name in self.split(names)]
+        await self.run_on_modules(ctx, self.bot.load_module, "load", modules)
 
     @commands.command()
-    async def load(self, ctx: Context, *, modules: Annotated[str, ExtConverter]) -> None:
-        """Load the modules (I also call them 'extensions')."""
-        await self.bot.load_module(modules)
-        logger.info("!load - loaded {}", modules)
-        await ctx.send(f"{const.Stv.DankApprove} loaded {modules}")
+    async def reload(self, ctx: Context, *, names: str) -> None:
+        """Reload one or more loaded modules, e.g. `!reload stv tags`, or every one of them with `!reload all`."""
+        loaded = self.loaded_modules()
+        if names.strip().lower() == "all":
+            modules = loaded
+        else:
+            modules = [self.resolve(name, loaded) for name in self.split(names)]
+        await self.run_on_modules(ctx, self.bot.reload_module, "reload", modules)
+
+    @commands.command()
+    async def unload(self, ctx: Context, *, names: str) -> None:
+        """Unload one or more loaded modules, e.g. `!unload timers`."""
+        loaded = self.loaded_modules()
+        modules = [self.resolve(name, loaded) for name in self.split(names)]
+        await self.run_on_modules(ctx, self.bot.unload_module, "unload", modules)
 
     @commands.command(name="modules", aliases=["extensions", "components"])  # module != component but whatever
     async def list_modules(self, ctx: Context) -> None:
-        """List modules that are currently loaded by the bot.
+        """List loaded modules by category, then the ones that failed to load.
 
-        Examples
-        --------
-        * "ext.personal.dev ext.public.states"
+        Example response: "public: first, fun, meta" and "failed: personal.tags (ModuleLoadFailure: ...)".
         """
-        index: dict[str, list[str]] = {"personal": [], "public": [], "dev": [], "other": []}
-        for module in ctx.bot.modules.values():
-            name = module.__name__
-            for category in ("public", "personal", "dev"):
-                if name.startswith(f"ext.{category}."):
-                    index[category].append(name.removeprefix(f"ext.{category}."))
-                    break
-            else:
-                index["other"].append(name.removeprefix("ext."))
+        index: dict[str, list[str]] = {}
+        for module in self.loaded_modules():
+            category, _, name = short_name(module).rpartition(".")
+            index.setdefault(category or "other", []).append(name)
 
-        for c, m in index.items():
-            if m:
-                await ctx.send(f"{const.Stv.DankDolmes} {c}: {', '.join(m)}")
+        for category, names in index.items():
+            await ctx.send(f"{const.Stv.DankDolmes} {category}: {', '.join(names)}")
+
+        if self.bot.failed_modules:
+            failed = " \N{BULLET} ".join(
+                f"{short_name(module)} ({error})"[:120] for module, error in self.bot.failed_modules.items()
+            )
+            await ctx.send(f"{const.Stv.dankFix} failed: {failed}")
+
+    # --- HEALTHCHECK --------------------------------------------------------------------------------------------------
 
     @loop(minutes=5, wait_for_ready=True)
     async def heartbeat_task(self) -> None:

@@ -180,6 +180,8 @@ class Bot(BotBase, commands.AutoBot):
             subset=load_subset() if is_subset_mode else None,
         )
         logger.info("List of modules ({} total) to load: {}", len(self.extensions_to_load), self.extensions_to_load)
+        self.failed_modules: dict[str, str] = {}
+        """Modules that failed to (re)load, with the error, so `!modules` can show them; `!load` clears them."""
 
         self.streamers: dict[str, Streamer] = {}
         self.streamers_index_ready: asyncio.Event = asyncio.Event()
@@ -374,6 +376,7 @@ class Bot(BotBase, commands.AutoBot):
             try:
                 await self.load_module(module)
             except commands.exceptions.ModuleError as error:
+                self.failed_modules[module] = f"{type(error).__name__}: {error.__cause__ or error}"
                 embed = discord.Embed(title="Module Load Error", colour=0x12A28A)
                 await self.error_notification_manager.register(error, embed=embed)
 
