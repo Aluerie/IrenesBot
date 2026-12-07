@@ -57,6 +57,10 @@ In most cases - just contact me (:iconify:`logos:twitch` `@Irene_Adler__ <https:
 * If your browser shows something like "Secure Connection Failed", "PR_END_OF_FILE_ERROR" then 
   you can try visiting the website with a different browser or with some VPN. 
   Probably, your provider blocks my suspiciously looking web-app.
+* If the bot stopped responding in your channel, or its channel point features stopped working, 
+  it has probably lost its authorization: changing your :iconify:`logos:twitch` twitch password does that, 
+  and so does disconnecting the bot in your `Connections settings <https://www.twitch.tv/settings/connections>`_.
+  Open the invite link above again and press "Authorize": the bot picks your channel back up right away.
 * If there is any problem with the bot after inviting it - also contact me.
 
 🚩 Postscript
