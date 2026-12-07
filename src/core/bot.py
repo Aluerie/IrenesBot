@@ -209,10 +209,14 @@ class Bot(BotBase, commands.AutoBot):
     COMMAND_SUGGESTION_CUTOFF = 75
     """How similar (0-100) a mistyped command must be to a real one to suggest it."""
 
-    def suggest_command(self, name: str) -> str | None:
-        """Find the command name or alias closest to a mistyped ``name``, e.g. ``translate`` for ``transalte``."""
+    def suggest_command(self, name: str, *, group: commands.Group[Any, ...] | None = None) -> str | None:
+        """Find the command name or alias closest to a mistyped ``name``, e.g. ``translate`` for ``transalte``.
+
+        With ``group``, look among its subcommands instead, e.g. ``list`` for ``!remind lsit``.
+        """
+        choices = list(group.commands if group is not None else self.commands)
         match = fuzzy.extract_one(
-            name.lower(), list(self.commands), scorer=fuzzy.ratio, score_cutoff=self.COMMAND_SUGGESTION_CUTOFF
+            name.lower(), choices, scorer=fuzzy.ratio, score_cutoff=self.COMMAND_SUGGESTION_CUTOFF
         )
         return match[0] if match else None
 

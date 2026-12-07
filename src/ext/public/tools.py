@@ -15,7 +15,7 @@ from twitchio.ext import commands
 from core import Component
 from shared import clock, errors
 from shared.timeparse import resolve_timezone
-from utils import calc, const, guards, units
+from utils import calc, const, guards, units, web
 
 if TYPE_CHECKING:
     from core import Bot, Context
@@ -145,18 +145,12 @@ class Tools(Component):
 
     async def convert_currency(self, ctx: Context, amount: float, source: str, target: str) -> None:
         """Convert money with the daily rates from Frankfurter and send the result."""
+        if source == target:
+            await ctx.send(f"💱 {amount:,.2f} {source} = {amount:,.2f} {target}")
+            return
         params = {"base": source, "symbols": target, "amount": str(amount)}
-        async with self.bot.session.get(CURRENCY_URL, params=params) as resp:
-            if resp.status == 422:  # "bad currency pair", e.g. USD to USD
-                await ctx.send(f"💱 {amount:,.2f} {source} = {amount:,.2f} {target}")
-                return
-            if resp.status == 404:
-                msg = f"I don't have rates for {source} or {target}. I know the currencies at frankfurter.dev"
-                raise errors.BadUserInputError(msg)
-            if not resp.ok:
-                msg = f"Frankfurter responded with HTTP Status Code {resp.status}"
-                raise errors.ResponseNotOkError(msg, data={"params": params, "response": await resp.text()})
-            data = await resp.json()
+        not_found = f"I don't have rates for {source} or {target}. I know the currencies at frankfurter.dev"
+        data = await web.get_json(self.bot.session, CURRENCY_URL, api="Frankfurter", params=params, not_found=not_found)
         await ctx.send(f"💱 {amount:,.2f} {source} = {data['rates'][target]:,.2f} {target} (rates of {data['date']})")
 
     @commands.command(name="calc", aliases=["math", "calculate"])

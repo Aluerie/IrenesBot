@@ -11,12 +11,11 @@ import urllib.parse
 import zoneinfo
 from typing import TYPE_CHECKING, Any, Final, override
 
-import aiohttp
 from twitchio.ext import commands
 
 from core import Component
 from shared import clock, errors, fmt, translate
-from utils import const, docs
+from utils import const, docs, web
 
 if TYPE_CHECKING:
     from core import Bot, Context
@@ -26,16 +25,11 @@ __all__ = ("Lookup",)
 DICTIONARY_URL: Final = "https://api.dictionaryapi.dev/api/v2/entries/en/{word}"
 MAX_DEFINITIONS: Final = 3
 
-USER_AGENT: Final = "IrenesBot/1.0 (https://github.com/Aluerie/IreBot)"
-"""Wikimedia's robot policy wants the bot's name and a contact URL: it rate-limits other User-Agents hard (HTTP 429)."""
 URBAN_URL: Final = "https://api.urbandictionary.com/v0/define"
 URBAN_RANDOM_URL: Final = "https://api.urbandictionary.com/v0/random"
 URBAN_LINK: Final = re.compile(r"[\[\]]")
 """Urban Dictionary marks links to other definitions with brackets: "[epic] word"."""
-WIKI_URL: Final = "https://{language}.wikipedia.org/w/api.php"
-WIKI_LANGUAGE: Final = re.compile(r"[a-z]{2,3}(?:-[a-z]+)?")
-WIKI_LANGUAGE_FIXES: Final = {"iw": "he", "jw": "jv", "zh-cn": "zh", "zh-tw": "zh"}
-"""Google Translate codes (``translate.LANGUAGES``) that differ from the codes of Wikipedia editions."""
+WIKI_URL: Final = "https://en.wikipedia.org/w/api.php"
 GEOCODING_URL: Final = "https://geocoding-api.open-meteo.com/v1/search"
 FORECAST_URL: Final = "https://api.open-meteo.com/v1/forecast"
 WEATHER_CODES: Final[dict[int, tuple[str, str]]] = {
@@ -106,31 +100,6 @@ class TranslateFlags(commands.FlagConverter, prefix=("--", "-"), delimiter=" ", 
     from_: str = commands.flag(name="from", aliases=["f"], converter=SourceLanguageConverter, default="auto")
 
 
-class WikiLanguageConverter(commands.Converter[str]):
-    """Convert a Wikipedia language code or English language name, e.g. ``de`` or ``German``, to the code."""
-
-    @override
-    async def convert(self, ctx: Context, arg: str) -> str:  # ty: ignore[invalid-method-override]
-        """Convert ``arg`` to the code of a Wikipedia language edition, e.g. ``de`` for ``de.wikipedia.org``."""
-        language = arg.strip().lower()
-        for code, name in translate.LANGUAGES.items():
-            if name.lower() == language:
-                language = code
-                break
-        language = WIKI_LANGUAGE_FIXES.get(language, language)
-        if not WIKI_LANGUAGE.fullmatch(language):
-            msg = f'"{arg}" isn\'t a language. Use a code like "de" or a name like "German".'
-            raise errors.BadUserInputError(msg)
-        return language
-
-
-class WikiFlags(commands.FlagConverter, prefix=("--", "-"), delimiter=" ", case_insensitive=True):
-    """Flags for ``!wiki``."""
-
-    topic: str = commands.flag(positional=True)
-    lang: str = commands.flag(aliases=["l"], converter=WikiLanguageConverter, default="en")
-
-
 class UrbanFlags(commands.FlagConverter, prefix=("--", "-"), delimiter=" ", case_insensitive=True):
     """Flags for ``!urban``."""
 
@@ -144,6 +113,20 @@ def fahrenheit(celsius: float) -> float:
     return celsius * 9 / 5 + 32
 
 
+def pick_place(places: list[dict[str, Any]], region: str = "") -> dict[str, Any] | None:
+    """Pick the first geocoding result, or the first in ``region``: a country, a country code or a region."""
+    wanted = region.strip().lower()
+    for place in places:
+        if not wanted or wanted in {str(place.get(key, "")).lower() for key in ("country", "country_code", "admin1")}:
+            return place
+    return None
+
+
+def sort_by_votes(entries: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    """Sort Urban Dictionary definitions from the most to the least upvoted (upvotes minus downvotes)."""
+    return sorted(entries, key=lambda entry: entry.get("thumbs_up", 0) - entry.get("thumbs_down", 0), reverse=True)
+
+
 def strip_urban_links(text: str) -> str:
     """Remove Urban Dictionary's link brackets and squash whitespace: "[epic]  word" becomes "epic word"."""
     return " ".join(URBAN_LINK.sub("", text).split())
@@ -152,13 +135,11 @@ def strip_urban_links(text: str) -> str:
 class Lookup(Component):
     """Lookups on the internet: translations, dictionaries, Wikipedia, weather."""
 
-    async def get_json(self, url: str, *, api: str, params: dict[str, str] | None = None) -> Any:
-        """Get JSON from a web API, raising ``errors.ResponseNotOkError`` if it doesn't answer with 200 OK."""
-        async with self.bot.session.get(url, params=params, headers={"User-Agent": USER_AGENT}) as resp:
-            if not resp.ok:
-                msg = f"{api} responded with HTTP Status Code {resp.status}"
-                raise errors.ResponseNotOkError(msg, data={"url": url, "params": params, "response": await resp.text()})
-            return await resp.json()
+    async def get_json(
+        self, url: str, *, api: str, params: dict[str, str] | None = None, not_found: str | None = None
+    ) -> Any:
+        """Get JSON from a web API: when it's down or rate-limits the bot, chatters get "try again later"."""
+        return await web.get_json(self.bot.session, url, api=api, params=params, not_found=not_found)
 
     @commands.cooldown(rate=1, per=dt.timedelta(seconds=5), key=commands.BucketType.channel)
     @commands.command(aliases=["ud"])
@@ -197,7 +178,7 @@ class Lookup(Component):
         if not entries:
             msg = f'Urban Dictionary doesn\'t know "{term}".'
             raise errors.BadUserInputError(msg)
-        entries.sort(key=lambda entry: entry.get("thumbs_up", 0) - entry.get("thumbs_down", 0), reverse=True)
+        entries = sort_by_votes(entries)
 
         if flags.random:
             position = random.randrange(len(entries)) if term else 0
@@ -289,42 +270,30 @@ class Lookup(Component):
         """
         name, _, region = (part.strip() for part in place.partition(","))
         data = await self.get_json(GEOCODING_URL, api="Open-Meteo Geocoding", params={"name": name, "count": "10"})
-        places: list[dict[str, Any]] = data.get("results", [])
-        if region:
-            wanted = region.lower()
-            places = [
-                found
-                for found in places
-                if wanted in {str(found.get(key, "")).lower() for key in ("country", "country_code", "admin1")}
-            ]
-        if not places:
+        found = pick_place(data.get("results", []), region)
+        if found is None:
             msg = f'I couldn\'t find the place "{place.strip()}".'
             raise errors.BadUserInputError(msg)
-        return places[0]
+        return found
 
     @commands.cooldown(rate=1, per=dt.timedelta(seconds=5), key=commands.BucketType.channel)
     @commands.command(aliases=["wikipedia"])
-    async def wiki(self, ctx: Context, *, flags: WikiFlags) -> None:
+    async def wiki(self, ctx: Context, *, topic: str) -> None:
         """📚 Get the start of a Wikipedia article and the link to it.
 
         Looks for the article with exactly that title first, then searches Wikipedia.
 
         Parameters
         ----------
-        <topic>
+        topic
             The title of the article or what to search for.
-        --lang
-            Optional, which language's Wikipedia to use, as a code like ``de`` or a name like ``german``.
-            Defaults to ``en`` (English). Short version: ``-l``.
 
         Examples
         --------
         * ``!wiki Dota 2``
         * ``!wiki black hole``
-        * ``!wiki Чёрная дыра --lang ru``
-        * ``!wiki Schwarzes Loch -l german``
         """
-        topic, url = flags.topic.strip(), WIKI_URL.format(language=flags.lang)
+        topic = topic.strip()
         params = {
             "action": "query",
             "prop": "extracts|info|pageprops",
@@ -337,23 +306,18 @@ class Lookup(Component):
             "format": "json",
             "formatversion": "2",
         }
-        try:
-            data = await self.get_json(url, api="Wikipedia", params={**params, "titles": topic})
-        except aiohttp.ClientOSError:
-            # Any `<code>.wikipedia.org` resolves, but a language without a Wikipedia fails to connect.
-            msg = f'There\'s no Wikipedia in "{flags.lang}".'
-            raise errors.BadUserInputError(msg) from None
+        data = await self.get_json(WIKI_URL, api="Wikipedia", params={**params, "titles": topic})
         pages: list[dict[str, Any]] = data.get("query", {}).get("pages", [])
         if not pages or pages[0].get("missing") or pages[0].get("invalid"):
             search = {**params, "generator": "search", "gsrsearch": topic, "gsrlimit": "1"}
-            data = await self.get_json(url, api="Wikipedia", params=search)
+            data = await self.get_json(WIKI_URL, api="Wikipedia", params=search)
             pages = data.get("query", {}).get("pages", [])
         if not pages:
             msg = f'I couldn\'t find anything about "{topic}" on Wikipedia.'
             raise errors.BadUserInputError(msg)
 
         page = pages[0]
-        # Unquoted, the links of non-English articles stay readable and short: "ru.wikipedia.org/wiki/Чёрная_дыра".
+        # Unquoted, links with accents stay readable and short: "en.wikipedia.org/wiki/Pokémon".
         link = urllib.parse.unquote(page["fullurl"]).removeprefix("https://")
         if "disambiguation" in page.get("pageprops", {}):
             await ctx.send(f'📚 "{page["title"]}" can mean several things, see {link}')
@@ -380,14 +344,8 @@ class Lookup(Component):
         * ``!define serendipity``
         """
         url = DICTIONARY_URL.format(word=urllib.parse.quote(word.strip().lower(), safe=""))
-        async with self.bot.session.get(url) as resp:
-            if resp.status == 404:
-                msg = f'I couldn\'t find "{word.strip()}" in the dictionary.'
-                raise errors.BadUserInputError(msg)
-            if not resp.ok:
-                msg = f"Free Dictionary API responded with HTTP Status Code {resp.status}"
-                raise errors.ResponseNotOkError(msg, data={"word": word, "response": await resp.text()})
-            entries: list[dict[str, Any]] = await resp.json()
+        not_found = f'I couldn\'t find "{word.strip()}" in the dictionary.'
+        entries: list[dict[str, Any]] = await self.get_json(url, api="Free Dictionary API", not_found=not_found)
 
         meanings: dict[str, str] = {}
         for meaning in (meaning for entry in entries for meaning in entry.get("meanings", [])):

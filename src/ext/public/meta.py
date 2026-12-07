@@ -34,7 +34,7 @@ class Meta(Component):
         Raises
         ------
         errors.BadUserInputError
-            If there is no such command.
+            If there is no such command, or a subcommand is mistyped: the error suggests the closest name.
         """
         first, *rest = name.removeprefix("!").lower().split()
         command = self.bot.get_command(first)
@@ -45,7 +45,14 @@ class Meta(Component):
             )
             raise errors.BadUserInputError(msg)
         for word in rest:
-            if not isinstance(command, commands.Group) or (subcommand := command.get_command(word)) is None:
+            if not isinstance(command, commands.Group):
+                break
+            if (subcommand := command.get_command(word)) is None:
+                # A word that isn't close to any subcommand can be an argument: "!help remind 10m stretch".
+                if (suggestion := self.bot.suggest_command(word, group=command)) is not None:
+                    group = f"!{command.qualified_name}"
+                    msg = f'{group} has no "{word}". Did you mean "{group} {suggestion}"?'
+                    raise errors.BadUserInputError(msg)
                 break
             command = subcommand
         return command

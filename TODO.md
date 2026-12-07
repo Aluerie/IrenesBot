@@ -4,11 +4,6 @@
   - Request a cheap route that the adapter always serves, and accept any HTTP answer: only a connection error or ngrok's own error page (e.g. `ERR_NGROK_3200`, tunnel offline) means the tunnel is down.
   - Only when the bot runs with the remote adapter; with the local one there's no tunnel to check.
   - It's possible that should belong to D:/CODE/LalaBot functionality because we might implement some website or maybe overlay or maybe some other project with endpoints, or maybe we will host D:/CODE/Onebros there
-- [x] Make !timezone command that would allow users to set/edit/delete their timezone for commands such as !remind (we already have !remind tz so that helps)
-- [x] Make `!time <timezone=by default it's streamer's timezone or UTC if they have none>` command that would show time and the timezone (and whether it's indeed what timezone streamer set up).
-- [ ] Allow `!remind` to work in a way where it doesn't just simply ping you in a chat, but waits for your next message. E.g. `!remind 2 weeks hey do this` should send the "@Irene hey do this" in a chat in 2 weeks, but it also should wait for me to appear in that chat, e.g. maybe it waits for my chat-message as some sorta confirmation that I'm present in the chat. Because otherwise if i m not present in the chat - the bot's reminder is somewhat pointless - I can easily miss it. Not sure if it should be an extra flag or something.
-- [x] Proper flags implementation. I'm not sure if we should do this in my own TwichIO fork or maybe just `utils` is enough, but I want commands like `!command --member @Alice --param1 XD --param2 123`, we already have something like that in utils, but it's very bad.
-- [ ] CommandNotFound in my exception handler should give a closest option in its response (the if for my own channel) somthing like `!cmmand` and the bot responds `Command Not Found - did you mean "!command"?` if fuzzy score is high enough.
 - [ ] Maybe rewrite utils.fuzzy to be more performant
 
 ## 📥 From Super Productivity (outdated, either finish or prune me, but it might be really outdated)
