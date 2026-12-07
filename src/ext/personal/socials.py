@@ -1,0 +1,78 @@
+# Copyright (C) 2020-present, Irene Adler 💜 (@Aluerie).
+# Licensed under MPL-2.0, see the LICENSE file for details.
+"""Info commands about Irene and the channel: links, setup, chat etiquette."""
+
+from __future__ import annotations
+
+from typing import TYPE_CHECKING
+
+from twitchio.ext import commands
+
+from core import PersonalComponent
+from utils import const
+
+if TYPE_CHECKING:
+    from core import Bot, Context
+
+
+__all__ = ("Socials",)
+
+
+class Socials(PersonalComponent):
+    """Info commands about Irene and the channel: links, setup, chat etiquette.
+
+    Notes
+    -----
+    * Commands in this file are sorted alphabetically.
+    """
+
+    @commands.command()
+    async def controller(self, ctx: Context) -> None:
+        """Get Irene's current controller model."""
+        await ctx.send("Razer Wolverine V3 Tournament Edition Xbox Black")
+
+    @commands.command()
+    async def discord(self, ctx: Context) -> None:
+        """Link to my discord community server."""
+        await ctx.send(f"{const.Stv.discord} discord.gg/K8FuDeP")
+
+    @commands.command()
+    async def donate(self, ctx: Context) -> None:
+        """Link to my Donation page."""
+        await ctx.send("donationalerts.com/r/irene_adler__")  # cSpell: ignore donationalerts
+
+    @commands.command()
+    async def followage(self, ctx: Context) -> None:  # cSpell: ignore followage
+        """Get your follow age."""
+        # just a small joke to teach people
+        await ctx.send("Just click your name 4Head")
+
+    @commands.command()
+    async def lurk(self, ctx: Context) -> None:
+        """Make it clear to the chat that you are lurking."""
+        await ctx.send(f"{ctx.chatter.mention} is now lurking {const.Stv.DankLurk} Have fun {const.Stv.donkHappy}")
+
+    @commands.command()
+    async def nomic(self, ctx: Context) -> None:
+        """No mic."""
+        await ctx.send("Please read info below the stream, specifically, FAQ")
+
+    @commands.command(aliases=["pcparts", "specs"])  # cSpell: ignore pcparts
+    async def pc(self, ctx: Context) -> None:
+        """Get Irene's current PC setup."""
+        await ctx.send("pcpartpicker.com/user/aluerie/saved/dY497P")  # cSpell: ignore pcpartpicker
+
+    @commands.command()
+    async def playlist(self, ctx: Context) -> None:
+        """Get the link to my Spotify playlist."""
+        await ctx.send("open.spotify.com/playlist/7fVAcuDPLVAUL8555vy8Kz?si=b26cecab2cf24608")  # cSpell: ignore DPLVAUL
+
+    @commands.command()
+    async def vods(self, ctx: Context) -> None:
+        """Get the link to youtube vods archive."""
+        await ctx.send(f"youtube.com/@AluerieVODS/ {const.Stv.Cinema}")
+
+
+async def setup(bot: Bot) -> None:
+    """Load the module (twitchio entry point)."""
+    await bot.add_component(Socials(bot))

@@ -1,6 +1,6 @@
 # Copyright (C) 2020-present, Irene Adler 💜 (@Aluerie).
 # Licensed under MPL-2.0, see the LICENSE file for details.
-"""Chatter."""
+"""Reactions to words in my chat: the Erm counter and keyword echoes."""
 
 from __future__ import annotations
 
@@ -31,7 +31,7 @@ KEYWORD_RESPONSE_COOLDOWN = 7 * 60  # seconds
 KEYWORD_RESPONSE_CHANCE = 0.02
 
 
-class Chatter(PersonalComponent):
+class Keywords(PersonalComponent):
     """Light chat features for the developer's own Twitch channel.
 
     Covers
@@ -133,4 +133,4 @@ class Chatter(PersonalComponent):
 
 async def setup(bot: Bot) -> None:
     """Load the module (twitchio entry point)."""
-    await bot.add_component(Chatter(bot))
+    await bot.add_component(Keywords(bot))

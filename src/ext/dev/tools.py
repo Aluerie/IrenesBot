@@ -1,6 +1,6 @@
 # Copyright (C) 2020-present, Irene Adler 💜 (@Aluerie).
 # Licensed under MPL-2.0, see the LICENSE file for details.
-"""Other developer tools."""
+"""Developer tools: character info, `!say`, uptime of the bot, package versions."""
 
 from __future__ import annotations
 
@@ -18,11 +18,11 @@ if TYPE_CHECKING:
     from core import Bot, Context
 
 
-__all__ = ("OtherDevCommands",)
+__all__ = ("DevTools",)
 
 
-class OtherDevCommands(DevComponent):
-    """Other Dev Commands."""
+class DevTools(DevComponent):
+    """Developer tools: character info, `!say`, uptime of the bot, package versions."""
 
     @commands.command(aliases=["char"])
     async def charinfo(self, ctx: Context, *, characters: str) -> None:
@@ -90,4 +90,4 @@ class OtherDevCommands(DevComponent):
 
 async def setup(bot: Bot) -> None:
     """Load the module (twitchio entry point)."""
-    await bot.add_component(OtherDevCommands(bot))
+    await bot.add_component(DevTools(bot))
