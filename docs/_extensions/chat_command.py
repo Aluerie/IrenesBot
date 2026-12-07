@@ -11,6 +11,8 @@ from numpydoc.docscrape import NumpyDocString
 from sphinx.ext.autodoc import MethodDocumenter
 from sphinx.util.logging import getLogger
 
+from utils.docs import command_anchor
+
 if TYPE_CHECKING:
     from docutils.statemachine import StringList
     from sphinx.application import Sphinx
@@ -53,6 +55,10 @@ class ChatCommandDocumenter(MethodDocumenter):
     def _add_header(self, cmd: commands.Command[Any, Any]) -> None:
         command_name = f"{PREFIX}{cmd.qualified_name}"
         self._emit(
+            # A label, so `!help <command>` can link here: the automatic anchors aren't stable,
+            # e.g. `!commands` would get `#id1` because the page's "Commands" heading took `#commands`.
+            f".. _{command_anchor(cmd.qualified_name)}:",
+            "",
             command_name,
             "-" * len(command_name),
         )

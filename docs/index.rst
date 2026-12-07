@@ -32,7 +32,9 @@ personal multipurpose :iconify:`logos:twitch` `twitch.tv <https://www.twitch.tv>
    :caption: Public features
    :hidden:
 
-   public/simple
+   public/meta
+   public/fun
+   public/tools
    public/reminders
    public/seven_tv
    public/dota2
