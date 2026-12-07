@@ -175,6 +175,7 @@ def get_oauth_scopes() -> dict[OAuthAccount, twitchio.Scopes]:
     )
     personal_scopes = copy.deepcopy(public_scopes)
     personal_scopes.channel_edit_commercial = True
+    personal_scopes.channel_read_ads = True
     personal_scopes.channel_moderate = True
     personal_scopes.channel_manage_broadcast = True
     personal_scopes.channel_read_subscriptions = True
