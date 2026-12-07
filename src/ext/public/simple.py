@@ -4,6 +4,7 @@
 
 from __future__ import annotations
 
+import asyncio
 import datetime as dt
 import random
 from typing import TYPE_CHECKING, TypedDict, override
@@ -81,7 +82,6 @@ class Simple(Component):
         * ``!clip what a play --duration 15``
         * ``!clip what a play -d 15``
         """
-        # TODO: try to experiment with edit_url
         if flags.duration is not None and not 5 <= flags.duration <= 60:
             msg = "Clip duration must be between 5 and 60 seconds."
             raise errors.BadUserInputError(msg)
@@ -90,8 +90,15 @@ class Simple(Component):
             title=flags.title,
             duration=flags.duration,
         )
-        await ctx.send(f"clips.twitch.tv/{clip.id}")
-        # await ctx.send(f"Editing Link: {clip.edit_url}")
+        # Twitch makes the clip in the background and it can fail without an error.
+        # The clip exists once ``fetch_clips`` finds it; if it is still missing after ~15 seconds, it failed.
+        for _ in range(5):
+            await asyncio.sleep(3)
+            if await ctx.bot.fetch_clips(clip_ids=[clip.id], max_results=1):
+                await ctx.send(f"clips.twitch.tv/{clip.id}")
+                return
+        msg = "Twitch failed to create the clip."
+        raise errors.RespondWithError(msg)
 
     @commands.command(name="coin-flip")
     async def coin_flip(self, ctx: Context) -> None:
