@@ -152,10 +152,10 @@ It won't have mentioned restrictions but you will have to put a ``.cfg`` file in
 🙋🏻 Notable Players Management
 ###############################
 
-.. autochatcommand:: ext.public.mmrbot.MMRBot.npm_dev_add
+.. autochatcommand:: ext.public.mmrbot.MMRBot.npm_add
 
-.. autochatcommand:: ext.public.mmrbot.MMRBot.npm_dev_help
+.. autochatcommand:: ext.public.mmrbot.MMRBot.npm_help
 
-.. autochatcommand:: ext.public.mmrbot.MMRBot.npm_dev_remove
+.. autochatcommand:: ext.public.mmrbot.MMRBot.npm_remove
 
-.. autochatcommand:: ext.public.mmrbot.MMRBot.npm_dev_find
+.. autochatcommand:: ext.public.mmrbot.MMRBot.npm_find

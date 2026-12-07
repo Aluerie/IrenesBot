@@ -781,8 +781,8 @@ class MMRBot(Component):
 
     @guards.is_production()
     @commands.group(name="npm", aliases=["np-dev"], invoke_fallback=True)
-    async def npm_dev(self, ctx: Context) -> None:
-        """Group command for the bot developer to manage list of notable players in the database."""
+    async def npm_group(self, ctx: Context) -> None:
+        """Group command for trusted people to manage the list of notable players in the database."""
         message = (
             '"!npm" is a group command: use it together with its subcommands (add, help, remove, find), '
             'i.e. "!npm add 123 Arteezy"'
@@ -790,8 +790,8 @@ class MMRBot(Component):
         await ctx.send(message)
 
     @is_allowed_to_add_notable()
-    @npm_dev.command(name="add", aliases=["edit", "rename"])
-    async def npm_dev_add(self, ctx: Context, friend_id: int, *, name: str) -> None:
+    @npm_group.command(name="add", aliases=["edit", "rename"])
+    async def npm_add(self, ctx: Context, friend_id: int, *, name: str) -> None:
         """Add a notable player to the database.
 
         As aliases show - this command is identical to ``!npm rename``.
@@ -808,8 +808,8 @@ class MMRBot(Component):
         await ctx.send(f"Added/edited a notable player <friend_id={steam_user.id}, name={name}>")
 
     @is_allowed_to_add_notable()
-    @npm_dev.command(name="help")
-    async def npm_dev_help(self, ctx: Context) -> None:
+    @npm_group.command(name="help")
+    async def npm_help(self, ctx: Context) -> None:
         """Show small help for ``!npm`` commands."""
         response = (
             "!npm add 123 Arteezy \N{BULLET} "
@@ -821,8 +821,8 @@ class MMRBot(Component):
         await ctx.send(response)
 
     @is_allowed_to_add_notable()
-    @npm_dev.command(name="remove")
-    async def npm_dev_remove(self, ctx: Context, friend_id: int) -> None:
+    @npm_group.command(name="remove")
+    async def npm_remove(self, ctx: Context, friend_id: int) -> None:
         """Remove a notable player from the database."""
         query = """
             DELETE FROM dota_notable_players
@@ -836,8 +836,8 @@ class MMRBot(Component):
         await ctx.send(f"Removed player <friend_id={friend_id}, name={name}> from notable players.")
 
     @is_allowed_to_add_notable()
-    @npm_dev.command(name="find")
-    async def npm_dev_find(self, ctx: Context, *, name: str) -> None:
+    @npm_group.command(name="find")
+    async def npm_find(self, ctx: Context, *, name: str) -> None:
         """Find a notable player from the database."""
         query = """
             SELECT friend_id, nickname
