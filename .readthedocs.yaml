@@ -1,10 +1,5 @@
 version: 2
 
-submodules:
-  include:
-    - src/shared
-  recursive: true
-
 build:
   os: ubuntu-24.04
   tools:
@@ -12,6 +7,10 @@ build:
     # so uv downloads the version from `.python-version` instead.
     python: "3.14"
   jobs:
+    post_checkout:
+      # `shared-bot-utilities` is installed from a checkout next to the bot's folder
+      - rm -rf ../Shared-Bot-Utilities
+      - git clone --depth 1 https://github.com/Aluerie/Shared-Bot-Utilities.git ../Shared-Bot-Utilities
     create_environment:
       - asdf plugin add uv
       - asdf install uv latest

@@ -3,8 +3,9 @@
 """Test 7TV features."""
 
 import pytest
-from src.shared.apis import stv
-from src.utils import const
+
+from shared.apis import stv
+from utils import const
 
 pytest_plugins = ("pytest_asyncio",)
 

@@ -43,7 +43,7 @@ help:  # Show this help
 .PHONY: setup
 .SILENT: setup
 setup:  # Set up the repository, recommended right after cloning
-	git submodule update --init --recursive
+	if (-not (Test-Path ../Shared-Bot-Utilities)) { git clone https://github.com/Aluerie/Shared-Bot-Utilities.git ../Shared-Bot-Utilities }
 	make sync
 	uv run prek install
 
@@ -155,14 +155,14 @@ docs-serve:  # Serve the docs in the browser, rebuilding them on every change
 
 .PHONY: commit
 .SILENT: commit
-# Lazy commit and push of both the "src/shared" submodule and IreBot, all with the same message.
+# Lazy commit and push of both "../Shared-Bot-Utilities" and IreBot, all with the same message.
 # Only `git commit` may fail (it does when there's nothing to commit); any other failure stops here,
-# so IreBot is never pushed pointing at a "src/shared" commit that isn't on GitHub.
-commit:  # Commit and push both "src/shared" and IreBot, e.g. make commit m="💚 Fix CI"
-	Write-Host 'Committing "src/shared" submodule' -ForegroundColor Magenta
-	cd src/shared && git add .
-	-cd src/shared && git commit -m "$(m)"
-	cd src/shared && git push
+# so IreBot is never pushed needing a Shared-Bot-Utilities change that isn't on GitHub.
+commit:  # Commit and push both "../Shared-Bot-Utilities" and IreBot, e.g. make commit m="💚 Fix CI"
+	Write-Host 'Committing Shared-Bot-Utilities' -ForegroundColor Magenta
+	git -C ../Shared-Bot-Utilities add .
+	-git -C ../Shared-Bot-Utilities commit -m "$(m)"
+	git -C ../Shared-Bot-Utilities push
 	Write-Host 'Committing IrenesBot' -ForegroundColor Magenta
 	git add .
 	-git commit -m "$(m)"

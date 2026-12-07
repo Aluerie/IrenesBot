@@ -22,23 +22,19 @@ dependencies = [
     "asyncpg",
     "backoff",
     "click",
-    "dateparser>=1.5.1",
     "discord-py[speed]",
     "loguru>=0.8.0",
-    "lru-dict>=1.4.1",
-    "orjson",
     "pydantic-settings",
-    "pygit2",
-    "python-dateutil>=2.9.0.post0",
+    "shared-bot-utilities",
     "steamio",
     "twitchio[starlette]",
-    "tzdata>=2026.6",
-    "uvloop ; sys_platform == 'linux'",
     "websockets",
     "zstandard",
 ]
 
 [tool.uv.sources]
+# A checkout of github.com/Aluerie/Shared-Bot-Utilities next to this repository's folder: `make setup` clones it.
+shared-bot-utilities = { path = "../Shared-Bot-Utilities", editable = true }
 twitchio = { git = "https://github.com/Aluerie/TwitchIO.git", rev = "main" }
 steamio = { git = "https://github.com/Aluerie/steam.py", rev = "main" }
 
@@ -164,7 +160,7 @@ logger-objects = ["loguru.logger"] # so `blind-except` etc. know `logger.excepti
 "src/ext/*.py" = [
     "undocumented-param", # I don't want to document all the `ctx: IreContext`
 ]
-"{tests,src/shared/tests}/*.py" = [
+"tests/*.py" = [
     "D",
     "DOC",
     "ARG",                    # fixtures and fakes often take arguments they don't use
@@ -181,6 +177,7 @@ skip-magic-trailing-comma = false
 line-ending = "auto"
 
 [tool.ruff.lint.isort]
+known-first-party = ["shared"] # installed from ../Shared-Bot-Utilities, but it's my own code: keep it next to `core`, `utils`
 split-on-trailing-comma = true
 combine-as-imports = true
 

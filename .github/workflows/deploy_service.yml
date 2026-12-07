@@ -26,7 +26,9 @@ jobs:
           set -e
           cd ./IrenesBot
           git pull --ff-only
-          git submodule update --recursive
+          # `shared-bot-utilities` is installed from a checkout next to the bots, which all their deploys keep current
+          if [ -d ../Shared-Bot-Utilities ]; then git -C ../Shared-Bot-Utilities pull --ff-only
+          else git clone https://github.com/Aluerie/Shared-Bot-Utilities.git ../Shared-Bot-Utilities; fi
           ~/.local/bin/uv sync --no-dev
           # the unit file is a symlink to the repo's irebot.service, so this picks up any changes to it
           sudo systemctl daemon-reload

@@ -31,8 +31,10 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v6
-        with:
-          submodules: "true"
+
+      # `shared-bot-utilities` is installed from a checkout next to the bot's folder
+      - name: Clone Shared-Bot-Utilities
+        run: git clone --depth 1 https://github.com/Aluerie/Shared-Bot-Utilities.git ../Shared-Bot-Utilities
 
       - name: Checkout Dota2Bot's migrations
         uses: actions/checkout@v6

@@ -49,12 +49,13 @@
             python3.14 -m venv venv # or
             py -m venv venv # or your favorite package manager way
 
-3. This repository uses a git submodule :iconify:`fa-brands:github` `shared <https://github.com/Aluerie/Shared-Bot-Utilities>`_. We need to update it after initial cloning. 
+3. The bot installs :iconify:`fa-brands:github` `Shared-Bot-Utilities <https://github.com/Aluerie/Shared-Bot-Utilities>`_
+   from a checkout next to this repository's folder, so clone it there.
    ``make setup`` automatically does it (so you can skip to the next step if you used it), but if not then please do:
 
    .. code-block:: bash
 
-      git submodule update --init --recursive
+      git clone https://github.com/Aluerie/Shared-Bot-Utilities.git ../Shared-Bot-Utilities
 
 4. Activate the venv with
 
