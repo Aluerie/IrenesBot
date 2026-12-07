@@ -232,9 +232,11 @@ An example of my ``.service`` file is in the repository root folder.
 ✅ Troubleshooting
 ##################
 
-*  If something goes wrong with conduits or permissions - it's likely that running the bot with ``uv run src/main.py --force-subscribe`` will solve the issue.
-   The conduits stay alive only for 72 hours. 
-   They also don't automatically refresh when adding new permissions (unless I fixed that in the ``core.bot`` module?).
+*  If some EventSub events stop arriving (e.g. the bot doesn't hear chat), restart the bot:
+   on every start it subscribes to whatever its conduit is missing, including on a new conduit
+   (a conduit with no connected shards is deleted after 72 hours).
+   If Twitch revoked the subscriptions (e.g. after a password change on an account), the bot pings Discord:
+   re-authorize that account first, and authorizing the bot account itself resubscribes without a restart.
 *  If Helix requests fail with ``401 Missing User OAUTH Token``, the bot has no token for that broadcaster anymore
    (e.g. it was revoked or failed to refresh). Re-authorize that account with its link from the :ref:`adapter_setup` section.
-   ``--force-subscribe`` doesn't help with this one, it only resets the EventSub conduits.
+   A restart doesn't help with this one: the bot needs a working token for that account.

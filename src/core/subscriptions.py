@@ -9,11 +9,8 @@ So much that I've decided to devote a separate file for it. Also here are some n
 
 Notes
 -----
-* If there are some issues (e.g. no event appearing) after
-    1. Adding or removing subscriptions from `get_user_subscriptions` function
-    2. Some user authorizing through an oauth url
-
-    Then it's likely we need to run the bot with `--force-subscribe` flag to reset the conduits.
+* On every start, the bot subscribes to whatever `get_eventsub_subscriptions` lists that isn't enabled on its conduit
+  (`Bot.sync_subscriptions`). So after adding a subscription here, or after Twitch revoked some, restart the bot.
 
 Links
 ----------
@@ -28,7 +25,7 @@ TwitchIO  Docs
 from __future__ import annotations
 
 import copy
-from typing import TYPE_CHECKING, Literal, TypedDict
+from typing import TYPE_CHECKING, Any, Literal, TypedDict
 
 import twitchio
 from twitchio import eventsub
@@ -36,6 +33,8 @@ from twitchio import eventsub
 from utils import const
 
 if TYPE_CHECKING:
+    from collections.abc import Mapping
+
     from shared.concepts.db import PoolTypedWithAny
 
     class GetMemberAccountsQueryRow(TypedDict):
@@ -46,7 +45,24 @@ __all__ = (
     "get_eventsub_subscriptions",
     "get_oauth_urls",
     "get_user_subscriptions",
+    "subscription_key",
 )
+
+
+type SubscriptionKey = tuple[str, str, frozenset[tuple[str, str]]]
+
+
+def subscription_key(type_: Any, version: Any, condition: Mapping[str, Any]) -> SubscriptionKey:
+    """Identify a subscription by its type, version and condition, to compare ours with the ones Twitch has.
+
+    Twitch's copy of a condition lists every field of the type, the unused ones as empty strings,
+    so empty fields don't count.
+    """
+    return (
+        str(getattr(type_, "value", type_)),
+        str(version),
+        frozenset((key, str(value)) for key, value in condition.items() if value),
+    )
 
 
 def get_user_subscriptions(

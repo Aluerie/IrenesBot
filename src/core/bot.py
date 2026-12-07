@@ -28,7 +28,7 @@ from utils import const
 from .context import Context
 from .streamers import Streamer, StreamerIndex
 from .stv_token import load_stv_token, register_stv_token_page
-from .subscriptions import get_eventsub_subscriptions, get_user_subscriptions
+from .subscriptions import get_eventsub_subscriptions, get_user_subscriptions, subscription_key
 from .timezones import ChatterTimezones
 
 if TYPE_CHECKING:
@@ -101,8 +101,6 @@ class Bot(BotBase, commands.AutoBot):
         *,
         session: ClientSession,
         pool: PoolTypedWithAny,
-        subscriptions: list[eventsub.SubscriptionPayload],
-        force_subscribe: bool,
         adapter_enum: AdapterEnum,
         is_subset_mode: bool,
         is_test_account: bool,
@@ -115,10 +113,6 @@ class Bot(BotBase, commands.AutoBot):
             Session
         pool
             PoolTypedWithAny
-        subscriptions
-            list[eventsub.SubscriptionPayload],
-        force_subscribe
-            bool
         adapter_enum
             AdapterEnum
         is_subset_mode
@@ -166,8 +160,7 @@ class Bot(BotBase, commands.AutoBot):
             owner_id=const.UserID.Irene,
             prefix=self.prefixes,
             adapter=adapter,  # ty: ignore[invalid-argument-type], it's hinted as `NotRequired` while I need to use `None`.
-            subscriptions=subscriptions,
-            force_subscribe=force_subscribe,  # Set to `True` if we need urgent manual refreshing eventsub subs.
+            # no `subscriptions`: `sync_subscriptions` in `setup_hook` subscribes to whatever the conduit is missing
         )
         self.session: ClientSession = session
         self.pool: PoolTypedWithAny = pool
@@ -389,6 +382,11 @@ class Bot(BotBase, commands.AutoBot):
         await self.scheduler.start(wait_until=self.wait_until_ready)
         # not an extension: many of them depend on the index, so it can't be unloaded
         await self.add_component(self.streamer_index)
+        try:
+            await self.sync_subscriptions()
+        except Exception:
+            # the bot still works without the missing events, and the next restart tries again
+            logger.exception("Failed to sync EventSub subscriptions")
 
         for module in self.extensions_to_load:
             logger.debug("Loading module: {}", module)
@@ -445,7 +443,6 @@ class Bot(BotBase, commands.AutoBot):
         """Triggered when a (new) user authorizes the bot scopes using oauth link.
 
         Conduits require subscribing to new users or updated oauth scopes urls.
-        Otherwise we need to use `force_subscribe` bot kwarg.
 
         Source
         ------
@@ -460,7 +457,7 @@ class Bot(BotBase, commands.AutoBot):
         if payload.user_id == self.bot_id:
             # The bot's channel itself gets no subscriptions, but every channel's chat ones depend on this account:
             # a password change revokes them all, and authorizing the account again doesn't bring them back.
-            await self.resubscribe_all()
+            await self.sync_subscriptions()
             return
 
         await self.streamer_index.add([payload.user_id])
@@ -470,17 +467,28 @@ class Bot(BotBase, commands.AutoBot):
         if resp.errors:
             logger.warning("Failed to subscribe to: {!r}, for user: {}", resp.errors, payload.user_id)
 
-    async def resubscribe_all(self) -> None:
-        """Subscribe again to every EventSub subscription the bot needs, like the `--force-subscribe` flag.
+    async def sync_subscriptions(self) -> None:
+        """Subscribe to the EventSub subscriptions the bot needs that aren't enabled on its conduit.
 
-        Twitch rejects the ones that still exist as duplicates (409), so only the missing ones come back.
+        Runs on every start, so subscriptions added in code, revoked ones and a fresh conduit all get fixed by
+        a restart. Usually nothing is missing, and it costs one or two requests.
         """
-        subs = await get_eventsub_subscriptions(self.pool, test_account=self.test)
-        resp = await self.multi_subscribe(subs)
-        errors_ = [error for error in resp.errors if error.error.status != 409]
-        logger.info("Resubscribed: {} new, {} already there", len(resp.success), len(resp.errors) - len(errors_))
-        if errors_:
-            logger.warning("Failed to resubscribe to: {!r}", errors_)
+        needed = await get_eventsub_subscriptions(self.pool, test_account=self.test)
+        existing = await self.fetch_eventsub_subscriptions(conduit_id=self.conduit_info.id)
+        enabled = {
+            subscription_key(sub.type, sub.version, sub.condition)
+            async for sub in existing.subscriptions
+            if sub.status == "enabled"
+        }
+        missing = [sub for sub in needed if subscription_key(sub.type, sub.version, sub.condition) not in enabled]
+        if not missing:
+            logger.info("EventSub: all {} subscriptions are enabled", len(needed))
+            return
+
+        logger.info("EventSub: subscribing to {} of {}: {}", len(missing), len(needed), [sub.type for sub in missing])
+        resp = await self.multi_subscribe(missing)
+        if resp.errors:
+            logger.warning("EventSub: failed to subscribe to: {!r}", resp.errors)
 
     async def event_subscription_revoked(self, payload: twitchio.SubscriptionRevoked) -> None:
         """Notify me when Twitch revokes an EventSub subscription, e.g. after a password change on an account.

@@ -19,7 +19,7 @@ import aiohttp
 import click
 
 from config import env
-from core import AdapterEnum, Bot, get_eventsub_subscriptions, get_oauth_urls
+from core import AdapterEnum, Bot, get_oauth_urls
 from shared import runtime, ut
 from shared.concepts import db, logs
 
@@ -50,7 +50,6 @@ ASCII_STARTING_UP_ART = r"""
 
 async def start_the_bot(
     *,
-    force_subscribe: bool,
     adapter_enum: AdapterEnum,
     is_subset_mode: bool,
     is_test_account: bool,
@@ -68,8 +67,6 @@ async def start_the_bot(
             Bot(
                 session=session,
                 pool=pool,
-                subscriptions=await get_eventsub_subscriptions(pool, test_account=is_test_account),
-                force_subscribe=force_subscribe,
                 adapter_enum=adapter_enum,
                 is_subset_mode=is_subset_mode,
                 is_test_account=is_test_account,
@@ -82,13 +79,6 @@ async def start_the_bot(
 
 @click.group(invoke_without_command=True, options_metavar="[options]")
 @click.pass_context
-@click.option(
-    "--force-subscribe",
-    "-f",
-    is_flag=True,
-    default=False,  # usual default: False ✅
-    help=("Whether to force subscribing to Conduits.You have to do this every time you add new subscriptions"),
-)
 @click.option(
     "--adapter",
     "-a",
@@ -121,7 +111,6 @@ async def start_the_bot(
 def launch(
     click_ctx: click.Context,
     *,
-    force_subscribe: bool,
     adapter: AdapterEnum,
     subset_mode: bool,
     test_account: bool,
@@ -136,7 +125,6 @@ def launch(
                 ut.run(
                     runtime.run_until_sigterm(
                         start_the_bot(
-                            force_subscribe=force_subscribe,
                             adapter_enum=adapter,
                             is_subset_mode=subset_mode,
                             is_test_account=test_account,
