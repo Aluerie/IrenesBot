@@ -4,7 +4,7 @@
 
 from __future__ import annotations
 
-from typing import TYPE_CHECKING, override
+from typing import TYPE_CHECKING
 
 from twitchio.ext import commands
 
@@ -45,11 +45,16 @@ class PersonalComponent(ComponentBase):
     Features in personal components are only available in Irene's main and secondary twitch channels.
     """
 
-    @override
-    async def component_before_invoke(self, ctx: Context) -> None:  # ty: ignore[invalid-method-override]
-        if not self.is_dev(ctx.broadcaster.id):
-            msg = "Command is not allowed anywhere except Irene's channel"
-            raise errors.NotAllowedError(msg, policy=errors.SILENT)
+    @commands.Component.guard()
+    def guard_dev_channel(self, ctx: Context) -> bool:
+        """Silently block the commands outside Irene's channel.
+
+        A component guard runs before cooldowns, so a blocked call doesn't use a cooldown token.
+        """
+        if self.is_dev(ctx.broadcaster.id):
+            return True
+        msg = "Command is not allowed anywhere except Irene's channel"
+        raise errors.NotAllowedError(msg, policy=errors.SILENT)
 
     def is_human_dev_message(self, message: twitchio.ChatMessage) -> bool:
         """Check that a message has text, was sent in the developer's channel and was not sent by a known bot."""
@@ -66,10 +71,15 @@ class DevComponent(ComponentBase):
     Double-ensures that commands have owner-only check.
     """
 
-    @override
-    async def component_before_invoke(self, ctx: Context) -> None:  # ty: ignore[invalid-method-override]
-        if ctx.chatter.id != ctx.bot.owner_id:
-            msg = f"Command is not allowed by anybody else except Irene {const.Ffz.peepoPolice}"
-            if ctx.broadcaster.id == ctx.bot.owner_id:
-                raise errors.NotAllowedError(msg)
-            raise errors.NotAllowedError(msg, policy=errors.SILENT)
+    @commands.Component.guard()
+    def guard_dev_chatter(self, ctx: Context) -> bool:
+        """Block the commands for everybody except Irene.
+
+        A component guard runs before cooldowns, so a blocked call doesn't use a cooldown token.
+        """
+        if self.is_dev(ctx.chatter.id):
+            return True
+        msg = f"Command is not allowed by anybody else except Irene {const.Ffz.peepoPolice}"
+        if self.is_dev(ctx.broadcaster.id):
+            raise errors.NotAllowedError(msg)
+        raise errors.NotAllowedError(msg, policy=errors.SILENT)

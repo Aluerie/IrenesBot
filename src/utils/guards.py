@@ -57,21 +57,6 @@ def is_online() -> Any:
     return commands.guard(predicate)
 
 
-def is_owner_channel() -> Any:
-    """Allow the command to be completed only in Irene's stream channel."""
-
-    def predicate(ctx: Context) -> bool:
-        if ctx.channel.id == ctx.bot.owner_id:
-            return True
-        # decorators order in twitchio performs
-        # `.component_before_invoke` after local decorators
-        # so this workaround fixes that order
-        msg = f"This command is allowed only in Irene's channel {const.Ffz.peepoPolice}"
-        raise errors.NotAllowedError(msg, policy=errors.SILENT)
-
-    return commands.guard(predicate)
-
-
 def is_broadcaster_or_dev() -> Any:
     """Allow the command to be completed only by broadcaster or Irene.
 

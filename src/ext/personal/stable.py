@@ -52,7 +52,6 @@ class StableCommands(PersonalComponent):
         await ctx.send(f"Snoozing next ad for 5 min {const.Stv.DankApprove}")
 
     @commands.cooldown(rate=1, per=60, key=commands.BucketType.channel)
-    @guards.is_owner_channel()
     @commands.command()
     async def boink(self, ctx: Context) -> None:
         """Send an announcement for an obligatory boink."""
@@ -211,7 +210,6 @@ class StableCommands(PersonalComponent):
         await ctx.send("open.spotify.com/playlist/7fVAcuDPLVAUL8555vy8Kz?si=b26cecab2cf24608")  # cSpell: ignore DPLVAUL
 
     @commands.cooldown(rate=1, per=60, key=commands.BucketType.channel)
-    @guards.is_owner_channel()
     @commands.command(aliases=["rr", "russianroulette"])  # cSpell: ignore russianroulette
     async def roulette(self, ctx: Context) -> None:
         """Play russian roulette."""
@@ -240,7 +238,6 @@ class StableCommands(PersonalComponent):
 
     @guards.is_online()
     @commands.is_moderator()
-    @guards.is_owner_channel()
     @commands.command(aliases=["so"])
     async def shoutout(self, ctx: Context, user: twitchio.User) -> None:
         """Do /shoutout to a user."""
@@ -307,7 +304,6 @@ class StableCommands(PersonalComponent):
         await ctx.send(f"{const.Stv.Spotify} {resp_text} {const.Stv.donkJam}")
 
     # @commands.cooldown(rate=1, per=10, key=commands.BucketType.channel)
-    @guards.is_owner_channel()
     @commands.command()
     async def song(self, ctx: Context) -> None:
         """Get currently played song on Spotify."""
