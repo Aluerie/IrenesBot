@@ -12,6 +12,7 @@ and at home LalaBot's dev-db container works (``postgresql://postgres:<password>
 
 import asyncio
 import os
+from importlib import resources
 from pathlib import Path
 
 import pytest
@@ -34,7 +35,7 @@ def test_every_query_prepares() -> None:
             queries,
             search_path="irenesbot,dota2bot",
             migration_dirs=[("irenesbot", ROOT / "migrations"), ("dota2bot", DOTA2BOT_MIGRATIONS)],
-            setup_sql=[(ROOT / "src" / "shared" / "scheduler" / "schema.sql").read_text(encoding="utf-8")],
+            setup_sql=[resources.files("shared.scheduler").joinpath("schema.sql").read_text(encoding="utf-8")],
         )
     )
     assert queries, "found no queries, so the search for them is broken"
