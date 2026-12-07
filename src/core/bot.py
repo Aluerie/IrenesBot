@@ -28,7 +28,7 @@ from utils import const
 from .context import Context
 from .streamers import Streamer, StreamerIndex
 from .stv_token import load_stv_token, register_stv_token_page
-from .subscriptions import get_user_subscriptions
+from .subscriptions import get_eventsub_subscriptions, get_user_subscriptions
 from .timezones import ChatterTimezones
 
 if TYPE_CHECKING:
@@ -188,6 +188,8 @@ class Bot(BotBase, commands.AutoBot):
         self.streamers: dict[str, Streamer] = {}
         self.streamers_index_ready: asyncio.Event = asyncio.Event()
         self.streamer_index: StreamerIndex = StreamerIndex(self)
+        self.revoked_subscriptions: list[str] = []
+        """EventSub subscriptions Twitch revoked recently, collected so one Discord ping covers all of them."""
 
         self.stv: stv.StvClient = stv.StvClient(
             bearer_token=env.SEVEN_TV_BEARER,
@@ -456,7 +458,9 @@ class Bot(BotBase, commands.AutoBot):
             return
 
         if payload.user_id == self.bot_id:
-            # We usually don't want subscribe to events on the bots channel...
+            # The bot's channel itself gets no subscriptions, but every channel's chat ones depend on this account:
+            # a password change revokes them all, and authorizing the account again doesn't bring them back.
+            await self.resubscribe_all()
             return
 
         await self.streamer_index.add([payload.user_id])
@@ -465,6 +469,40 @@ class Bot(BotBase, commands.AutoBot):
         resp: twitchio.MultiSubscribePayload = await self.multi_subscribe(subs)
         if resp.errors:
             logger.warning("Failed to subscribe to: {!r}, for user: {}", resp.errors, payload.user_id)
+
+    async def resubscribe_all(self) -> None:
+        """Subscribe again to every EventSub subscription the bot needs, like the `--force-subscribe` flag.
+
+        Twitch rejects the ones that still exist as duplicates (409), so only the missing ones come back.
+        """
+        subs = await get_eventsub_subscriptions(self.pool, test_account=self.test)
+        resp = await self.multi_subscribe(subs)
+        errors_ = [error for error in resp.errors if error.error.status != 409]
+        logger.info("Resubscribed: {} new, {} already there", len(resp.success), len(resp.errors) - len(errors_))
+        if errors_:
+            logger.warning("Failed to resubscribe to: {!r}", errors_)
+
+    async def event_subscription_revoked(self, payload: twitchio.SubscriptionRevoked) -> None:
+        """Notify me when Twitch revokes an EventSub subscription, e.g. after a password change on an account.
+
+        The bot can't fix this by itself: the token behind the subscription is dead, so the account has to authorize
+        the bot again. Authorizing it again resubscribes (`event_oauth_authorized`).
+        """
+        condition = payload.raw.get("condition", {})
+        users = ", ".join(sorted({str(user) for user in condition.values() if user}))
+        self.revoked_subscriptions.append(f"`{payload.type}` ({payload.reason.value}) for {users}")
+        logger.warning("Twitch revoked EventSub {} ({}) for {}", payload.type, payload.reason.value, condition)
+        if len(self.revoked_subscriptions) > 1:
+            return  # the first one's notification below includes this one
+
+        # a password change revokes several subscriptions at once: send one ping for all of them
+        await asyncio.sleep(10.0)
+        revoked, self.revoked_subscriptions = self.revoked_subscriptions, []
+        await self.notify_developers(
+            f"Twitch revoked {len(revoked)} EventSub subscription(s), the bot no longer gets those events:\n"
+            + "\n".join(f"* {line}" for line in revoked)
+            + "\nAuthorize the bot again from those accounts: `uv run src/main.py oauth-links`."
+        )
 
     @override
     async def add_token(self, token: str, refresh: str) -> twitchio.authentication.ValidateTokenPayload:
