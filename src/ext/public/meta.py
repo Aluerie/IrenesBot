@@ -86,20 +86,23 @@ class Meta(Component):
     async def ping(self, ctx: Context) -> None:
         """Check that the bot is alive and see how fast it is.
 
-        The answer shows two delays: how long your chat message took to reach the bot,
-        and how long one request to the Twitch API takes.
+        The answer shows three delays: how long your chat message took to reach the bot,
+        how long one request to the Twitch API takes, and how long one query to the bot's database takes.
         """
         received = clock.utcnow()
         start = time.perf_counter()
         await self.bot.fetch_users(ids=[self.bot.bot_id])
         api_ms = (time.perf_counter() - start) * 1000
+        start = time.perf_counter()
+        await self.bot.pool.fetchval("SELECT 1")
+        database_ms = (time.perf_counter() - start) * 1000
 
         parts = []
         if (sent := ctx.message.timestamp) is not None:
             # Clamped: the bot's clock can be a few ms behind Twitch's.
             chat_ms = max((received - sent).total_seconds() * 1000, 0)
             parts.append(f"chat: {chat_ms:.0f} ms")
-        parts.append(f"Twitch API: {api_ms:.0f} ms")
+        parts.extend((f"Twitch API: {api_ms:.0f} ms", f"database: {database_ms:.0f} ms"))
         await ctx.send(f"\N{TABLE TENNIS PADDLE AND BALL} Pong! {', '.join(parts)}")
 
     @commands.command()
