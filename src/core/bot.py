@@ -491,14 +491,20 @@ class Bot(BotBase, commands.AutoBot):
             logger.warning("EventSub: failed to subscribe to: {!r}", resp.errors)
 
     async def event_subscription_revoked(self, payload: twitchio.SubscriptionRevoked) -> None:
-        """Notify me when Twitch revokes an EventSub subscription, e.g. after a password change on an account.
+        """Notify me when Twitch revokes an EventSub subscription of the bot's or my own account.
 
-        The bot can't fix this by itself: the token behind the subscription is dead, so the account has to authorize
-        the bot again. Authorizing it again resubscribes (`event_oauth_authorized`).
+        That happens after a password change on one of them, and the bot can't fix it by itself: the token behind
+        the subscription is dead, so the account has to authorize the bot again, which resubscribes
+        (`event_oauth_authorized`). Other streamers' revocations only get logged: they mean the streamer
+        disconnected the bot, which is their call, and authorizing again resubscribes them too.
         """
         condition = payload.raw.get("condition", {})
-        users = ", ".join(sorted({str(user) for user in condition.values() if user}))
-        self.revoked_subscriptions.append(f"`{payload.type}` ({payload.reason.value}) for {users}")
+        users = {str(user) for user in condition.values() if user}
+        if not users & {self.bot_id, self.owner_id}:
+            logger.info("Twitch revoked EventSub {} ({}) for {}", payload.type, payload.reason.value, condition)
+            return
+
+        self.revoked_subscriptions.append(f"`{payload.type}` ({payload.reason.value}) for {', '.join(sorted(users))}")
         logger.warning("Twitch revoked EventSub {} ({}) for {}", payload.type, payload.reason.value, condition)
         if len(self.revoked_subscriptions) > 1:
             return  # the first one's notification below includes this one
