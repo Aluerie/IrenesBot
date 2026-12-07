@@ -5,11 +5,13 @@
 from __future__ import annotations
 
 import datetime as dt
+import random
 import re
 import urllib.parse
 import zoneinfo
 from typing import TYPE_CHECKING, Any, Final, override
 
+import aiohttp
 from twitchio.ext import commands
 
 from core import Component
@@ -27,9 +29,13 @@ MAX_DEFINITIONS: Final = 3
 USER_AGENT: Final = "IrenesBot/1.0 (https://github.com/Aluerie/IreBot)"
 """Wikimedia's robot policy wants the bot's name and a contact URL: it rate-limits other User-Agents hard (HTTP 429)."""
 URBAN_URL: Final = "https://api.urbandictionary.com/v0/define"
+URBAN_RANDOM_URL: Final = "https://api.urbandictionary.com/v0/random"
 URBAN_LINK: Final = re.compile(r"[\[\]]")
 """Urban Dictionary marks links to other definitions with brackets: "[epic] word"."""
-WIKI_URL: Final = "https://en.wikipedia.org/w/api.php"
+WIKI_URL: Final = "https://{language}.wikipedia.org/w/api.php"
+WIKI_LANGUAGE: Final = re.compile(r"[a-z]{2,3}(?:-[a-z]+)?")
+WIKI_LANGUAGE_FIXES: Final = {"iw": "he", "jw": "jv", "zh-cn": "zh", "zh-tw": "zh"}
+"""Google Translate codes (``translate.LANGUAGES``) that differ from the codes of Wikipedia editions."""
 GEOCODING_URL: Final = "https://geocoding-api.open-meteo.com/v1/search"
 FORECAST_URL: Final = "https://api.open-meteo.com/v1/forecast"
 WEATHER_CODES: Final[dict[int, tuple[str, str]]] = {
@@ -100,6 +106,44 @@ class TranslateFlags(commands.FlagConverter, prefix=("--", "-"), delimiter=" ", 
     from_: str = commands.flag(name="from", aliases=["f"], converter=SourceLanguageConverter, default="auto")
 
 
+class WikiLanguageConverter(commands.Converter[str]):
+    """Convert a Wikipedia language code or English language name, e.g. ``de`` or ``German``, to the code."""
+
+    @override
+    async def convert(self, ctx: Context, arg: str) -> str:  # ty: ignore[invalid-method-override]
+        """Convert ``arg`` to the code of a Wikipedia language edition, e.g. ``de`` for ``de.wikipedia.org``."""
+        language = arg.strip().lower()
+        for code, name in translate.LANGUAGES.items():
+            if name.lower() == language:
+                language = code
+                break
+        language = WIKI_LANGUAGE_FIXES.get(language, language)
+        if not WIKI_LANGUAGE.fullmatch(language):
+            msg = f'"{arg}" isn\'t a language. Use a code like "de" or a name like "German".'
+            raise errors.BadUserInputError(msg)
+        return language
+
+
+class WikiFlags(commands.FlagConverter, prefix=("--", "-"), delimiter=" ", case_insensitive=True):
+    """Flags for ``!wiki``."""
+
+    topic: str = commands.flag(positional=True)
+    lang: str = commands.flag(aliases=["l"], converter=WikiLanguageConverter, default="en")
+
+
+class UrbanFlags(commands.FlagConverter, prefix=("--", "-"), delimiter=" ", case_insensitive=True):
+    """Flags for ``!urban``."""
+
+    term: str = commands.flag(positional=True, default="")
+    number: int = commands.flag(aliases=["n"], default=1)
+    random: bool = commands.flag(aliases=["r"], default=False)
+
+
+def fahrenheit(celsius: float) -> float:
+    """Convert a temperature from Celsius to Fahrenheit."""
+    return celsius * 9 / 5 + 32
+
+
 def strip_urban_links(text: str) -> str:
     """Remove Urban Dictionary's link brackets and squash whitespace: "[epic]  word" becomes "epic word"."""
     return " ".join(URBAN_LINK.sub("", text).split())
@@ -118,36 +162,61 @@ class Lookup(Component):
 
     @commands.cooldown(rate=1, per=dt.timedelta(seconds=5), key=commands.BucketType.channel)
     @commands.command(aliases=["ud"])
-    async def urban(self, ctx: Context, *, term: str) -> None:
+    async def urban(self, ctx: Context, *, flags: UrbanFlags) -> None:
         """📕 Look up a word or phrase in Urban Dictionary, the dictionary of slang.
 
         Shows its most upvoted definition. Beware: definitions there can be rude or NSFW.
 
         Parameters
         ----------
-        term
-            The word or phrase to look up.
+        <term>
+            The word or phrase to look up. Can be omitted with ``--random``.
+        --number
+            Optional, which definition to show, by votes: ``2`` is the second most upvoted one. Defaults to ``1``.
+            Short version: ``-n``.
+        --random
+            Optional, show a random definition: of the term if given, otherwise of any word.
+            Short version: ``-r``.
 
         Examples
         --------
         * ``!urban poggers``
-        * ``!urban touch grass``
+        * ``!urban touch grass -n 2``
+        * ``!urban --random``
+        * ``!urban poggers --random``
         """
-        data = await self.get_json(URBAN_URL, api="Urban Dictionary", params={"term": term.strip()})
+        term = flags.term.strip()
+        if not term and not flags.random:
+            msg = 'What should I look up? E.g. "!urban poggers", or "!urban --random" for any word.'
+            raise errors.BadUserInputError(msg)
+        if term:
+            data = await self.get_json(URBAN_URL, api="Urban Dictionary", params={"term": term})
+        else:
+            data = await self.get_json(URBAN_RANDOM_URL, api="Urban Dictionary")
         entries: list[dict[str, Any]] = data.get("list", [])
         if not entries:
-            msg = f'Urban Dictionary doesn\'t know "{term.strip()}".'
+            msg = f'Urban Dictionary doesn\'t know "{term}".'
             raise errors.BadUserInputError(msg)
-        best = max(entries, key=lambda entry: entry.get("thumbs_up", 0) - entry.get("thumbs_down", 0))
-        definition = strip_urban_links(best.get("definition", ""))
-        example = strip_urban_links(best.get("example", ""))
-        answer = f"📕 {best.get('word', term.strip())}: {definition}" + (f' Example: "{example}"' if example else "")
+        entries.sort(key=lambda entry: entry.get("thumbs_up", 0) - entry.get("thumbs_down", 0), reverse=True)
+
+        if flags.random:
+            position = random.randrange(len(entries)) if term else 0
+        elif 1 <= flags.number <= len(entries):
+            position = flags.number - 1
+        else:
+            msg = f'I have only {len(entries)} definitions of "{term}", the number should be from 1 to {len(entries)}.'
+            raise errors.BadUserInputError(msg)
+        entry = entries[position]
+        rank = f" ({position + 1}/{len(entries)})" if term and len(entries) > 1 else ""
+        definition = strip_urban_links(entry.get("definition", ""))
+        example = strip_urban_links(entry.get("example", ""))
+        answer = f"📕 {entry.get('word', term)}{rank}: {definition}" + (f' Example: "{example}"' if example else "")
         await ctx.send(fmt.shorten(answer, const.MAX_MESSAGE_LENGTH - 2))
 
     @commands.cooldown(rate=1, per=dt.timedelta(seconds=5), key=commands.BucketType.channel)
     @commands.command(aliases=["forecast"])
     async def weather(self, ctx: Context, *, place: str) -> None:
-        """🌤️ Get the current weather in a city.
+        """🌤️ Get the current weather in a city, or tomorrow's forecast.
 
         Uses `Open-Meteo <https://open-meteo.com>`_.
 
@@ -155,12 +224,68 @@ class Lookup(Component):
         ----------
         place
             The city, optionally with its country or region after a comma to pick the right one.
+            Add ``tomorrow`` to get the forecast for tomorrow instead.
 
         Examples
         --------
         * ``!weather London``
         * ``!weather Paris, US``
-        * ``!weather Saint Petersburg``
+        * ``!weather Saint Petersburg tomorrow``
+        """
+        words = place.split()
+        tomorrow = any(word.lower() == "tomorrow" for word in words)
+        place = " ".join(word for word in words if word.lower() != "tomorrow")
+        if not place:
+            msg = 'Which city? E.g. "!weather London" or "!weather London tomorrow".'
+            raise errors.BadUserInputError(msg)
+        found = await self.find_place(place)
+        where = ", ".join(part for part in (found.get("name"), found.get("country")) if part)
+        coordinates = {
+            "latitude": str(found["latitude"]),
+            "longitude": str(found["longitude"]),
+            "wind_speed_unit": "ms",
+        }
+
+        if tomorrow:
+            daily_fields = (
+                "weather_code,temperature_2m_min,temperature_2m_max,precipitation_probability_max,wind_speed_10m_max"
+            )
+            params = {**coordinates, "daily": daily_fields, "timezone": "auto", "forecast_days": "2"}
+            daily: dict[str, list[Any]] = (await self.get_json(FORECAST_URL, api="Open-Meteo", params=params))["daily"]
+            day = {key: values[1] for key, values in daily.items()}
+            emoji, conditions = WEATHER_CODES.get(day["weather_code"], ("🌡️", "unknown weather"))
+            low, high = day["temperature_2m_min"], day["temperature_2m_max"]
+            rain = day.get("precipitation_probability_max")
+            rain_chance = f", chance of rain {rain}%" if rain is not None else ""
+            await ctx.send(
+                f"{emoji} {where} tomorrow: {low:.0f}..{high:.0f}°C ({fahrenheit(low):.0f}..{fahrenheit(high):.0f}°F), "
+                f"{conditions}{rain_chance}, wind up to {day['wind_speed_10m_max']:.0f} m/s."
+            )
+            return
+
+        current_fields = "temperature_2m,apparent_temperature,relative_humidity_2m,weather_code,wind_speed_10m,is_day"
+        params = {**coordinates, "current": current_fields}
+        current: dict[str, Any] = (await self.get_json(FORECAST_URL, api="Open-Meteo", params=params))["current"]
+        emoji, conditions = WEATHER_CODES.get(current["weather_code"], ("🌡️", "unknown weather"))
+        if not current.get("is_day", 1) and current["weather_code"] in {0, 1}:
+            emoji = "🌙"
+        celsius = current["temperature_2m"]
+        local = ""
+        if timezone := found.get("timezone"):
+            local = f", local time {clock.utcnow().astimezone(zoneinfo.ZoneInfo(timezone)):%H:%M}"
+        await ctx.send(
+            f"{emoji} {where}: {celsius:.0f}°C ({fahrenheit(celsius):.0f}°F), "
+            f"feels like {current['apparent_temperature']:.0f}°C, {conditions}, "
+            f"wind {current['wind_speed_10m']:.0f} m/s, humidity {current['relative_humidity_2m']}%{local}."
+        )
+
+    async def find_place(self, place: str) -> dict[str, Any]:
+        """Find a city by its name, optionally followed by its country or region after a comma: ``Paris, US``.
+
+        Raises
+        ------
+        errors.BadUserInputError
+            If there is no such place.
         """
         name, _, region = (part.strip() for part in place.partition(","))
         data = await self.get_json(GEOCODING_URL, api="Open-Meteo Geocoding", params={"name": name, "count": "10"})
@@ -175,47 +300,31 @@ class Lookup(Component):
         if not places:
             msg = f'I couldn\'t find the place "{place.strip()}".'
             raise errors.BadUserInputError(msg)
-        found = places[0]
-
-        params = {
-            "latitude": str(found["latitude"]),
-            "longitude": str(found["longitude"]),
-            "current": "temperature_2m,apparent_temperature,relative_humidity_2m,weather_code,wind_speed_10m,is_day",
-            "wind_speed_unit": "ms",
-        }
-        current: dict[str, Any] = (await self.get_json(FORECAST_URL, api="Open-Meteo", params=params))["current"]
-        emoji, conditions = WEATHER_CODES.get(current["weather_code"], ("🌡️", "unknown weather"))
-        if not current.get("is_day", 1) and current["weather_code"] in {0, 1}:
-            emoji = "🌙"
-        celsius = current["temperature_2m"]
-        where = ", ".join(part for part in (found.get("name"), found.get("country")) if part)
-        local = ""
-        if timezone := found.get("timezone"):
-            local = f", local time {clock.utcnow().astimezone(zoneinfo.ZoneInfo(timezone)):%H:%M}"
-        await ctx.send(
-            f"{emoji} {where}: {celsius:.0f}°C ({celsius * 9 / 5 + 32:.0f}°F), "
-            f"feels like {current['apparent_temperature']:.0f}°C, {conditions}, "
-            f"wind {current['wind_speed_10m']:.0f} m/s, humidity {current['relative_humidity_2m']}%{local}."
-        )
+        return places[0]
 
     @commands.cooldown(rate=1, per=dt.timedelta(seconds=5), key=commands.BucketType.channel)
     @commands.command(aliases=["wikipedia"])
-    async def wiki(self, ctx: Context, *, topic: str) -> None:
+    async def wiki(self, ctx: Context, *, flags: WikiFlags) -> None:
         """📚 Get the start of a Wikipedia article and the link to it.
 
         Looks for the article with exactly that title first, then searches Wikipedia.
 
         Parameters
         ----------
-        topic
+        <topic>
             The title of the article or what to search for.
+        --lang
+            Optional, which language's Wikipedia to use, as a code like ``de`` or a name like ``german``.
+            Defaults to ``en`` (English). Short version: ``-l``.
 
         Examples
         --------
         * ``!wiki Dota 2``
         * ``!wiki black hole``
+        * ``!wiki Чёрная дыра --lang ru``
+        * ``!wiki Schwarzes Loch -l german``
         """
-        topic = topic.strip()
+        topic, url = flags.topic.strip(), WIKI_URL.format(language=flags.lang)
         params = {
             "action": "query",
             "prop": "extracts|info|pageprops",
@@ -228,24 +337,30 @@ class Lookup(Component):
             "format": "json",
             "formatversion": "2",
         }
-        data = await self.get_json(WIKI_URL, api="Wikipedia", params={**params, "titles": topic})
+        try:
+            data = await self.get_json(url, api="Wikipedia", params={**params, "titles": topic})
+        except aiohttp.ClientOSError:
+            # Any `<code>.wikipedia.org` resolves, but a language without a Wikipedia fails to connect.
+            msg = f'There\'s no Wikipedia in "{flags.lang}".'
+            raise errors.BadUserInputError(msg) from None
         pages: list[dict[str, Any]] = data.get("query", {}).get("pages", [])
         if not pages or pages[0].get("missing") or pages[0].get("invalid"):
             search = {**params, "generator": "search", "gsrsearch": topic, "gsrlimit": "1"}
-            data = await self.get_json(WIKI_URL, api="Wikipedia", params=search)
+            data = await self.get_json(url, api="Wikipedia", params=search)
             pages = data.get("query", {}).get("pages", [])
         if not pages:
             msg = f'I couldn\'t find anything about "{topic}" on Wikipedia.'
             raise errors.BadUserInputError(msg)
 
         page = pages[0]
-        url = page["fullurl"].removeprefix("https://")
+        # Unquoted, the links of non-English articles stay readable and short: "ru.wikipedia.org/wiki/Чёрная_дыра".
+        link = urllib.parse.unquote(page["fullurl"]).removeprefix("https://")
         if "disambiguation" in page.get("pageprops", {}):
-            await ctx.send(f'📚 "{page["title"]}" can mean several things, see {url}')
+            await ctx.send(f'📚 "{page["title"]}" can mean several things, see {link}')
             return
         extract = " ".join(page.get("extract", "").split())
-        room = const.MAX_MESSAGE_LENGTH - 2 - len(url) - len("📚  ")
-        await ctx.send(f"📚 {fmt.shorten(extract, room)} {url}")
+        room = const.MAX_MESSAGE_LENGTH - 2 - len(link) - len("📚  ")
+        await ctx.send(f"📚 {fmt.shorten(extract, room)} {link}")
 
     @commands.cooldown(rate=1, per=dt.timedelta(seconds=5), key=commands.BucketType.channel)
     @commands.command(aliases=["dictionary", "dict"])

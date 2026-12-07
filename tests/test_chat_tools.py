@@ -4,11 +4,13 @@
 
 from __future__ import annotations
 
+import datetime as dt
 import math
 import re
 from pathlib import Path
 
 import pytest
+from twitchio.ext import commands
 
 from shared import errors
 from utils import calc, docs, units
@@ -183,3 +185,26 @@ def test_unit_names_are_unique() -> None:
     """No name or alias points at two units, or one would silently hide the other."""
     names = [name for unit, aliases in units._UNITS for name in (unit.symbol.lower(), *aliases)]
     assert len(names) == len(set(names))
+
+
+def _new_callback() -> object:
+    """A fresh command callback: ``@commands.cooldown`` stores its cooldowns on the function itself."""
+
+    async def callback(ctx: object) -> None: ...
+
+    return callback
+
+
+def test_describe_cooldowns() -> None:
+    plain = commands.command(name="plain")(_new_callback())
+    assert docs.describe_cooldowns(plain) == "None"
+
+    per_channel = commands.command(name="per_channel")(
+        commands.cooldown(rate=1, per=dt.timedelta(seconds=5), key=commands.BucketType.channel)(_new_callback())
+    )
+    assert docs.describe_cooldowns(per_channel) == "1 use per 5 seconds per channel"
+
+    per_chatter = commands.command(name="per_chatter")(
+        commands.cooldown(rate=3, per=60, key=commands.BucketType.chatter)(_new_callback())
+    )
+    assert docs.describe_cooldowns(per_chatter) == "3 uses per minute per chatter in each channel"

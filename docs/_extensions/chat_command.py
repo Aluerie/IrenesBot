@@ -11,7 +11,7 @@ from numpydoc.docscrape import NumpyDocString
 from sphinx.ext.autodoc import MethodDocumenter
 from sphinx.util.logging import getLogger
 
-from utils.docs import command_anchor
+from utils.docs import command_anchor, describe_cooldowns
 
 if TYPE_CHECKING:
     from docutils.statemachine import StringList
@@ -31,6 +31,7 @@ PREFIX = "!"
 
 GUARD_NOTE_MAPPING = {
     "is_moderator": "Broadcaster, moderators",
+    "is_online": "Everybody, while the stream is live",
     "is_owner": "Only Irene",
     "is_broadcaster": "Broadcaster",
     "is_broadcaster_or_dev": "Broadcaster",
@@ -131,7 +132,7 @@ class ChatCommandDocumenter(MethodDocumenter):
             "",
             "   .. grid-item-card:: :octicon:`clock` Cooldown",
             "",
-            "      Will implement later",
+            f"      {describe_cooldowns(cmd)}",
             "",
         )
 

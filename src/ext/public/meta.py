@@ -39,7 +39,10 @@ class Meta(Component):
         first, *rest = name.removeprefix("!").lower().split()
         command = self.bot.get_command(first)
         if command is None:
-            msg = f'There is no command "!{first}".'
+            suggestion = self.bot.suggest_command(first)
+            msg = f'There is no command "!{first}".' + (
+                f' Did you mean "!{suggestion}"?' if suggestion is not None else ""
+            )
             raise errors.BadUserInputError(msg)
         for word in rest:
             if not isinstance(command, commands.Group) or (subcommand := command.get_command(word)) is None:

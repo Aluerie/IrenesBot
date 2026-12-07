@@ -18,7 +18,7 @@ from twitchio.web import StarletteAdapter
 
 import ext
 from config import env
-from shared import clock, errors, fmt, globs, runtime
+from shared import clock, errors, fmt, fuzzy, globs, runtime
 from shared.apis import stv
 from shared.concepts import BotBase
 from shared.scheduler import Scheduler
@@ -204,6 +204,16 @@ class Bot(BotBase, commands.AutoBot):
     # Note, that the files `shared.concepts.tasks` also contain error handler for tasks.
     #########################################################################################################################
 
+    COMMAND_SUGGESTION_CUTOFF = 75
+    """How similar (0-100) a mistyped command must be to a real one to suggest it."""
+
+    def suggest_command(self, name: str) -> str | None:
+        """Find the command name or alias closest to a mistyped ``name``, e.g. ``translate`` for ``transalte``."""
+        match = fuzzy.extract_one(
+            name.lower(), list(self.commands), scorer=fuzzy.ratio, score_cutoff=self.COMMAND_SUGGESTION_CUTOFF
+        )
+        return match[0] if match else None
+
     SOMETHING_WENT_WRONG_MESSAGE = (
         f"Something went wrong; Irene has been notified about this error {globs.TwitchEmote.CaitThinking}"
     )
@@ -234,8 +244,9 @@ class Bot(BotBase, commands.AutoBot):
                     # for streams that use several bots with the same prefix.
                     logger.info("CommandNotFound: {}", error)
                 if ctx.broadcaster.id == self.owner_id:
-                    # TODO: fuzzy
-                    await ctx.send("Command not found.")
+                    suggestion = self.suggest_command(ctx.invoked_with or "")
+                    hint = f' Did you mean "{ctx.prefix}{suggestion}"?' if suggestion is not None else ""
+                    await ctx.send(f"Command not found.{hint}")
             case commands.CommandOnCooldown():
                 command_name = f"{ctx.prefix}{command.name}" if command else "this command"
                 await ctx.send(
