@@ -104,14 +104,14 @@ PLACES = [
     [("", "France"), ("US", "United States"), ("united states", "United States"), ("texas", "United States")],
 )
 def test_pick_place(region: str, country: str) -> None:
-    place = lookup.pick_place(PLACES, region)
+    place = web.pick_place(PLACES, region)
     assert place is not None
     assert place["country"] == country
 
 
 def test_pick_place_finds_nothing() -> None:
-    assert lookup.pick_place(PLACES, "Germany") is None
-    assert lookup.pick_place([], "") is None
+    assert web.pick_place(PLACES, "Germany") is None
+    assert web.pick_place([], "") is None
 
 
 def test_sort_by_votes() -> None:

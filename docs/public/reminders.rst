@@ -49,7 +49,8 @@ Durations like ``10m`` or ``1h30m`` work the same for everybody.
 Clock times like ``3pm`` or ``friday 18:00`` are in UTC, since Twitch doesn't tell the bot your timezone.
 Two ways to use your own clocks instead:
 
-* Save your timezone once: ``!timezone MSK`` (or ``EST``, ``CET``, ``UTC+3``, ``Europe/Berlin``...).
+* Save your timezone once: ``!timezone MSK`` (or ``EST``, ``CET``, ``UTC+3``, ``Europe/Berlin``...),
+  or just name your city: ``!timezone Tbilisi``.
   ``!timezone`` shows it, ``!timezone clear`` forgets it. ``!time`` uses it too.
 * Or name it after the time: ``!remind 18:00 MSK stretch``, ``!remind 3pm EST lunch``,
   ``!remind friday 10:00 Europe/Berlin call``, ``!remind 9am UTC+3 standup``.

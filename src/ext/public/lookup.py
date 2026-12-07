@@ -38,7 +38,6 @@ SPEEDRUN_GAMES_TTL: Final = dt.timedelta(days=1)
 SPEEDRUN_RUNS_TTL: Final = dt.timedelta(hours=1)
 """How long to remember speedrun.com leaderboards and personal bests."""
 MAX_SPEEDRUN_CACHE: Final = 1000
-GEOCODING_URL: Final = "https://geocoding-api.open-meteo.com/v1/search"
 FORECAST_URL: Final = "https://api.open-meteo.com/v1/forecast"
 WEATHER_CODES: Final[dict[int, tuple[str, str]]] = {
     0: ("☀️", "clear sky"),
@@ -127,15 +126,6 @@ class UrbanFlags(commands.FlagConverter, prefix=("--", "-"), delimiter=" ", case
 def fahrenheit(celsius: float) -> float:
     """Convert a temperature from Celsius to Fahrenheit."""
     return celsius * 9 / 5 + 32
-
-
-def pick_place(places: list[dict[str, Any]], region: str = "") -> dict[str, Any] | None:
-    """Pick the first geocoding result, or the first in ``region``: a country, a country code or a region."""
-    wanted = region.strip().lower()
-    for place in places:
-        if not wanted or wanted in {str(place.get(key, "")).lower() for key in ("country", "country_code", "admin1")}:
-            return place
-    return None
 
 
 def sort_by_votes(entries: list[dict[str, Any]]) -> list[dict[str, Any]]:
@@ -520,7 +510,7 @@ class Lookup(Component):
         if not place:
             msg = 'Which city? E.g. "!weather London" or "!weather London tomorrow".'
             raise errors.BadUserInputError(msg)
-        found = await self.find_place(place)
+        found = await web.find_place(self.bot.session, place)
         where = ", ".join(part for part in (found.get("name"), found.get("country")) if part)
         coordinates = {
             "latitude": str(found["latitude"]),
@@ -560,22 +550,6 @@ class Lookup(Component):
             f"feels like {current['apparent_temperature']:.0f}°C, {conditions}, "
             f"wind {current['wind_speed_10m']:.0f} m/s, humidity {current['relative_humidity_2m']}%{local}."
         )
-
-    async def find_place(self, place: str) -> dict[str, Any]:
-        """Find a city by its name, optionally followed by its country or region after a comma: ``Paris, US``.
-
-        Raises
-        ------
-        errors.BadUserInputError
-            If there is no such place.
-        """
-        name, _, region = (part.strip() for part in place.partition(","))
-        data = await self.get_json(GEOCODING_URL, api="Open-Meteo Geocoding", params={"name": name, "count": "10"})
-        found = pick_place(data.get("results", []), region)
-        if found is None:
-            msg = f'I couldn\'t find the place "{place.strip()}".'
-            raise errors.BadUserInputError(msg)
-        return found
 
     @commands.cooldown(rate=1, per=dt.timedelta(seconds=5), key=commands.BucketType.channel)
     @commands.command(aliases=["wikipedia"])

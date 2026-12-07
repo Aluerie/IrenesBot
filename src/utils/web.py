@@ -15,7 +15,9 @@ if TYPE_CHECKING:
 
 __all__ = (
     "USER_AGENT",
+    "find_place",
     "get_json",
+    "pick_place",
 )
 
 USER_AGENT: Final = "IrenesBot/1.0 (https://github.com/Aluerie/IreBot)"
@@ -23,6 +25,7 @@ USER_AGENT: Final = "IrenesBot/1.0 (https://github.com/Aluerie/IreBot)"
 TIMEOUT: Final = aiohttp.ClientTimeout(total=15)
 TOO_MANY_REQUESTS: Final = 429
 SERVER_ERRORS: Final = 500
+GEOCODING_URL: Final = "https://geocoding-api.open-meteo.com/v1/search"
 
 
 async def get_json(
@@ -75,3 +78,32 @@ async def get_json(
             return await resp.json()
     except aiohttp.ClientConnectionError, TimeoutError:
         raise errors.RespondWithError(unavailable) from None
+
+
+def pick_place(places: list[dict[str, Any]], region: str = "") -> dict[str, Any] | None:
+    """Pick the first geocoding result, or the first in ``region``: a country, a country code or a region."""
+    wanted = region.strip().lower()
+    for place in places:
+        if not wanted or wanted in {str(place.get(key, "")).lower() for key in ("country", "country_code", "admin1")}:
+            return place
+    return None
+
+
+async def find_place(session: aiohttp.ClientSession, place: str) -> dict[str, Any]:
+    """Find a city with Open-Meteo Geocoding by its name, optionally followed by its country after a comma.
+
+    A country, country code or region after a comma picks among same-named cities: ``Paris, US``.
+    The result has the city's ``name``, ``country``, ``latitude``, ``longitude`` and ``timezone`` (an IANA key).
+
+    Raises
+    ------
+    errors.BadUserInputError
+        If there is no such place.
+    """
+    name, _, region = (part.strip() for part in place.partition(","))
+    data = await get_json(session, GEOCODING_URL, api="Open-Meteo Geocoding", params={"name": name, "count": "10"})
+    found = pick_place(data.get("results", []), region)
+    if found is None:
+        msg = f'I couldn\'t find the place "{place.strip()}".'
+        raise errors.BadUserInputError(msg)
+    return found

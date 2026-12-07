@@ -66,6 +66,32 @@ def describe_zone(timezone: str, now: dt.datetime) -> str:
 class Tools(Component):
     """Tools: calculate, convert units and currencies, check the time, clip the stream."""
 
+    async def find_timezone(self, query: str) -> tuple[str, str]:
+        """Find the timezone a chatter means: a timezone like ``MSK`` or ``Europe/Berlin``, or a city.
+
+        Returns
+        -------
+        tuple[str, str]
+            The IANA key of the zone, and the city it was found by ("Tbilisi, Georgia"), or ``""`` if it wasn't.
+
+        Raises
+        ------
+        errors.BadUserInputError
+            If ``query`` is neither a timezone nor a city.
+        """
+        try:
+            return resolve_timezone(query), ""
+        except errors.BadUserInputError:
+            pass
+        unknown = f"I don't know the timezone or city {query!r}. Try e.g. MSK, EST, UTC+3, Europe/Berlin or Tbilisi."
+        try:
+            place = await web.find_place(self.bot.session, query)
+        except errors.BadUserInputError:
+            raise errors.BadUserInputError(unknown) from None
+        if not (timezone := place.get("timezone")):
+            raise errors.BadUserInputError(unknown)
+        return timezone, ", ".join(part for part in (place.get("name"), place.get("country")) if part)
+
     @guards.is_online()
     @commands.cooldown(rate=1, per=dt.timedelta(seconds=30), key=commands.BucketType.channel)
     @commands.command()
@@ -177,21 +203,21 @@ class Tools(Component):
 
     @commands.command(name="time", aliases=["clock"])
     async def time_command(self, ctx: Context, *, where: str = "") -> None:
-        """🕐 Get the current time: the streamer's, in a timezone, or a chatter's.
+        """🕐 Get the current time: the streamer's, in a timezone or a city, or a chatter's.
 
         People save their timezones with ``!timezone <timezone>``.
 
         Parameters
         ----------
         where
-            Optional, a timezone like ``MSK``, ``EST``, ``UTC+3`` or ``Europe/Berlin``,
+            Optional, a timezone like ``MSK``, ``EST``, ``UTC+3`` or ``Europe/Berlin``, a city,
             or an @user who saved their timezone. If not provided, shows the streamer's time.
 
         Examples
         --------
         * ``!time``
         * ``!time MSK``
-        * ``!time Europe/Berlin``
+        * ``!time Tokyo``
         * ``!time @Irene_Adler__``
         """
         where = where.strip()
@@ -213,8 +239,8 @@ class Tools(Component):
                 raise errors.BadUserInputError(msg)
             whose = f"for {user.display_name}"
         else:
-            timezone = resolve_timezone(where)
-            whose = f"in {where}"
+            timezone, city = await self.find_timezone(where)
+            whose = f"in {city or where}"
 
         now = clock.utcnow().astimezone(zoneinfo.ZoneInfo(timezone))
         zone = "" if timezone == "UTC" else f" ({describe_zone(timezone, now)})"
@@ -230,13 +256,15 @@ class Tools(Component):
         Parameters
         ----------
         timezone
-            Optional, your timezone, e.g. ``MSK``, ``EST``, ``CET``, ``UTC+3`` or ``Europe/Berlin``;
+            Optional, your timezone, e.g. ``MSK``, ``EST``, ``CET``, ``UTC+3`` or ``Europe/Berlin``,
+            or just your city (add the country after a comma if the city's name isn't unique: ``Paris, US``);
             ``clear`` forgets the saved one. If not provided, shows your saved timezone.
 
         Examples
         --------
         * ``!timezone MSK``
         * ``!timezone Europe/Berlin``
+        * ``!timezone Tbilisi``
         * ``!timezone``
         * ``!timezone clear``
         """
@@ -255,11 +283,12 @@ class Tools(Component):
             await ctx.send(f"{mention} forgot your timezone, times are in UTC again.")
             return
 
-        key = resolve_timezone(query)
+        key, city = await self.find_timezone(query)
         await self.bot.timezones.set(ctx.chatter.id, key)
         now = clock.utcnow().astimezone(zoneinfo.ZoneInfo(key))
+        by_city = f" (found by {city})" if city else ""
         await ctx.send(
-            f"{mention} saved your timezone: {describe_zone(key, now)}, it's {now:%H:%M} there now. "
+            f"{mention} saved your timezone: {describe_zone(key, now)}{by_city}, it's {now:%H:%M} there now. "
             f"!remind and !time use it from now on {const.Stv.DankApprove}"
         )
 
