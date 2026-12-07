@@ -16,4 +16,6 @@ Translate, look up words, calculate, check the time and clip the stream.
 
 .. autochatcommand:: ext.public.tools.Tools.time_command
 
+.. autochatcommand:: ext.public.tools.Tools.timezone_command
+
 .. autochatcommand:: ext.public.tools.Tools.clip

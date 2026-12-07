@@ -109,7 +109,7 @@ def test_dice_parse_rejects(text: str) -> None:
     [
         ("translate", "command-translate"),
         ("coin-flip", "command-coin-flip"),
-        ("remind tz", "command-remind-tz"),
+        ("remind list", "command-remind-list"),
         ("7tv cycle", "command-7tv-cycle"),
         ("twitch_id", "command-twitch-id"),
     ],

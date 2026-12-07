@@ -29,7 +29,7 @@ DOCS_PAGES: Final = {
 
 
 def command_anchor(qualified_name: str) -> str:
-    """Get the docs anchor of a command, e.g. ``command-remind-tz`` for ``!remind tz``.
+    """Get the docs anchor of a command, e.g. ``command-remind-list`` for ``!remind list``.
 
     The docs give every command section a label with this name.
     """

@@ -28,6 +28,7 @@ from utils import const
 from .context import Context
 from .stv_token import load_stv_token, register_stv_token_page
 from .subscriptions import get_user_subscriptions
+from .timezones import ChatterTimezones
 
 if TYPE_CHECKING:
     import datetime as dt
@@ -173,6 +174,8 @@ class Bot(BotBase, commands.AutoBot):
         # Components register their job handlers when they are added (see `add_component`);
         # the scheduler starts running jobs in `setup_hook`.
         self.scheduler: Scheduler = Scheduler(pool, on_error=self.on_scheduler_error)
+        self.timezones: ChatterTimezones = ChatterTimezones(pool)
+        """Timezones that chatters saved with ``!timezone``."""
 
         self.extensions_to_load: tuple[str, ...] = self.get_extensions(is_subset_mode=is_subset_mode, package=ext)
         logger.info("List of modules ({} total) to load: {}", len(self.extensions_to_load), self.extensions_to_load)

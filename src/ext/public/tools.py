@@ -75,6 +75,19 @@ def format_utc_offset(when: dt.datetime) -> str:
     return f"UTC{'-' if minutes < 0 else '+'}{hours}" + (f":{rest:02}" if rest else "")
 
 
+def describe_zone(timezone: str, now: dt.datetime) -> str:
+    """Describe a timezone for chat, e.g. ``Europe/Berlin, UTC+1``, ``UTC+3`` or ``UTC``.
+
+    ``now`` is the current time in that timezone.
+    """
+    if timezone == "UTC":
+        return "UTC"
+    # "Etc/GMT-3" keys (from "UTC+3") read backwards, so only their offset is shown.
+    if timezone.startswith(("Etc/", "UTC")):
+        return format_utc_offset(now)
+    return f"{timezone}, {format_utc_offset(now)}"
+
+
 class Tools(Component):
     """Tools: translate, define words, calculate, check the time, clip the stream."""
 
@@ -222,16 +235,11 @@ class Tools(Component):
             raise errors.BadUserInputError(msg)
         await ctx.chunk_send(f"{const.Stv.ApuBritish} {', '.join(found)}")
 
-    async def saved_timezone(self, user_id: str) -> str | None:
-        """Get the timezone a chatter saved with ``!remind tz``, if any."""
-        query = "SELECT timezone FROM chatter_timezones WHERE user_id = $1"
-        return await self.bot.pool.fetchval(query, int(user_id))
-
     @commands.command(name="time", aliases=["clock"])
     async def time_command(self, ctx: Context, *, where: str = "") -> None:
         """🕐 Get the current time: the streamer's, in a timezone, or a chatter's.
 
-        People save their timezones with ``!remind tz <timezone>``.
+        People save their timezones with ``!timezone <timezone>``.
 
         Parameters
         ----------
@@ -249,19 +257,19 @@ class Tools(Component):
         where = where.strip()
         if not where:
             streamer = ctx.broadcaster.display_name or ctx.broadcaster.name
-            if (timezone := await self.saved_timezone(ctx.broadcaster.id)) is not None:
+            if (timezone := await self.bot.timezones.get(ctx.broadcaster.id)) is not None:
                 whose = f"for {streamer}"
             else:
                 timezone = "UTC"
-                whose = f'in UTC ({streamer} hasn\'t saved a timezone with "!remind tz")'
+                whose = f'in UTC ({streamer} hasn\'t saved a timezone with "!timezone")'
         elif where.startswith("@"):
             user = await self.bot.fetch_user(login=where.removeprefix("@").lower())
             if user is None:
                 msg = f"There is no Twitch user {where}."
                 raise errors.BadUserInputError(msg)
-            timezone = await self.saved_timezone(user.id)
+            timezone = await self.bot.timezones.get(user.id)
             if timezone is None:
-                msg = f'{user.display_name} hasn\'t saved a timezone. They can with "!remind tz <timezone>".'
+                msg = f'{user.display_name} hasn\'t saved a timezone. They can with "!timezone <timezone>".'
                 raise errors.BadUserInputError(msg)
             whose = f"for {user.display_name}"
         else:
@@ -269,12 +277,51 @@ class Tools(Component):
             whose = f"in {where}"
 
         now = clock.utcnow().astimezone(zoneinfo.ZoneInfo(timezone))
-        # "Etc/GMT-3" keys (from "UTC+3") read backwards, so only their offset is shown.
-        details = [] if timezone == "UTC" else [format_utc_offset(now)]
-        if not timezone.startswith(("Etc/", "UTC")):
-            details.insert(0, timezone)
-        zone = f" ({', '.join(details)})" if details else ""
+        zone = "" if timezone == "UTC" else f" ({describe_zone(timezone, now)})"
         await ctx.send(f"🕐 It's {now:%H:%M} on {now:%a} {now.day} {now:%b} {whose}{zone}.")
+
+    @commands.command(name="timezone", aliases=["tz"])
+    async def timezone_command(self, ctx: Context, *, timezone: str = "") -> None:
+        """🌍 Save your timezone, show it, or forget it.
+
+        Twitch doesn't tell the bot anybody's timezone. Once you save yours,
+        ``!remind`` reads clock times like "3pm" on your clocks, and ``!time @you`` shows your time to others.
+
+        Parameters
+        ----------
+        timezone
+            Optional, your timezone, e.g. ``MSK``, ``EST``, ``CET``, ``UTC+3`` or ``Europe/Berlin``;
+            ``clear`` forgets the saved one. If not provided, shows your saved timezone.
+
+        Examples
+        --------
+        * ``!timezone MSK``
+        * ``!timezone Europe/Berlin``
+        * ``!timezone``
+        * ``!timezone clear``
+        """
+        mention, query = ctx.chatter.mention, timezone.strip()
+        if not query:
+            if (saved := await self.bot.timezones.get(ctx.chatter.id)) is None:
+                await ctx.send(
+                    f"{mention} you haven't saved a timezone, so times are in UTC. Save one with !timezone MSK"
+                )
+                return
+            now = clock.utcnow().astimezone(zoneinfo.ZoneInfo(saved))
+            await ctx.send(f"{mention} your timezone is {describe_zone(saved, now)}, it's {now:%H:%M} there now.")
+            return
+        if query.lower() in {"clear", "reset", "forget", "delete", "none"}:
+            await self.bot.timezones.clear(ctx.chatter.id)
+            await ctx.send(f"{mention} forgot your timezone, times are in UTC again.")
+            return
+
+        key = resolve_timezone(query)
+        await self.bot.timezones.set(ctx.chatter.id, key)
+        now = clock.utcnow().astimezone(zoneinfo.ZoneInfo(key))
+        await ctx.send(
+            f"{mention} saved your timezone: {describe_zone(key, now)}, it's {now:%H:%M} there now. "
+            f"!remind and !time use it from now on {const.Stv.DankApprove}"
+        )
 
     @commands.cooldown(rate=1, per=dt.timedelta(seconds=5), key=commands.BucketType.channel)
     @commands.command()

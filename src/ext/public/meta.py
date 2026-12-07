@@ -29,7 +29,7 @@ class Meta(Component):
     """Meta commands: about the bot itself and about Twitch users."""
 
     def find_command(self, name: str) -> commands.Command[Any, ...]:
-        """Find a command by its name, alias or qualified name with subcommands, e.g. ``remind tz``.
+        """Find a command by its name, alias or qualified name with subcommands, e.g. ``remind list``.
 
         Raises
         ------
@@ -60,7 +60,7 @@ class Meta(Component):
         --------
         * ``!help``
         * ``!help translate``
-        * ``!help remind tz``
+        * ``!help remind list``
         """
         if not command.strip():
             await ctx.send(docs.DOCS_URL)
@@ -118,7 +118,7 @@ class Meta(Component):
         --------
         * ``!source``
         * ``!source translate``
-        * ``!source remind tz``
+        * ``!source remind list``
         """
         if not command.strip():
             await ctx.send(REPO_URL)

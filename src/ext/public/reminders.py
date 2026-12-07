@@ -4,7 +4,7 @@
 
 * One-off ("10m", "tomorrow 3pm", "18:00 MSK") or repeating ("every friday 18:00") reminders.
 * ``!remind live <text>`` pings you when the channel goes live.
-* ``!remind tz MSK`` remembers your timezone, so "3pm" means 3pm on your clocks.
+* A timezone saved with ``!timezone MSK`` makes "3pm" mean 3pm on your clocks.
 
 Reminders are jobs of `shared.scheduler`, so they survive restarts. A reminder arrives as a reply
 to the chat message it was set with (or as a plain message if that one is gone).
@@ -14,7 +14,6 @@ from __future__ import annotations
 
 import datetime as dt
 import textwrap
-import zoneinfo
 from typing import TYPE_CHECKING, Final, TypedDict
 
 import twitchio
@@ -23,7 +22,7 @@ from twitchio.ext import commands
 
 from core import Component
 from shared import clock, errors, scheduler
-from shared.timeparse import describe, describe_rule, resolve_timezone, split_time
+from shared.timeparse import describe, describe_rule, split_time
 from utils import const
 lazy from shared.scheduler import Job
 
@@ -38,7 +37,7 @@ LIVE_KIND: Final = "live_reminder"
 LIVE_EXPIRES_AFTER: Final = dt.timedelta(days=30)
 """A stream-start reminder whose stream didn't start this long is dropped quietly (its due time is this expiry)."""
 TIMEZONE: Final = "UTC"
-"""Clock times like "3pm" are read on these clocks, unless the chatter saved a timezone (``!remind tz``)
+"""Clock times like "3pm" are read on these clocks, unless the chatter saved a timezone (``!timezone``)
 or names one ("3pm EST", "18:00 MSK"): Twitch doesn't tell the bot anybody's timezone."""
 MAX_TEXT_LENGTH: Final = 300
 MAX_REMINDERS_PER_USER: Final = 10
@@ -47,7 +46,8 @@ LATE_AFTER: Final = dt.timedelta(minutes=5)
 """Reminders later than this apologize for it (e.g. the bot was offline at the time)."""
 USAGE: Final = (
     'Usage: "!remind 10m stretch", "!remind tomorrow 3pm water the plants", "!remind every friday 18:00 MSK lunch", '
-    '"!remind live <text>". Also: "!remind list", "!remind delete <id>", "!remind clear", "!remind tz <timezone>".'
+    '"!remind live <text>". Also: "!remind list", "!remind delete <id>", "!remind clear". '
+    'Save your timezone with "!timezone <timezone>".'
 )
 
 
@@ -72,17 +72,6 @@ class Reminders(Component):
     def __init__(self, bot: Bot) -> None:
         super().__init__(bot)
         self.jobs: scheduler.Scheduler = bot.scheduler
-        self._timezones: dict[int, str | None] = {}
-        """Cache of the chatters' saved timezones (`None`: they have none)."""
-
-    # --- TIMEZONES ----------------------------------------------------------------------------------------------------
-
-    async def chatter_timezone(self, user_id: int) -> str | None:
-        """Get the timezone a chatter saved with ``!remind tz``, if any."""
-        if user_id not in self._timezones:
-            query = "SELECT timezone FROM chatter_timezones WHERE user_id = $1"
-            self._timezones[user_id] = await self.bot.pool.fetchval(query, user_id)
-        return self._timezones[user_id]
 
     # --- COMMANDS -----------------------------------------------------------------------------------------------------
 
@@ -108,13 +97,13 @@ class Reminders(Component):
         Start with the time, then say what to remind of: ``!remind 10m stretch``,
         ``!remind tomorrow 3pm water the plants``, ``!remind every friday 18:00 lunch``.
         Clock times like "3pm" are in UTC, unless you name your timezone (``!remind 18:00 MSK stretch``)
-        or save it with ``!remind tz MSK``. The reminder arrives as a reply to your message.
+        or save it with ``!timezone MSK``. The reminder arrives as a reply to your message.
         """
         if not text.strip():
             raise errors.BadUserInputError(USAGE)
 
         now = clock.utcnow()
-        timezone = await self.chatter_timezone(int(ctx.chatter.id)) or TIMEZONE
+        timezone = await self.bot.timezones.get(ctx.chatter.id) or TIMEZONE
         parsed, rest = split_time(text, now=now, timezone=timezone)
         rest = rest or "⏰"
         if len(rest) > MAX_TEXT_LENGTH:
@@ -204,40 +193,6 @@ class Reminders(Component):
             *await self.jobs.delete_where(LIVE_KIND, user_id=user_id, guild_id=channel_id),
         ]
         await ctx.send(f"@{self.name_of(ctx)} deleted {len(deleted)} reminders.")
-
-    @remind_group.command(name="tz", aliases=["timezone"])
-    async def remind_timezone(self, ctx: Context, *, timezone: str = "") -> None:
-        """Save your timezone for reminders, show it, or forget it.
-
-        ``!remind tz MSK`` saves it, ``!remind tz`` shows it, ``!remind tz clear`` forgets it.
-        """
-        user_id = int(ctx.chatter.id)
-        if not timezone.strip():
-            saved = await self.chatter_timezone(user_id)
-            if saved is not None:
-                content = f"your timezone is {saved}."
-            else:
-                content = f"you haven't saved a timezone, times are in {TIMEZONE}."
-            await ctx.send(f"@{self.name_of(ctx)} {content} Save one with e.g. !remind tz MSK")
-            return
-        if timezone.strip().lower() in {"clear", "reset", "forget", "none"}:
-            await self.bot.pool.execute("DELETE FROM chatter_timezones WHERE user_id = $1", user_id)
-            self._timezones[user_id] = None
-            await ctx.send(f"@{self.name_of(ctx)} forgot your timezone, times are in {TIMEZONE} again.")
-            return
-
-        key = resolve_timezone(timezone)
-        query = """
-            INSERT INTO chatter_timezones (user_id, timezone) VALUES ($1, $2)
-            ON CONFLICT (user_id) DO UPDATE SET timezone = EXCLUDED.timezone, updated_at = NOW()
-        """
-        await self.bot.pool.execute(query, user_id, key)
-        self._timezones[user_id] = key
-        local = clock.utcnow().astimezone(zoneinfo.ZoneInfo(key))
-        await ctx.send(
-            f"@{self.name_of(ctx)} saved: {key} (it's {local:%H:%M} there now). "
-            f"Your reminders' times are read in it from now on {const.Stv.DankApprove}"
-        )
 
     # --- ARRIVING -----------------------------------------------------------------------------------------------------
 
