@@ -1,64 +1,29 @@
 # Copyright (C) 2020-present, Irene Adler 💜 (@Aluerie).
 # Licensed under MPL-2.0, see the LICENSE file for details.
-"""Tools: translate, define words, calculate, check the time, clip the stream."""
+"""Tools: calculate, convert units and currencies, check the time, clip the stream."""
 
 from __future__ import annotations
 
 import asyncio
 import datetime as dt
-import urllib.parse
+import re
 import zoneinfo
-from typing import TYPE_CHECKING, Any, Final, override
+from typing import TYPE_CHECKING, Final
 
 from twitchio.ext import commands
 
 from core import Component
-from shared import clock, errors, fmt, translate
+from shared import clock, errors
 from shared.timeparse import resolve_timezone
-from utils import calc, const, docs, guards
+from utils import calc, const, guards, units
 
 if TYPE_CHECKING:
     from core import Bot, Context
 
 __all__ = ("Tools",)
 
-DICTIONARY_URL: Final = "https://api.dictionaryapi.dev/api/v2/entries/en/{word}"
-MAX_DEFINITIONS: Final = 3
-
-
-class LanguageConverter(commands.Converter[str]):
-    """Convert a language code or English language name, e.g. ``fr`` or ``French``, to a language code."""
-
-    @override
-    async def convert(self, ctx: Context, arg: str) -> str:  # ty: ignore[invalid-method-override]
-        """Convert ``arg`` to a language code supported by Google Translate."""
-        language = arg.strip().lower()
-        if language in translate.LANGUAGES:
-            return language
-        for code, name in translate.LANGUAGES.items():
-            if name.lower() == language:
-                return code
-        msg = f'Unknown language "{arg}". Look it up with "!languages {arg}" or see the list with "!languages link".'
-        raise errors.BadUserInputError(msg)
-
-
-class SourceLanguageConverter(LanguageConverter):
-    """Convert a language code, English language name or ``auto`` (autodetect) to a source language code."""
-
-    @override
-    async def convert(self, ctx: Context, arg: str) -> str:
-        """Convert ``arg`` to a language code supported by Google Translate, or ``auto``."""
-        if arg.strip().lower() == "auto":
-            return "auto"
-        return await super().convert(ctx, arg)
-
-
-class TranslateFlags(commands.FlagConverter, prefix=("--", "-"), delimiter=" ", case_insensitive=True):
-    """Flags for ``!translate``."""
-
-    text: str = commands.flag(positional=True, default="")
-    to: str = commands.flag(aliases=["t"], converter=LanguageConverter, default="en")
-    from_: str = commands.flag(name="from", aliases=["f"], converter=SourceLanguageConverter, default="auto")
+CURRENCY_URL: Final = "https://api.frankfurter.dev/v1/latest"
+CURRENCY_CODE: Final = re.compile(r"[a-z]{3}", re.IGNORECASE)
 
 
 class ClipFlags(commands.FlagConverter, prefix=("--", "-"), delimiter=" ", case_insensitive=True):
@@ -66,6 +31,16 @@ class ClipFlags(commands.FlagConverter, prefix=("--", "-"), delimiter=" ", case_
 
     title: str | None = commands.flag(positional=True)
     duration: float | None = commands.flag(aliases=["d"])
+
+
+def round_number(value: float) -> str:
+    """Format a conversion result for chat, rounded to 6 significant digits: ``3.10686``, ``1000000``."""
+    return calc.format_number(float(f"{value:.6g}"))
+
+
+def with_unit(value: float, unit: units.Unit) -> str:
+    """Format a value with its unit for chat: ``3.10686 mi``, but ``-40°C`` without a space."""
+    return f"{round_number(value)}{'' if unit.symbol.startswith('°') else ' '}{unit.symbol}"
 
 
 def format_utc_offset(when: dt.datetime) -> str:
@@ -89,7 +64,7 @@ def describe_zone(timezone: str, now: dt.datetime) -> str:
 
 
 class Tools(Component):
-    """Tools: translate, define words, calculate, check the time, clip the stream."""
+    """Tools: calculate, convert units and currencies, check the time, clip the stream."""
 
     @guards.is_online()
     @commands.cooldown(rate=1, per=dt.timedelta(seconds=30), key=commands.BucketType.channel)
@@ -130,6 +105,60 @@ class Tools(Component):
         msg = "Twitch failed to create the clip."
         raise errors.RespondWithError(msg)
 
+    @commands.cooldown(rate=3, per=dt.timedelta(seconds=10), key=commands.BucketType.channel)
+    @commands.command(aliases=["conv"])
+    async def convert(self, ctx: Context, *, conversion: str) -> None:
+        """📏 Convert units or currencies.
+
+        Units: length (``mm cm m km in ft yd mi``), mass (``g kg t oz lb st``),
+        volume (``ml l tsp tbsp cup pt qt gal``), speed (``km/h mph m/s kn``), temperature (``c f k``),
+        data (``KB MB GB TB KiB MiB GiB``) and time (``ms s min h day week year``).
+        Full names like ``miles`` or ``celsius`` work too.
+
+        Currencies are 3-letter codes like ``usd``, ``eur``, ``gbp``, with daily rates of the European Central Bank
+        from `Frankfurter <https://frankfurter.dev>`_. Not every currency is there.
+
+        Parameters
+        ----------
+        conversion
+            ``<amount> <unit> to <unit>``.
+
+        Examples
+        --------
+        * ``!convert 5 km to mi``
+        * ``!convert 20 c to f``
+        * ``!convert 180 lbs in kg``
+        * ``!convert 100 usd to eur``
+        """
+        parsed = units.parse_conversion(conversion)
+        source, target = units.find_unit(parsed.source), units.find_unit(parsed.target)
+        if source is not None and target is not None:
+            result = units.convert(parsed.amount, source, target)
+            await ctx.send(f"📏 {with_unit(parsed.amount, source)} = {with_unit(result, target)}")
+            return
+        if CURRENCY_CODE.fullmatch(parsed.source) and CURRENCY_CODE.fullmatch(parsed.target):
+            await self.convert_currency(ctx, parsed.amount, parsed.source.upper(), parsed.target.upper())
+            return
+        unknown = parsed.source if source is None else parsed.target
+        msg = f'I don\'t know the unit "{unknown}". See the list with "!help convert".'
+        raise errors.BadUserInputError(msg)
+
+    async def convert_currency(self, ctx: Context, amount: float, source: str, target: str) -> None:
+        """Convert money with the daily rates from Frankfurter and send the result."""
+        params = {"base": source, "symbols": target, "amount": str(amount)}
+        async with self.bot.session.get(CURRENCY_URL, params=params) as resp:
+            if resp.status == 422:  # "bad currency pair", e.g. USD to USD
+                await ctx.send(f"💱 {amount:,.2f} {source} = {amount:,.2f} {target}")
+                return
+            if resp.status == 404:
+                msg = f"I don't have rates for {source} or {target}. I know the currencies at frankfurter.dev"
+                raise errors.BadUserInputError(msg)
+            if not resp.ok:
+                msg = f"Frankfurter responded with HTTP Status Code {resp.status}"
+                raise errors.ResponseNotOkError(msg, data={"params": params, "response": await resp.text()})
+            data = await resp.json()
+        await ctx.send(f"💱 {amount:,.2f} {source} = {data['rates'][target]:,.2f} {target} (rates of {data['date']})")
+
     @commands.command(name="calc", aliases=["math", "calculate"])
     async def calculate(self, ctx: Context, *, expression: str) -> None:
         """🧮 Calculate a math expression.
@@ -151,89 +180,6 @@ class Tools(Component):
         """
         result = calc.evaluate(expression)
         await ctx.send(f"🧮 {expression.strip()} = {calc.format_number(result)}")
-
-    @commands.cooldown(rate=1, per=dt.timedelta(seconds=5), key=commands.BucketType.channel)
-    @commands.command(aliases=["dictionary", "dict"])
-    async def define(self, ctx: Context, *, word: str) -> None:
-        """📖 Look up an English word in the dictionary.
-
-        Shows up to three meanings, one for each part of speech (noun, verb...).
-        Uses `Free Dictionary API <https://dictionaryapi.dev>`_.
-
-        Parameters
-        ----------
-        word
-            The word to look up.
-
-        Examples
-        --------
-        * ``!define serendipity``
-        """
-        url = DICTIONARY_URL.format(word=urllib.parse.quote(word.strip().lower(), safe=""))
-        async with self.bot.session.get(url) as resp:
-            if resp.status == 404:
-                msg = f'I couldn\'t find "{word.strip()}" in the dictionary.'
-                raise errors.BadUserInputError(msg)
-            if not resp.ok:
-                msg = f"Free Dictionary API responded with HTTP Status Code {resp.status}"
-                raise errors.ResponseNotOkError(msg, data={"word": word, "response": await resp.text()})
-            entries: list[dict[str, Any]] = await resp.json()
-
-        meanings: dict[str, str] = {}
-        for meaning in (meaning for entry in entries for meaning in entry.get("meanings", [])):
-            part_of_speech, definitions = meaning.get("partOfSpeech", "?"), meaning.get("definitions", [])
-            if definitions and part_of_speech not in meanings:
-                meanings[part_of_speech] = definitions[0]["definition"]
-        if not meanings:
-            msg = "Free Dictionary API returned no definitions"
-            raise errors.EmptyResponseError(msg, data={"word": word, "response": entries})
-
-        phonetic = next((entry["phonetic"] for entry in entries if entry.get("phonetic")), "")
-        header = " ".join(part for part in (entries[0].get("word", word.strip()), phonetic) if part)
-        body = " ".join(
-            f"({part_of_speech}) {definition}"
-            for part_of_speech, definition in list(meanings.items())[:MAX_DEFINITIONS]
-        )
-        await ctx.send(fmt.shorten(f"📖 {header}: {body}", const.MAX_MESSAGE_LENGTH - 2))
-
-    @commands.command()
-    async def languages(self, ctx: Context, *, language: str = "") -> None:
-        """Look up the languages supported by the ``!translate`` command.
-
-        The language codes from this command are supposed to be used in ``--to``, ``--from`` flags of the said
-        command.
-
-        Parameters
-        ----------
-        language
-            Optional, a language name or code to look up; ``all`` lists every language code in the chat,
-            ``link`` gives the link to the table of languages. If not provided, gives the link.
-
-        Examples
-        --------
-        * ``!languages french``
-        * ``!languages chinese``
-        * ``!languages de``
-        * ``!languages all``
-        * ``!languages link``
-        """
-        query = language.strip().lower()
-        if query in {"", "link"}:
-            url = docs.command_url(self.translate) or docs.DOCS_URL
-            hint = ' Look one up with "!languages <name or code>".' if not query else ""
-            await ctx.send(f"{const.Stv.ApuBritish} Languages for !translate: {url}{hint}")
-            return
-        if query == "all":
-            answer = f"{const.Stv.ApuBritish} Supported languages: {' '.join(translate.LANGUAGES)}"
-            await ctx.chunk_send(answer)
-            return
-        found = [
-            f"{code} = {name}" for code, name in translate.LANGUAGES.items() if query == code or query in name.lower()
-        ]
-        if not found:
-            msg = f'There is no language "{language.strip()}". See them all with "!languages link".'
-            raise errors.BadUserInputError(msg)
-        await ctx.chunk_send(f"{const.Stv.ApuBritish} {', '.join(found)}")
 
     @commands.command(name="time", aliases=["clock"])
     async def time_command(self, ctx: Context, *, where: str = "") -> None:
@@ -322,58 +268,6 @@ class Tools(Component):
             f"{mention} saved your timezone: {describe_zone(key, now)}, it's {now:%H:%M} there now. "
             f"!remind and !time use it from now on {const.Stv.DankApprove}"
         )
-
-    @commands.cooldown(rate=1, per=dt.timedelta(seconds=5), key=commands.BucketType.channel)
-    @commands.command()
-    async def translate(self, ctx: Context, *, flags: TranslateFlags) -> None:
-        """Translate given text.
-
-        Uses Google Translate.
-
-        Nice tip: you can reply to a person's message with ``!translate`` and the bot will translate their message.
-        E.g. some chatter comes and says "Hola te amo" - you can reply to it with ``!translate``
-        and the bot will use the text of that message to translate it into "Hello I love you".
-
-        Parameters
-        ----------
-        <text>
-            The text to translate. Can be omitted when replying to a message.
-        --from
-            Optional, the language of the text. If not provided (or given as ``auto``) then the bot autodetects it.
-            Short version: ``-f``.
-        --to
-            Optional, the language to translate into. Defaults to ``en`` (English).
-            Short version: ``-t``.
-
-            The languages (for both ``--to`` and ``--from``) can be given as a 2-letter code
-            (some languages use 3 letters though), e.g. ``fr`` for French, ``de`` for German,
-            or as an English name, e.g. ``french``.
-            You can look them up with the ``!languages`` command or in the table below.
-
-            .. language-table::
-               :columns: 4
-
-        Examples
-        --------
-        * ``!translate Je t'aime``
-        * ``!translate Ich liebe dich --to fr``
-        * ``!translate i love you --to french --from en``
-        * ``!translate i love you -t fr -f en``
-        * ``!translate`` (but as a reply to somebody's message "Hola te amo")
-        """
-        text = flags.text or (ctx.message.reply.parent_message_body if ctx.message.reply else "")
-        if not text:
-            msg = "You need to provide text to translate."
-            raise errors.BadUserInputError(msg)
-
-        result = await translate.translate(
-            text,
-            source_language=flags.from_,
-            target_language=flags.to,
-            session=self.bot.session,
-        )
-        answer = f"{const.Stv.ApuBritish} [{result.source_language} to {result.target_language}] {result.translated}"
-        await ctx.chunk_send(answer)
 
 
 async def setup(bot: Bot) -> None:

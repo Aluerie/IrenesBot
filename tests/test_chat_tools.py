@@ -11,7 +11,7 @@ from pathlib import Path
 import pytest
 
 from shared import errors
-from utils import calc, docs
+from utils import calc, docs, units
 from utils.dice import Dice
 
 DOCS_DIR = Path(__file__).parents[1] / "docs"
@@ -124,3 +124,62 @@ def test_docs_pages_document_their_modules(module: str, page: str) -> None:
     rst = DOCS_DIR / f"{page}.rst"
     assert rst.exists()
     assert re.search(rf"autochatcommand:: {re.escape(module)}\.", rst.read_text(encoding="utf-8"))
+
+
+@pytest.mark.parametrize(
+    ("text", "amount", "source", "target"),
+    [
+        ("5 km to mi", 5, "km", "mi"),
+        ("5km in miles", 5, "km", "miles"),
+        ("-40 c to f", -40, "c", "f"),
+        ("1,5 l into ml", 1.5, "l", "ml"),
+        ("1,000 g to kg", 1000, "g", "kg"),
+        ("100 usd to eur", 100, "usd", "eur"),
+        ("60 km/h -> mph", 60, "km/h", "mph"),
+        ("3 fl oz to ml", 3, "fl oz", "ml"),
+    ],
+)
+def test_parse_conversion(text: str, amount: float, source: str, target: str) -> None:
+    assert units.parse_conversion(text) == (amount, source, target)
+
+
+@pytest.mark.parametrize("text", ["", "km to mi", "5 km", "five km to mi", "5 km mi"])
+def test_parse_conversion_rejects(text: str) -> None:
+    with pytest.raises(errors.BadUserInputError):
+        units.parse_conversion(text)
+
+
+@pytest.mark.parametrize(
+    ("amount", "source", "target", "expected"),
+    [
+        (1, "mi", "km", 1.609344),
+        (-40, "c", "f", -40),
+        (100, "°C", "fahrenheit", 212),
+        (0, "k", "c", -273.15),
+        (1, "lb", "g", 453.59237),
+        (1, "gallon", "l", 3.785411784),
+        (36, "km/h", "m/s", 10),
+        (1, "GiB", "MB", 1073.741824),
+        (2, "hours", "min", 120),
+        (12, "inches", "ft", 1),
+    ],
+)
+def test_convert_units(amount: float, source: str, target: str, expected: float) -> None:
+    source_unit, target_unit = units.find_unit(source), units.find_unit(target)
+    assert source_unit is not None
+    assert target_unit is not None
+    assert units.convert(amount, source_unit, target_unit) == pytest.approx(expected)
+
+
+def test_convert_refuses_different_dimensions() -> None:
+    km, kg = units.find_unit("km"), units.find_unit("kg")
+    assert km is not None
+    assert kg is not None
+    with pytest.raises(errors.BadUserInputError):
+        units.convert(1, km, kg)
+
+
+def test_unit_names_are_unique() -> None:
+    """No name or alias points at two units, or one would silently hide the other."""
+    names = [name for unit, aliases in units._UNITS for name in (unit.symbol.lower(), *aliases)]
+    assert len(names) == len(set(names))

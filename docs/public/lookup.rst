@@ -1,0 +1,19 @@
+🔎 Lookups
+============
+
+Translate, and look things up on the internet: dictionaries, Wikipedia, weather.
+
+☝️ Commands
+###########
+
+.. autochatcommand:: ext.public.lookup.Lookup.translate
+
+.. autochatcommand:: ext.public.lookup.Lookup.languages
+
+.. autochatcommand:: ext.public.lookup.Lookup.define
+
+.. autochatcommand:: ext.public.lookup.Lookup.urban
+
+.. autochatcommand:: ext.public.lookup.Lookup.wiki
+
+.. autochatcommand:: ext.public.lookup.Lookup.weather

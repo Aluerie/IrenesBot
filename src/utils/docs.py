@@ -19,6 +19,7 @@ __all__ = (
 DOCS_URL: Final = "irenesbot.readthedocs.io"
 DOCS_PAGES: Final = {
     "ext.public.fun": "public/fun",
+    "ext.public.lookup": "public/lookup",
     "ext.public.meta": "public/meta",
     "ext.public.mmrbot": "public/dota2",
     "ext.public.reminders": "public/reminders",

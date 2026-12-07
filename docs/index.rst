@@ -35,6 +35,7 @@ personal multipurpose :iconify:`logos:twitch` `twitch.tv <https://www.twitch.tv>
    public/meta
    public/fun
    public/tools
+   public/lookup
    public/reminders
    public/seven_tv
    public/dota2
