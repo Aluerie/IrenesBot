@@ -23,7 +23,7 @@ from shared import clock, errors, fmt, fuzzy, globs, runtime
 from shared.apis import stv
 from shared.concepts import BotBase
 from shared.scheduler import Scheduler
-from utils import const
+from utils import const, docs
 
 from .context import Context
 from .streamers import Streamer, StreamerIndex
@@ -370,8 +370,8 @@ class Bot(BotBase, commands.AutoBot):
         ---------------------------
         To get the required OAuth tokens into the database (first launch, new scopes, or a revoked token):
             1. Run the bot as usual, so its web adapter serves the `/oauth` route;
-            2. Get the links with `uv run src/main.py oauth-links` (or from the docs) and open each one
-               logged into the proper account:
+            2. Get the links from the docs (`docs.OAUTH_LINKS_URL`) or `uv run src/main.py oauth-links`
+               and open each one logged into the proper account:
                 * bot - bot account (@IrenesBot)
                 * personal - my own account
                 * public - public accounts
@@ -515,7 +515,7 @@ class Bot(BotBase, commands.AutoBot):
         await self.notify_developers(
             f"Twitch revoked {len(revoked)} EventSub subscription(s), the bot no longer gets those events:\n"
             + "\n".join(f"* {line}" for line in revoked)
-            + "\nAuthorize the bot again from those accounts: `uv run src/main.py oauth-links`."
+            + f"\nAuthorize the bot again from those accounts with the links in the docs: <{docs.OAUTH_LINKS_URL}>"
         )
 
     @override
