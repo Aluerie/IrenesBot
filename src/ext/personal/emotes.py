@@ -8,21 +8,82 @@
 from __future__ import annotations
 
 import datetime as dt
-from typing import TYPE_CHECKING, Any, override
+from typing import TYPE_CHECKING, Annotated, Any, override
 
 from discord import Embed
 from loguru import logger
+from pydantic import Field
 from twitchio.ext import commands
 
 from core import PersonalComponent
 from shared import clock
 from shared.concepts import loop
+from shared.models import api_model, parse_json
 from utils import const
 
 if TYPE_CHECKING:
     from enum import StrEnum
 
     from core import Bot, Context
+
+
+__all__ = ("EmoteChecker",)
+
+
+# --- API RESPONSES (only the fields we need) --------------------------------------------------------------------------
+
+
+@api_model
+class StvEmote:
+    name: str
+
+
+@api_model
+class StvEmoteSet:
+    emotes: list[StvEmote]
+
+
+@api_model
+class StvUser:
+    """`GET https://7tv.io/v3/users/twitch/{twitch_id}`."""
+
+    emote_set: StvEmoteSet
+
+
+@api_model
+class FfzEmote:
+    name: str
+
+
+@api_model
+class FfzSet:
+    emoticons: list[FfzEmote]
+
+
+@api_model
+class FfzRoomInfo:
+    set_id: Annotated[int, Field(alias="set")]
+
+
+@api_model
+class FfzRoom:
+    """`GET https://api.frankerfacez.com/v1/room/id/{twitch_id}`."""
+
+    room: FfzRoomInfo
+    sets: dict[str, FfzSet]
+
+
+@api_model
+class BttvEmote:
+    code: str
+
+
+@api_model
+class BttvUser:
+    """`GET https://api.betterttv.net/3/cached/users/twitch/{twitch_id}`."""
+
+    channel_emotes: Annotated[list[BttvEmote], Field(alias="channelEmotes")]
+    shared_emotes: Annotated[list[BttvEmote], Field(alias="sharedEmotes")]
 
 
 class EmoteChecker(PersonalComponent):
@@ -80,20 +141,20 @@ class EmoteChecker(PersonalComponent):
         broadcaster_id = const.UserID.Irene
         # SEVEN TV
         async with self.bot.session.get(f"https://7tv.io/v3/users/twitch/{broadcaster_id}") as resp:
-            stv_json = await resp.json()
-            stv_emote_list = [emote["name"] for emote in stv_json["emote_set"]["emotes"]]
+            stv_user = parse_json(StvUser, await resp.read())
+            stv_emote_list = [emote.name for emote in stv_user.emote_set.emotes]
             await self.cross_check_emotes(stv_emote_list, const.Stv, 0x3493EE)
 
         # FFZ
         async with self.bot.session.get(f"https://api.frankerfacez.com/v1/room/id/{broadcaster_id}") as resp:
-            ffz_json = await resp.json()  # if we ever need this "654554" then it exists as `ffz_json["room"]["set"]`
-            ffz_emote_list = [emote["name"] for emote in ffz_json["sets"]["654554"]["emoticons"]]
+            ffz_room = parse_json(FfzRoom, await resp.read())
+            ffz_emote_list = [emote.name for emote in ffz_room.sets[str(ffz_room.room.set_id)].emoticons]
             await self.cross_check_emotes(ffz_emote_list, const.Ffz, 0x271F3E)
 
         # BTTV
         async with self.bot.session.get(f"https://api.betterttv.net/3/cached/users/twitch/{broadcaster_id}") as resp:
-            bttv_json = await resp.json()
-            bttv_emote_list = [emote["code"] for emote in bttv_json["channelEmotes"] + bttv_json["sharedEmotes"]]
+            bttv_user = parse_json(BttvUser, await resp.read())
+            bttv_emote_list = [emote.code for emote in bttv_user.channel_emotes + bttv_user.shared_emotes]
             await self.cross_check_emotes(bttv_emote_list, const.Bttv, 0xD50014)
 
     @commands.command(aliases=["potatbotat"])

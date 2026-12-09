@@ -5,23 +5,20 @@
 from __future__ import annotations
 
 from itertools import islice
-from typing import TYPE_CHECKING, TypedDict
+from typing import TYPE_CHECKING
 
 import asyncpg
 from twitchio.ext import commands
 
 from core import PersonalComponent
 from shared import errors
+from shared.models import db_row, fetch_as, fetchcol_as, fetchval_as
 from utils import const
 
 if TYPE_CHECKING:
     from collections.abc import Iterator
 
     from core import Bot, Context
-
-    class TagQueryRow(TypedDict):
-        tag_name: str
-        tag_content: str
 
 
 __all__ = ("Tags",)
@@ -50,6 +47,12 @@ RESERVED_TAG_NAMES = frozenset({
     "l",
     "all",
 })
+
+
+@db_row
+class TagRow:
+    tag_name: str
+    tag_content: str
 
 
 def no_tag_error(tag_name: str) -> errors.RespondWithError:
@@ -142,7 +145,7 @@ class Tags(PersonalComponent):
             SELECT tag_content FROM tags
             WHERE tag_name = $1;
         """
-        tag_content: str | None = await self.bot.pool.fetchval(query, tag_name)
+        tag_content = await fetchval_as(self.bot.pool, str, query, tag_name)
         if tag_content is None:
             raise no_tag_error(tag_name)
         await ctx.send(tag_content)
@@ -196,7 +199,7 @@ class Tags(PersonalComponent):
             WHERE tag_name = $1
             RETURNING tag_name;
         """
-        val: str | None = await self.bot.pool.fetchval(query, tag_name)
+        val = await fetchval_as(self.bot.pool, str, query, tag_name)
         if val is None:
             raise no_tag_error(tag_name)
         await ctx.send(f"Deleted tag '{tag_name}' {EMOTE}")
@@ -220,7 +223,7 @@ class Tags(PersonalComponent):
             WHERE tag_name = $1
             RETURNING tag_name;
         """
-        val: str | None = await self.bot.pool.fetchval(query, tag_name, tag_content)
+        val = await fetchval_as(self.bot.pool, str, query, tag_name, tag_content)
         if val is None:
             raise no_tag_error(tag_name)
         await ctx.send(f"Edited tag '{tag_name}' {EMOTE}")
@@ -248,7 +251,7 @@ class Tags(PersonalComponent):
             RETURNING tag_name;
         """
         try:
-            val: str | None = await self.bot.pool.fetchval(query, tag_name, new_tag_name)
+            val = await fetchval_as(self.bot.pool, str, query, tag_name, new_tag_name)
         except asyncpg.UniqueViolationError:
             msg = f"There already exists a tag with name '{new_tag_name}' {EMOTE}"
             raise errors.RespondWithError(msg) from None
@@ -264,11 +267,11 @@ class Tags(PersonalComponent):
             SELECT tag_name FROM tags
             ORDER BY tag_name;
         """
-        rows: list[TagQueryRow] = await self.bot.pool.fetch(query)
-        if not rows:
+        tag_names = await fetchcol_as(self.bot.pool, str, query)
+        if not tag_names:
             await ctx.send(f"No tags were created yet {EMOTE}")
             return
-        await self.send_chunked(ctx, [row["tag_name"] for row in rows], separator=", ")
+        await self.send_chunked(ctx, tag_names, separator=", ")
 
     @tag_group.command(name="list", aliases=["l", "all"])
     async def tag_list(self, ctx: Context) -> None:
@@ -277,11 +280,11 @@ class Tags(PersonalComponent):
             SELECT tag_name, tag_content FROM tags
             ORDER BY tag_name;
         """
-        rows: list[TagQueryRow] = await self.bot.pool.fetch(query)
+        rows = await fetch_as(self.bot.pool, TagRow, query)
         if not rows:
             await ctx.send(f"No tags were created yet {EMOTE}")
             return
-        await self.send_chunked(ctx, [f"{row['tag_name']}: {row['tag_content']}" for row in rows], separator=" | ")
+        await self.send_chunked(ctx, [f"{row.tag_name}: {row.tag_content}" for row in rows], separator=" | ")
 
 
 async def setup(bot: Bot) -> None:
