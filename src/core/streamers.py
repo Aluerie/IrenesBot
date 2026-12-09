@@ -7,27 +7,31 @@ from __future__ import annotations
 import datetime as dt
 import itertools
 from dataclasses import dataclass
-from typing import TYPE_CHECKING, TypedDict, override
+from typing import TYPE_CHECKING, override
 
 from loguru import logger
 from twitchio.ext import commands
 
 from shared.concepts import loop
+from shared.models import db_row
 
 if TYPE_CHECKING:
     import twitchio
 
     from .bot import Bot
 
-    class StreamersUserQueryRow(TypedDict):
-        user_id: str
-        display_name: str
-
 
 __all__ = (
     "Streamer",
     "StreamerIndex",
 )
+
+
+@db_row
+class StreamerNameRow:
+    user_id: str
+    display_name: str
+
 
 # The most user ids Twitch accepts in one "Get Streams" or "Get Users" request, and the largest page size.
 TWITCH_MAX_IDS = 100
@@ -84,7 +88,7 @@ class StreamerIndex(commands.Component):
         """Fill the index with every streamer from the `tokens` table on startup."""
         logger.debug("Filling `bot.streamers` index")
         query = "SELECT user_id FROM tokens WHERE user_type != 'bot';"
-        await self.add([user_id for (user_id,) in await self.bot.pool.fetch(query)])
+        await self.add(await self.bot.pool.fetchcol_as(str, query))
         logger.debug("Finished filling `bot.streamers` index")
         self.bot.streamers_index_ready.set()
 
@@ -110,8 +114,8 @@ class StreamerIndex(commands.Component):
         so this only keeps the names readable when I browse the database.
         """
         query = "SELECT user_id, display_name FROM tokens;"
-        rows: list[StreamersUserQueryRow] = await self.bot.pool.fetch(query)
-        database_names = {row["user_id"]: row["display_name"] for row in rows}
+        rows = await self.bot.pool.fetch_as(StreamerNameRow, query)
+        database_names = {row.user_id: row.display_name for row in rows}
         if not database_names:
             return
 

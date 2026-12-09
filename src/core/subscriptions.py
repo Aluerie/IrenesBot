@@ -25,7 +25,7 @@ TwitchIO  Docs
 from __future__ import annotations
 
 import copy
-from typing import TYPE_CHECKING, Any, Literal, TypedDict
+from typing import TYPE_CHECKING, Any, Literal
 
 import twitchio
 from twitchio import eventsub
@@ -35,10 +35,7 @@ from utils import const
 if TYPE_CHECKING:
     from collections.abc import Mapping
 
-    from shared.concepts.db import PoolTypedWithAny
-
-    class GetMemberAccountsQueryRow(TypedDict):
-        user_id: str
+    from shared.concepts.db import Pool
 
 
 __all__ = (
@@ -125,9 +122,7 @@ def get_public_subscriptions(
     ]
 
 
-async def get_eventsub_subscriptions(
-    pool: PoolTypedWithAny, *, test_account: bool
-) -> list[twitchio.eventsub.SubscriptionPayload]:
+async def get_eventsub_subscriptions(pool: Pool, *, test_account: bool) -> list[twitchio.eventsub.SubscriptionPayload]:
     """Get all EventSub subscriptions that are required for the bot's EventSub related features to work."""
     bot = const.UserID.Test if test_account else const.UserID.Bot
     subscriptions: list[eventsub.SubscriptionPayload] = []
@@ -137,9 +132,8 @@ async def get_eventsub_subscriptions(
 
     # 2. Public member accounts
     query = "SELECT user_id FROM tokens WHERE user_type = 'public';"
-    public_rows: list[GetMemberAccountsQueryRow] = await pool.fetch(query)
-    for user in public_rows:
-        subscriptions.extend(get_user_subscriptions(user["user_id"], bot))
+    for user_id in await pool.fetchcol_as(str, query):
+        subscriptions.extend(get_user_subscriptions(user_id, bot))
     return subscriptions
 
 

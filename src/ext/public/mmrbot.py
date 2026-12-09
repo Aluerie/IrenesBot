@@ -16,7 +16,7 @@ import json
 import operator
 from collections import defaultdict
 from dataclasses import dataclass
-from typing import TYPE_CHECKING, Any, TypedDict, override
+from typing import TYPE_CHECKING, Any, override
 from urllib import parse as url_parse
 
 from steam.ext.dota2 import Hero, Item, LobbyType, MatchOutcome
@@ -26,6 +26,7 @@ from config import env
 from core import Component, Context
 from shared import clock, errors, fmt, fuzzy
 from shared.apis import local, steam_web
+from shared.models import db_row
 from utils import const, guards
 
 if TYPE_CHECKING:
@@ -33,14 +34,16 @@ if TYPE_CHECKING:
 
     from core import Bot
 
-    # DATABASE QUERIES
-
-    class NotablePlayersQueryRow(TypedDict):
-        friend_id: int
-        nickname: str
-
 
 __all__ = ("MMRBot",)
+
+
+@db_row
+class NotablePlayersRow:
+    friend_id: int
+    nickname: str
+    """The column is nullable: the queries skip the players without one."""
+
 
 # Steam gives these ids to players with hidden profiles, they can't identify a player.
 ANONYMOUS_ACCOUNT_IDS = frozenset({0, 4294967295})
@@ -486,12 +489,15 @@ class MMRBot(Component):
         if not match.players:
             content = "No player data yet."
         else:
-            query = "SELECT friend_id, nickname FROM dota_notable_players WHERE friend_id = ANY($1);"
-            rows: list[NotablePlayersQueryRow] = await self.bot.pool.fetch(query, [p.id for p in match.players])
+            query = (
+                "SELECT friend_id, nickname FROM dota_notable_players "
+                "WHERE friend_id = ANY($1) AND nickname IS NOT NULL;"
+            )
+            rows = await self.bot.pool.fetch_as(NotablePlayersRow, query, [p.id for p in match.players])
             if not rows:
                 content = "No notable players found"
             else:
-                nickname_mapping = {row["friend_id"]: row["nickname"] for row in rows}
+                nickname_mapping = {row.friend_id: row.nickname for row in rows}
                 response_parts = [
                     f"{nick} as {player.identifier}"
                     for player in match.players
@@ -780,9 +786,11 @@ class MMRBot(Component):
             msg = "Streamer is not in a party."
             raise errors.RespondWithError(msg)
 
-        query = "SELECT nickname, friend_id FROM dota_notable_players WHERE friend_id = ANY($1);"
-        rows: list[NotablePlayersQueryRow] = await self.bot.pool.fetch(query, member_ids)
-        notables = {row["friend_id"]: row["nickname"] for row in rows}
+        query = (
+            "SELECT friend_id, nickname FROM dota_notable_players WHERE friend_id = ANY($1) AND nickname IS NOT NULL;"
+        )
+        rows = await self.bot.pool.fetch_as(NotablePlayersRow, query, member_ids)
+        notables = {row.friend_id: row.nickname for row in rows}
 
         # `gather` instead of `TaskGroup`, so `RespondWithError` is raised as is, not wrapped into an ExceptionGroup
         users = await asyncio.gather(*(self.local_api.get_steam_user(member_id) for member_id in member_ids))

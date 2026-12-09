@@ -4,26 +4,31 @@
 
 from __future__ import annotations
 
-from typing import TYPE_CHECKING, Final, TypedDict
+import datetime as dt
+from typing import TYPE_CHECKING, Final
 
 from twitchio.ext import commands
 
 from core import PersonalComponent
 from shared import errors
+from shared.models import db_row
 
 if TYPE_CHECKING:
-    import datetime as dt
-
     from core import Bot, Context
-
-    class QuoteRow(TypedDict):
-        id: int
-        content: str
-        game: str | None
-        added_at: dt.datetime
 
 
 __all__ = ("Quotes",)
+
+
+@db_row
+class QuoteRow:
+    id: int
+    content: str
+    game: str | None
+    added_at: dt.datetime
+    matches: int = 1
+    """How many quotes the search matched, for the queries that count them."""
+
 
 MAX_QUOTE_LENGTH: Final = 400
 """Longest quote, so it fits into one chat message with its number, game and date."""
@@ -53,11 +58,11 @@ def clean_quote(text: str) -> str:
 
 def format_quote(row: QuoteRow, *, matches: int = 1) -> str:
     """Format a quote for chat: ``💬 #12: "what a play" (Dota 2, 7 Dec 2026)``."""
-    added = row["added_at"]
+    added = row.added_at
     date = f"{added.day} {added:%b %Y}"
-    details = date if row["game"] is None else f"{row['game']}, {date}"
+    details = date if row.game is None else f"{row.game}, {date}"
     found = f" [1 of {matches} matches]" if matches > 1 else ""
-    return f'💬 #{row["id"]}: "{row["content"]}" ({details}){found}'
+    return f'💬 #{row.id}: "{row.content}" ({details}){found}'
 
 
 def no_quote_error(number: int) -> errors.BadUserInputError:
@@ -89,7 +94,7 @@ class Quotes(PersonalComponent):
         query = query.strip().removeprefix("#")
         if query.isdecimal():
             sql = "SELECT id, content, game, added_at FROM quotes WHERE id = $1"
-            row: QuoteRow | None = await self.bot.pool.fetchrow(sql, int(query))
+            row = await self.bot.pool.fetchrow_as(QuoteRow, sql, int(query))
             if row is None:
                 raise no_quote_error(int(query))
             await ctx.send(format_quote(row))
@@ -102,11 +107,11 @@ class Quotes(PersonalComponent):
             ORDER BY random()
             LIMIT 1
         """
-        row = await self.bot.pool.fetchrow(sql, query)
+        row = await self.bot.pool.fetchrow_as(QuoteRow, sql, query)
         if row is None:
             msg = f'No quote has "{query}" in it.' if query else 'There are no quotes yet. Add one with "!quote add".'
             raise errors.BadUserInputError(msg)
-        await ctx.send(format_quote(row, matches=row["matches"] if query else 1))
+        await ctx.send(format_quote(row, matches=row.matches if query else 1))
 
     @commands.is_moderator()
     @quote_group.command(name="add", aliases=["a", "new"])

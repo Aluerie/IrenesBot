@@ -8,7 +8,7 @@ import asyncio
 import contextlib
 import enum
 import importlib
-from typing import TYPE_CHECKING, Any, TypedDict, override
+from typing import TYPE_CHECKING, Any, override
 
 import discord
 import twitchio
@@ -22,6 +22,7 @@ from config import env
 from shared import clock, errors, fmt, fuzzy, globs, runtime
 from shared.apis import stv
 from shared.concepts import BotBase
+from shared.models import db_row
 from shared.scheduler import Scheduler
 from utils import const, docs
 
@@ -37,19 +38,21 @@ if TYPE_CHECKING:
     from aiohttp import ClientSession
     from twitchio.user import PartialUser
 
-    from shared.concepts.db import PoolTypedWithAny
+    from shared.concepts.db import Pool
     from shared.scheduler import Job
-
-    class LoadTokensQueryRow(TypedDict):
-        user_id: str
-        token: str
-        refresh: str
 
 
 __all__ = (
     "AdapterEnum",
     "Bot",
 )
+
+
+@db_row
+class LoadTokensRow:
+    user_id: str
+    token: str
+    refresh: str
 
 
 def load_subset() -> dict[str, list[str]]:
@@ -100,7 +103,7 @@ class Bot(BotBase, commands.AutoBot):
         self,
         *,
         session: ClientSession,
-        pool: PoolTypedWithAny,
+        pool: Pool,
         adapter_enum: AdapterEnum,
         is_subset_mode: bool,
         is_test_account: bool,
@@ -112,7 +115,7 @@ class Bot(BotBase, commands.AutoBot):
         session
             Session
         pool
-            PoolTypedWithAny
+            Pool
         adapter_enum
             AdapterEnum
         is_subset_mode
@@ -163,7 +166,7 @@ class Bot(BotBase, commands.AutoBot):
             # no `subscriptions`: `sync_subscriptions` in `setup_hook` subscribes to whatever the conduit is missing
         )
         self.session: ClientSession = session
-        self.pool: PoolTypedWithAny = pool
+        self.pool: Pool = pool
         # Components register their job handlers when they are added (see `add_component`);
         # the scheduler starts running jobs in `setup_hook`.
         self.scheduler: Scheduler = Scheduler(pool, on_error=self.on_scheduler_error)
@@ -565,15 +568,14 @@ class Bot(BotBase, commands.AutoBot):
     @override
     async def load_tokens(self, _: str | None = None) -> None:  # _ is `path`
         # We don't need to call this manually, it is called in .login() from .start() internally...
-        query = "SELECT * FROM tokens"
-        rows: list[LoadTokensQueryRow] = await self.pool.fetch(query)
-        for row in rows:
+        query = "SELECT user_id, token, refresh FROM tokens"
+        for row in await self.pool.fetch_as(LoadTokensRow, query):
             try:
-                await self.add_token(row["token"], row["refresh"])
+                await self.add_token(row.token, row.refresh)
             except twitchio.InvalidTokenException:
                 # The user revoked the bot's access: skip them instead of failing the whole login.
                 # Their row stays, and authorizing again through the OAuth link replaces the token.
-                logger.warning("Skipped the token of user {}: it is invalid and could not be refreshed", row["user_id"])
+                logger.warning("Skipped the token of user {}: it is invalid and could not be refreshed", row.user_id)
 
     async def event_token_refreshed(self, payload: twitchio.TokenRefreshedPayload) -> None:
         """Save a token TwitchIO refreshed while running, so a restart loads the current pair."""

@@ -7,7 +7,7 @@ from __future__ import annotations
 from typing import TYPE_CHECKING
 
 if TYPE_CHECKING:
-    from shared.concepts.db import PoolTypedWithAny
+    from shared.concepts.db import Pool
 
 __all__ = ("ChatterTimezones",)
 
@@ -18,8 +18,8 @@ class ChatterTimezones:
     Twitch doesn't tell the bot anybody's timezone, so chatters save theirs themselves.
     """
 
-    def __init__(self, pool: PoolTypedWithAny) -> None:
-        self.pool: PoolTypedWithAny = pool
+    def __init__(self, pool: Pool) -> None:
+        self.pool: Pool = pool
         self._cache: dict[int, str | None] = {}
         """Saved timezone of each chatter looked up so far (`None`: they have none)."""
 

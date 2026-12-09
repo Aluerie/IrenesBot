@@ -12,7 +12,7 @@ from twitchio.ext import commands
 
 from core import PersonalComponent
 from shared import errors
-from shared.models import db_row, fetch_as, fetchcol_as, fetchval_as
+from shared.models import db_row
 from utils import const
 
 if TYPE_CHECKING:
@@ -145,7 +145,7 @@ class Tags(PersonalComponent):
             SELECT tag_content FROM tags
             WHERE tag_name = $1;
         """
-        tag_content = await fetchval_as(self.bot.pool, str, query, tag_name)
+        tag_content = await self.bot.pool.fetchval_as(str, query, tag_name)
         if tag_content is None:
             raise no_tag_error(tag_name)
         await ctx.send(tag_content)
@@ -199,7 +199,7 @@ class Tags(PersonalComponent):
             WHERE tag_name = $1
             RETURNING tag_name;
         """
-        val = await fetchval_as(self.bot.pool, str, query, tag_name)
+        val = await self.bot.pool.fetchval_as(str, query, tag_name)
         if val is None:
             raise no_tag_error(tag_name)
         await ctx.send(f"Deleted tag '{tag_name}' {EMOTE}")
@@ -223,7 +223,7 @@ class Tags(PersonalComponent):
             WHERE tag_name = $1
             RETURNING tag_name;
         """
-        val = await fetchval_as(self.bot.pool, str, query, tag_name, tag_content)
+        val = await self.bot.pool.fetchval_as(str, query, tag_name, tag_content)
         if val is None:
             raise no_tag_error(tag_name)
         await ctx.send(f"Edited tag '{tag_name}' {EMOTE}")
@@ -251,7 +251,7 @@ class Tags(PersonalComponent):
             RETURNING tag_name;
         """
         try:
-            val = await fetchval_as(self.bot.pool, str, query, tag_name, new_tag_name)
+            val = await self.bot.pool.fetchval_as(str, query, tag_name, new_tag_name)
         except asyncpg.UniqueViolationError:
             msg = f"There already exists a tag with name '{new_tag_name}' {EMOTE}"
             raise errors.RespondWithError(msg) from None
@@ -267,7 +267,7 @@ class Tags(PersonalComponent):
             SELECT tag_name FROM tags
             ORDER BY tag_name;
         """
-        tag_names = await fetchcol_as(self.bot.pool, str, query)
+        tag_names = await self.bot.pool.fetchcol_as(str, query)
         if not tag_names:
             await ctx.send(f"No tags were created yet {EMOTE}")
             return
@@ -280,7 +280,7 @@ class Tags(PersonalComponent):
             SELECT tag_name, tag_content FROM tags
             ORDER BY tag_name;
         """
-        rows = await fetch_as(self.bot.pool, TagRow, query)
+        rows = await self.bot.pool.fetch_as(TagRow, query)
         if not rows:
             await ctx.send(f"No tags were created yet {EMOTE}")
             return

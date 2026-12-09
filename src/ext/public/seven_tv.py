@@ -11,7 +11,7 @@ import re
 from collections import defaultdict
 from dataclasses import dataclass, field
 from enum import StrEnum
-from typing import TYPE_CHECKING, Annotated, Any, ClassVar, Literal, TypedDict, override
+from typing import TYPE_CHECKING, Annotated, Any, ClassVar, Literal, override
 
 import twitchio
 from twitchio.ext import commands
@@ -20,6 +20,7 @@ from core import Component, DevComponent
 from shared import clock, errors, globs, ut
 from shared.apis.stv import EmoteNotFoundError, PartialEmote, PartialEmoteSet, StvClient, UnsatisfyingResultError
 from shared.concepts import loop, prefixed_logger
+from shared.models import db_row
 from utils import const, guards
 
 if TYPE_CHECKING:
@@ -27,27 +28,36 @@ if TYPE_CHECKING:
 
     from core import Bot, Context
 
-    #########################################################################################################################
-    # DATABASE QUERY ROW TYPE-HINTS
-    #########################################################################################################################
-
-    class ValidateIsEmoteBlacklistedQueryRow(TypedDict):
-        emote_id: str
-        blacklisted_at: dt.datetime
-        duration: int
-        remove_only: bool
-
-    class CycleStatusQueryRow(TypedDict):
-        reward_id: str
-        emote_limit: int
-        emote_count: int
-        emote_set_id: str
-
 
 __all__ = (
     "SevenTVDevOnly",
     "SevenTVPublic",
 )
+
+
+# --- DATABASE ROWS ----------------------------------------------------------------------------------------------------
+
+
+@db_row
+class BlacklistSettingsRow:
+    duration: int
+    """Hours."""
+    remove_only: bool
+
+
+@db_row
+class BlacklistedEmoteRow(BlacklistSettingsRow):
+    emote_id: str
+    blacklisted_at: dt.datetime
+
+
+@db_row
+class CycleStatusRow:
+    reward_id: str
+    emote_limit: int
+    emote_count: int
+    emote_set_id: str
+
 
 log = prefixed_logger("🤯")
 
@@ -685,15 +695,15 @@ class SevenTVPublic(Component):
             WHERE e.emote_id = $1
                 AND r.broadcaster_id = $2;
         """
-        row: ValidateIsEmoteBlacklistedQueryRow | None = await self.bot.pool.fetchrow(query, emote_id, broadcaster_id)
+        row = await self.bot.pool.fetchrow_as(BlacklistedEmoteRow, query, emote_id, broadcaster_id)
         if row is None:
             # Emote is not blacklisted.
             return True
-        if row["remove_only"]:
+        if row.remove_only:
             # Blacklist is turned off.
             return True
 
-        expire_dt = clock.get_next_hour_start(row["blacklisted_at"] + dt.timedelta(hours=row["duration"]))
+        expire_dt = clock.get_next_hour_start(row.blacklisted_at + dt.timedelta(hours=row.duration))
         msg = (
             "The requested emote is blacklisted; "
             f"{clock.human_datetime_diff(expire_dt, mode='short')} until it is allowed {self.EMOTE}"
@@ -1065,14 +1075,17 @@ class SevenTVPublic(Component):
                 JOIN stv_users u ON u.broadcaster_id = r.broadcaster_id
             WHERE u.broadcaster_id = $1;
         """
-        row: CycleStatusQueryRow = await self.bot.pool.fetchrow(query, ctx.broadcaster.id)
+        row = await self.bot.pool.fetchrow_as(CycleStatusRow, query, ctx.broadcaster.id)
+        if row is None:
+            msg = f"This channel doesn't have the cycle emote reward set up {self.EMOTE}"
+            raise errors.RespondWithError(msg)
         status = " \N{BULLET} ".join([
             f"title={custom_reward.title}",
             f"cost={custom_reward.cost}",
             f"reward_id={custom_reward.id}",
-            f"emote_limit={row['emote_limit']}",
-            f"emote_count={row['emote_count']}",
-            f"emote_set_id={row['emote_set_id']}",
+            f"emote_limit={row.emote_limit}",
+            f"emote_count={row.emote_count}",
+            f"emote_set_id={row.emote_set_id}",
         ])
         await ctx.send(f"{status} {self.EMOTE}")
 
@@ -1712,10 +1725,11 @@ class SevenTVPublic(Component):
                 FROM stv_blacklist_rewards
                 WHERE broadcaster_id = $1;
             """
-            row = await self.bot.pool.fetchrow(query, ctx.broadcaster.id)
+            row = await self.bot.pool.fetchrow_as(BlacklistSettingsRow, query, ctx.broadcaster.id)
+            assert row is not None  # `validate_reward_exists` checked it
             response = " \N{BULLET} ".join([
-                f"duration={clock.human_timedelta(hours=row['duration'])}",
-                f"remove_only={row['remove_only']}",
+                f"duration={clock.human_timedelta(hours=row.duration)}",
+                f"remove_only={row.remove_only}",
             ])
             await ctx.send(f"{response} {self.EMOTE}")
             return

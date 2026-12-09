@@ -10,7 +10,7 @@ from __future__ import annotations
 import contextlib
 import datetime as dt
 import re
-from typing import TYPE_CHECKING, TypedDict, override
+from typing import TYPE_CHECKING, override
 
 import twitchio
 from discord import Embed
@@ -20,23 +20,28 @@ from twitchio.ext import commands
 from core import Component
 from shared import clock, errors, fmt, globs
 from shared.concepts import loop
+from shared.models import db_row
 from utils import const, guards
 
 if TYPE_CHECKING:
     from core import Bot, Context
 
-    class FirstRedeemsRow(TypedDict):
-        """FirstRedeemsRow."""
 
-        user_id: str
-        first_times: int
+@db_row
+class FirstRedeemsRow:
+    """How many times a chatter was the first in a channel."""
 
-    class FirstChatterRewardsQueryRow(TypedDict):
-        """FirstChatterRewardsQueryRow."""
+    user_id: str
+    first_times: int
 
-        streamer_id: str
-        reward_id: str
-        original_title: str
+
+@db_row
+class FirstChatterRewardsRow:
+    """A streamer's "First!" reward."""
+
+    streamer_id: str
+    reward_id: str
+    original_title: str
 
 
 DEFAULT_FIRST_REWARD_TITLE = "First!"
@@ -113,7 +118,7 @@ class FirstChatterChannelRewardManagement(Component):
             raise errors.RespondWithError(msg)
 
         await ctx.broadcaster.update_custom_reward(
-            id=reward_row["reward_id"],
+            id=reward_row.reward_id,
             max_per_user=1,
             max_per_stream=1,
         )
@@ -130,22 +135,22 @@ class FirstChatterChannelRewardManagement(Component):
         """
         return await self.bot.pool.fetchval(query, reward_id) == 1
 
-    async def fetch_reward(self, streamer_id: str) -> FirstChatterRewardsQueryRow | None:
+    async def fetch_reward(self, streamer_id: str) -> FirstChatterRewardsRow | None:
         """Fetch row for First Chatter Reward by `streamer_id`."""
         query = """--sql
             SELECT streamer_id, reward_id, original_title
             FROM first_chatter_rewards
             WHERE streamer_id = $1;
         """
-        return await self.bot.pool.fetchrow(query, streamer_id)
+        return await self.bot.pool.fetchrow_as(FirstChatterRewardsRow, query, streamer_id)
 
-    async def fetch_all_rewards(self) -> list[FirstChatterRewardsQueryRow]:
+    async def fetch_all_rewards(self) -> list[FirstChatterRewardsRow]:
         """Fetch rows for all First Chatter Rewards."""
         query = """--sql
             SELECT streamer_id, reward_id, original_title
             FROM first_chatter_rewards;
         """
-        return await self.bot.pool.fetch(query)
+        return await self.bot.pool.fetch_as(FirstChatterRewardsRow, query)
 
     # TWITCH HELPERS
 
@@ -295,8 +300,8 @@ class FirstChatterChannelRewardManagement(Component):
         if reward_row := await self.fetch_reward(offline.broadcaster.id):
             await self.helper_reset_redeem_title_to_original(
                 offline.broadcaster,
-                reward_row["reward_id"],
-                reward_row["original_title"],
+                reward_row.reward_id,
+                reward_row.original_title,
             )
 
     @loop(hours=6)
@@ -310,16 +315,16 @@ class FirstChatterChannelRewardManagement(Component):
 
         for row in await self.fetch_all_rewards():
             try:
-                if self.bot.get_streamer(row["streamer_id"]).online:
+                if self.bot.get_streamer(row.streamer_id).online:
                     continue
                 await self.helper_reset_redeem_title_to_original(
-                    self.bot.create_partialuser(row["streamer_id"]),
-                    row["reward_id"],
-                    row["original_title"],
+                    self.bot.create_partialuser(row.streamer_id),
+                    row.reward_id,
+                    row.original_title,
                 )
             except Exception:
                 # one broken channel (revoked token, deleted reward, etc.) must not stop the others
-                logger.exception("🥇 First: Double check failed for streamer {}.", row["streamer_id"])
+                logger.exception("🥇 First: Double check failed for streamer {}.", row.streamer_id)
 
     @loop(time=[dt.time(hour=3, minute=59)])
     async def check_first_reward(self) -> None:
@@ -334,17 +339,17 @@ class FirstChatterChannelRewardManagement(Component):
         logger.debug("🥇 First: Checking if all rewards in the database exist.")
 
         for row in await self.fetch_all_rewards():
-            partial_user = self.bot.create_partialuser(row["streamer_id"])
+            partial_user = self.bot.create_partialuser(row.streamer_id)
             try:
-                first_reward = await self.fetch_twitch_reward(partial_user, row["reward_id"])
+                first_reward = await self.fetch_twitch_reward(partial_user, row.reward_id)
             except twitchio.HTTPException:
-                logger.exception("🥇 First: Failed to fetch the reward for streamer {}.", row["streamer_id"])
+                logger.exception("🥇 First: Failed to fetch the reward for streamer {}.", row.streamer_id)
                 continue
 
             if first_reward is None:
                 embed = Embed(
                     description=(
-                        f"Looks like something wrong with streamer {row['streamer_id']}: "
+                        f"Looks like something wrong with streamer {row.streamer_id}: "
                         'the "First!" channel points reward is missing from the channel.'
                     ),
                     colour=0x345245,
@@ -363,13 +368,13 @@ class FirstChatterChannelRewardManagement(Component):
             ORDER BY first_times DESC
             LIMIT 5;
         """
-        rows: list[FirstRedeemsRow] = await self.bot.pool.fetch(query, ctx.broadcaster.id)
+        rows = await self.bot.pool.fetch_as(FirstRedeemsRow, query, ctx.broadcaster.id)
         if not rows:
             msg = "This channel doesn't have `First!` feature set up or nobody has redeemed it yet."
             raise errors.RespondWithError(msg)
 
         # a single API request instead of one per row
-        users = await self.bot.fetch_users(ids=[row["user_id"] for row in rows])
+        users = await self.bot.fetch_users(ids=[row.user_id for row in rows])
         names = {user.id: user.display_name for user in users}
 
         rank_medals = [
@@ -380,7 +385,7 @@ class FirstChatterChannelRewardManagement(Component):
             globs.DIGITS[5],
         ]
         leaderboard = " ".join(
-            f"{medal} {names.get(row['user_id'], row['user_id'])}: {fmt.plural(number=row['first_times']):time};"
+            f"{medal} {names.get(row.user_id, row.user_id)}: {fmt.plural(number=row.first_times):time};"
             for medal, row in zip(rank_medals, rows, strict=False)
         )
         await ctx.send(f'{const.Bttv.DankG} Top5 "First!" redeemers: {leaderboard}')
