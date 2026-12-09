@@ -36,13 +36,6 @@ jobs:
       - name: Clone Shared-Bot-Utilities
         run: git clone --depth 1 https://github.com/Aluerie/Shared-Bot-Utilities.git ../Shared-Bot-Utilities
 
-      - name: Checkout Dota2Bot's migrations
-        uses: actions/checkout@v6
-        with:
-          repository: Aluerie/Dota2Bot
-          path: .deps/Dota2Bot
-          sparse-checkout: migrations
-
       - name: Install uv
         uses: astral-sh/setup-uv@20cfd1bf945f4377ade1205e4dbc17946fc9a30d # v10.0.1
         with:
@@ -64,7 +57,6 @@ jobs:
         run: uv run pytest
         env:
           SQL_CHECK_POSTGRES: postgresql://postgres:postgres@localhost:5432/postgres
-          DOTA2BOT_MIGRATIONS: .deps/Dota2Bot/migrations
           # it doesn't need any real .env values for the most of it, just so pydantic doesn't crash out
           PROJECT_NAME: irenesbot
           TWITCH_CLIENT_ID: str

@@ -12,7 +12,6 @@ Its author (@Hambergo) is a cool guy too.
 from __future__ import annotations
 
 import asyncio
-import datetime as dt
 import json
 import operator
 from collections import defaultdict
@@ -30,6 +29,8 @@ from shared.apis import local, steam_web
 from utils import const, guards
 
 if TYPE_CHECKING:
+    import datetime as dt
+
     from core import Bot
 
     # DATABASE QUERIES
@@ -38,20 +39,9 @@ if TYPE_CHECKING:
         friend_id: int
         nickname: str
 
-    class ScoreQueryRow(TypedDict):
-        friend_id: int
-        start_time: dt.datetime
-        lobby_type: int
-        game_mode: int
-        outcome: int | None
-        player_slot: int
-        abandon: bool
-
 
 __all__ = ("MMRBot",)
 
-# Dota 2 matches of a gaming session are at most this far from each other.
-GAMING_SESSION_GAP = dt.timedelta(hours=6)
 # Steam gives these ids to players with hidden profiles, they can't identify a player.
 ANONYMOUS_ACCOUNT_IDS = frozenset({0, 4294967295})
 
@@ -352,54 +342,6 @@ def is_allowed_to_add_notable() -> Any:
 
 SEPARATOR = " \N{BULLET} "
 
-PLAYED_WITH_QUERY = """
-WITH me AS (
-    SELECT p.friend_id
-    FROM dota_match_players AS p
-    JOIN dota_accounts AS a USING (friend_id)
-    WHERE p.match_id = $1
-      AND a.twitch_id = $2
-    LIMIT 1
-),
-live AS (
-    SELECT start_time
-    FROM dota_matches
-    WHERE match_id = $1
-),
-history AS (
-    SELECT
-        m.match_id,
-        m.start_time,
-        LEAD(m.start_time) OVER (ORDER BY m.start_time) - m.start_time AS gap_to_next
-    FROM dota_matches AS m
-    JOIN dota_match_players AS p USING (match_id)
-    WHERE p.friend_id = (SELECT friend_id FROM me)
-      AND (m.failed = 0 OR m.match_id = $1)
-      AND m.start_time <= (SELECT start_time FROM live)
-),
-session_matches AS (
-    SELECT
-        h.match_id,
-        ROW_NUMBER() OVER (ORDER BY h.start_time DESC) - 1 AS matches_ago
-    FROM history AS h
-    WHERE h.start_time > COALESCE(
-        (SELECT MAX(start_time) FROM history WHERE gap_to_next > INTERVAL '6 hours'),
-        '-infinity'::timestamptz
-    )
-)
-SELECT DISTINCT ON (sp.friend_id)
-    sp.friend_id,
-    sp.hero_id,
-    sm.matches_ago
-FROM dota_match_players AS lp
-JOIN dota_match_players AS sp ON sp.friend_id = lp.friend_id
-JOIN session_matches AS sm ON sm.match_id = sp.match_id
-WHERE lp.match_id = $1
-  AND lp.friend_id <> (SELECT friend_id FROM me)
-  AND sm.matches_ago > 0
-ORDER BY sp.friend_id, sm.matches_ago;
-"""
-
 
 def _ago(n: int) -> str:
     """Format a number of matches back as text.
@@ -410,34 +352,6 @@ def _ago(n: int) -> str:
         How many matches ago, where ``1`` is the previous game.
     """
     return "last game" if n == 1 else f"{n} matches ago"
-
-
-SCORE_QUERY = """
-    WITH matches AS (
-        SELECT
-            d.friend_id,
-            m.start_time,
-            m.lobby_type,
-            m.game_mode,
-            m.outcome,
-            p.player_slot,
-            p.abandon,
-            LAG(m.start_time) OVER (ORDER BY m.start_time DESC) - m.start_time AS gap_to_newer
-        FROM dota_matches AS m
-        JOIN dota_match_players AS p ON p.match_id = m.match_id
-        JOIN dota_accounts AS d ON d.friend_id = p.friend_id
-        WHERE d.twitch_id = $1
-          AND m.live > $2
-          AND ($3::timestamptz IS NULL OR m.start_time > $3)
-    )
-    SELECT friend_id, start_time, lobby_type, game_mode, outcome, player_slot, abandon
-    FROM matches
-    WHERE start_time > COALESCE(
-        (SELECT MAX(start_time) FROM matches WHERE gap_to_newer > $4),
-        '-infinity'::timestamptz
-    )
-    ORDER BY start_time DESC;
-"""
 
 
 class MMRBot(Component):
@@ -452,19 +366,8 @@ class MMRBot(Component):
 
     async def get_friend_id(self, broadcaster_id: str) -> int:
         """Get the friend id of the steam account the broadcaster has been seen last online on."""
-        query = """
-            SELECT friend_id
-            FROM dota_accounts
-            WHERE twitch_id = $1
-            ORDER BY last_seen DESC
-            LIMIT 1;
-        """
-        row = await self.bot.pool.fetchrow(query, broadcaster_id)
-        if row is None:
-            msg = "There is no steam accounts associated with this twitch channel"
-            raise errors.RespondWithError(msg)
-
-        return row["friend_id"]
+        account = await self.local_api.get_streamer(broadcaster_id)
+        return account.friend_id
 
     async def get_friend(self, broadcaster_id: str, *, is_green_online_required: bool = True) -> local.Friend:
         """Find broadcaster's steam friend.
@@ -694,32 +597,6 @@ class MMRBot(Component):
 
     # --- LAST GAME(-S) ------------------------------------------------------------------------------------------------
 
-    async def get_last_game(self, broadcaster_id: str) -> tuple[int, local.MinimalMatch]:
-        """Get broadcaster's last finished game from the database.
-
-        Returns
-        -------
-        tuple[int, MinimalMatch]
-            Friend id of the streamer's account that has played the game, and the game itself.
-            The friend id is useful at identifying the streamer among the match players.
-            If a player has their data private then MinimalMatch will have zero for that player's id.
-        """
-        query = """
-            SELECT p.match_id, p.friend_id
-            FROM dota_matches m
-                    JOIN dota_match_players p ON m.match_id = p.match_id
-                    JOIN dota_accounts a ON a.friend_id = p.friend_id
-            WHERE a.twitch_id = $1 AND m.live > $2
-            ORDER BY m.start_time DESC
-            LIMIT 1;
-        """
-        row = await self.bot.pool.fetchrow(query, broadcaster_id, local.MatchState.Live)
-        if not row:
-            msg = "No last game found: the bot hasn't recorded any streamer's games"
-            raise errors.RespondWithError(msg)
-        last_game = await self.local_api.get_minimal_match(row["match_id"])
-        return row["friend_id"], last_game
-
     @commands.command(name="played", aliases=["last_game", "lg", "lm", "lgs"])
     async def played_with(self, ctx: Context) -> None:
         """List recurring players from the last gaming session present in the current match."""
@@ -732,11 +609,15 @@ class MMRBot(Component):
             await ctx.send("This command only works for the matches the streamer is playing in, not spectating.")
             return
 
-        rows = await self.bot.pool.fetch(PLAYED_WITH_QUERY, match.id, ctx.broadcaster.id)
-        previous = {row["friend_id"]: row for row in rows}
+        if match.id is None:
+            await ctx.send("No match data yet.")
+            return
+
+        played_with = await self.local_api.get_played_with(ctx.broadcaster.id, match.id)
+        previous = {entry.friend_id: entry for entry in played_with}
 
         response_parts = [
-            f"{player.identifier} played as {Hero(prev['hero_id']).display_name} {_ago(prev['matches_ago'])}"
+            f"{player.identifier} played as {prev.hero.display_name} {_ago(prev.matches_ago)}"
             for player in match.players
             if (prev := previous.get(player.id))
         ]
@@ -876,15 +757,16 @@ class MMRBot(Component):
 
         This account is considered to be queried against for the bot's commands.
         """
-        streamer = await self.get_friend(ctx.broadcaster.id, is_green_online_required=False)
-        query = "SELECT last_seen FROM dota_accounts WHERE friend_id = $1"
-        last_seen: dt.datetime = await self.bot.pool.fetchval(query, streamer.id)
-        delta = clock.utcnow() - last_seen
-        response = (
-            f"{streamer.name} id={streamer.id} status={streamer.status} - "
-            f"changed to it {clock.human_timedelta(delta, mode='short')} ago "
-            "(while being green-online in Dota 2)"
-        )
+        account = await self.local_api.get_streamer(ctx.broadcaster.id)
+        streamer = await self.local_api.get_friend(account.friend_id)
+        if account.last_seen is None:
+            seen = "never seen green-online in Dota 2 yet"
+        else:
+            delta = clock.utcnow() - account.last_seen
+            seen = (
+                f"changed to it {clock.human_timedelta(delta, mode='short')} ago (while being green-online in Dota 2)"
+            )
+        response = f"{streamer.name} id={streamer.id} status={streamer.status} - {seen}"
         await ctx.send(response)
 
     @commands.command()
@@ -914,24 +796,17 @@ class MMRBot(Component):
 
     async def score_response_helper(self, broadcaster_id: str, stream_started_at: dt.datetime | None = None) -> str:
         """Get !wl commands response."""
-        rows: list[ScoreQueryRow] = await self.bot.pool.fetch(
-            SCORE_QUERY,
-            broadcaster_id,
-            local.MatchState.Live,
-            stream_started_at,
-            GAMING_SESSION_GAP,
-        )
-        if not rows:
+        matches = await self.local_api.get_session_matches(broadcaster_id, since=stream_started_at)
+        if not matches:
             return "0 W - 0 L"
 
         # friend_id -> category -> score
         scores: defaultdict[int, defaultdict[local.Category, Score]] = defaultdict(lambda: defaultdict(Score))
-        for row in rows:
-            category = local.Category.create(row["lobby_type"], row["game_mode"])
-            scores[row["friend_id"]][category].record(
-                outcome=row["outcome"],
-                player_slot=row["player_slot"],
-                abandon=row["abandon"],
+        for match in matches:
+            scores[match.friend_id][match.category].record(
+                outcome=match.outcome,
+                player_slot=match.player_slot,
+                abandon=match.abandon,
             )
 
         summaries = {
@@ -944,8 +819,8 @@ class MMRBot(Component):
         )
 
         if stream_started_at is None:
-            # rows are ordered newest first, so rows[-1] is the first match of the session
-            ago = clock.human_timedelta(clock.utcnow() - rows[-1]["start_time"], mode="short")
+            # the matches are ordered newest first, so matches[-1] is the first match of the session
+            ago = clock.human_timedelta(clock.utcnow() - matches[-1].start_dt, mode="short")
             response = f"[Offline, {ago} ago] {response}"
         return response
 

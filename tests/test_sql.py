@@ -21,8 +21,6 @@ from shared import sqlcheck
 
 ROOT = Path(__file__).resolve().parents[1]
 DSN = os.environ.get("SQL_CHECK_POSTGRES")
-# IreBot reads Dota2Bot's tables; its migrations come from the Dota2Bot checkout next to this one
-DOTA2BOT_MIGRATIONS = Path(os.environ.get("DOTA2BOT_MIGRATIONS", ROOT.parent / "Dota2Bot" / "migrations"))
 
 
 @pytest.mark.skipif(DSN is None, reason="SQL_CHECK_POSTGRES is not set")
@@ -33,8 +31,8 @@ def test_every_query_prepares() -> None:
         sqlcheck.prepare_all(
             DSN,
             queries,
-            search_path="irenesbot,dota2bot",
-            migration_dirs=[("irenesbot", ROOT / "migrations"), ("dota2bot", DOTA2BOT_MIGRATIONS)],
+            search_path="irenesbot",
+            migration_dirs=[("irenesbot", ROOT / "migrations")],
             setup_sql=[resources.files("shared.scheduler").joinpath("schema.sql").read_text(encoding="utf-8")],
         )
     )

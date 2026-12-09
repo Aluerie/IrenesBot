@@ -56,7 +56,7 @@ async def start_the_bot(
 ) -> None:
     """Start the bot."""
     pool = await db.try_create_pool(
-        env.DATABASE_URL, search_path="irenesbot,dota2bot", application_name="irebot", migrations_dir=MIGRATIONS_DIR
+        env.DATABASE_URL, search_path="irenesbot", application_name="irebot", migrations_dir=MIGRATIONS_DIR
     )
 
     watchdog_task = asyncio.create_task(runtime.watchdog_loop())
