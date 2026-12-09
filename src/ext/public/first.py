@@ -41,7 +41,8 @@ class FirstChatterRewardsRow:
 
     streamer_id: str
     reward_id: str
-    original_title: str
+    original_title: str | None
+    """`None` until the streamer renames the reward: `!setup_first_reward` creates it with the default title."""
 
 
 DEFAULT_FIRST_REWARD_TITLE = "First!"
@@ -266,7 +267,7 @@ class FirstChatterChannelRewardManagement(Component):
         self,
         broadcaster: twitchio.PartialUser,
         reward_id: str,
-        original_title: str,
+        original_title: str | None,
     ) -> None:
         """Reset First Chatter Reward title's to normal.
 
@@ -280,7 +281,7 @@ class FirstChatterChannelRewardManagement(Component):
         reward_id
             ID of the First Chatter Reward.
         original_title
-            The title to restore. Falls back to the default title if empty.
+            The title to restore. Falls back to the default title if empty or `None`.
         """
         first_reward = await self.fetch_twitch_reward(broadcaster, reward_id)
         if first_reward is None:

@@ -30,7 +30,8 @@ __all__ = (
 @db_row
 class StreamerNameRow:
     user_id: str
-    display_name: str
+    display_name: str | None
+    """`None` for a moment after a streamer authorizes the bot: the name is saved right after the token."""
 
 
 # The most user ids Twitch accepts in one "Get Streams" or "Get Users" request, and the largest page size.
