@@ -13,6 +13,7 @@ from dataclasses import dataclass, field
 from enum import StrEnum
 from typing import TYPE_CHECKING, Annotated, Any, ClassVar, Literal, override
 
+import discord
 import twitchio
 from twitchio.ext import commands
 
@@ -296,6 +297,47 @@ async def parse_remove_reward_input(stv: StvClient, user_input: str, broadcaster
 
 
 #############################################################################################################################
+# EMOTE SET CHANGES
+#############################################################################################################################
+
+
+async def swap_emotes(
+    emote_set: PartialEmoteSet,
+    *,
+    remove: list[str],
+    emote_id: str,
+    emote_alias: str | None,
+) -> None:
+    """Remove the emotes ``remove``, then add the emote ``emote_id``; if adding fails, put the removed ones back.
+
+    The removal goes first so a full emote set gets the free slot it needs. Emotes already gone from the set
+    are skipped. Whoever calls this updates the database only after it returns: if it raises, the emote set is
+    as it was (unless putting an emote back failed too, which is logged).
+    """
+    aliases = {emote.id: emote.alias for emote in await emote_set.fetch_all_emotes()} if remove else {}
+    removed: list[str] = []
+    for old_emote_id in remove:
+        try:
+            await emote_set.remove_emote(emote_id=old_emote_id)
+        except EmoteNotFoundError:
+            log.debug("Emote Not Found #{} - skipping", old_emote_id)
+        else:
+            removed.append(old_emote_id)
+            log.debug("Removed emote #{}", old_emote_id)
+
+    try:
+        await emote_set.add_emote(emote_id=emote_id, emote_alias=emote_alias)
+    except Exception:
+        for old_emote_id in removed:
+            try:
+                await emote_set.add_emote(emote_id=old_emote_id, emote_alias=aliases.get(old_emote_id))
+            except Exception:
+                log.exception("Failed to put emote #{} back into emote set #{}", old_emote_id, emote_set.id)
+        raise
+    log.debug("Added emote #{}", emote_id)
+
+
+#############################################################################################################################
 # ARGUMENT CONVERTERS
 #############################################################################################################################
 
@@ -441,6 +483,8 @@ class SevenTVPublic(Component):
         )
         self.rewards = (self.permanent, self.cycle, self.blacklist)
         self.caches_ready: asyncio.Event = asyncio.Event()
+        self.cycle_locks: defaultdict[str, asyncio.Lock] = defaultdict(asyncio.Lock)
+        """Per broadcaster: cycle redemptions take turns, so two of them don't cycle out the same emotes."""
 
     @override
     async def component_load(self) -> None:
@@ -494,31 +538,40 @@ class SevenTVPublic(Component):
         for reward in self.rewards:
             query = f"SELECT reward_id, broadcaster_id FROM {reward.table}"  # ruff: ignore[hardcoded-sql-expression]
             for row in await self.bot.pool.fetch(query):
-                custom_reward = ut.ni(
-                    await self.bot.create_partialuser(row["broadcaster_id"]).fetch_custom_rewards(
-                        ids=[row["reward_id"]], manageable=True
+                try:
+                    await self.process_redemption_queue(reward, row["broadcaster_id"], row["reward_id"])
+                except Exception as error:  # ruff: ignore[blind-except], one broken channel must not stop the others
+                    embed = discord.Embed(
+                        colour=0x345245,
+                        title=f"7TV: re-checking the {reward.name!r} queue failed",
+                        description=f"Broadcaster {row['broadcaster_id']}, reward {row['reward_id']}",
                     )
-                )
-                if custom_reward is None:
-                    continue
+                    await self.bot.error_notification_manager.register(error, embed=embed)
 
-                async for redemption in custom_reward.fetch_redemptions(status="UNFULFILLED", sort="OLDEST"):
-                    try:
-                        await reward.processor(redemption)
-                    except Exception as error:
-                        await self.redemption_refund(redemption)
-                        if isinstance(
-                            error,
-                            (
-                                UnsatisfyingResultError,
-                                errors.BadUserInputError,
-                                errors.NotAllowedError,
-                                errors.RespondWithError,
-                            ),
-                        ):
-                            pass
-                        else:
-                            raise
+    async def process_redemption_queue(self, reward: Reward, broadcaster_id: str, reward_id: str) -> None:
+        """Process the redemptions left unfulfilled in one channel's reward queue, refunding the ones that fail.
+
+        The first unexpected error stops processing this queue: it propagates after its redemption is refunded.
+        """
+        custom_reward = ut.ni(
+            await self.bot.create_partialuser(broadcaster_id).fetch_custom_rewards(ids=[reward_id], manageable=True)
+        )
+        if custom_reward is None:
+            return
+
+        async for redemption in custom_reward.fetch_redemptions(status="UNFULFILLED", sort="OLDEST"):
+            try:
+                await reward.processor(redemption)
+            except (
+                UnsatisfyingResultError,
+                errors.BadUserInputError,
+                errors.NotAllowedError,
+                errors.RespondWithError,
+            ):
+                await self.redemption_refund(redemption)
+            except Exception:
+                await self.redemption_refund(redemption)
+                raise
 
     #########################################################################################################################
     # COMMON QUERIES
@@ -1208,7 +1261,23 @@ class SevenTVPublic(Component):
             emote_id=emote.id, broadcaster_id=redemption.broadcaster.id, emote_alias=alias
         )
 
-        # Step 4. Remove emote(-s) if above the limit
+        # Step 4. Cycle out the oldest emote(-s) over the limit and add the requested emote.
+        # One redemption at a time per channel: two at once would pick the same emotes to cycle out.
+        async with self.cycle_locks[redemption.broadcaster.id]:
+            await self.cycle_in_emote(redemption, emote_set, emote, alias)
+
+        await self.redemption_respond(redemption, f"Done {self.EMOTE}")
+        await self.fulfil_redemption(redemption)
+        log.info("Done with cycle redemption for '{}' ({})", alias, emote.id)
+
+    async def cycle_in_emote(
+        self,
+        redemption: twitchio.ChannelPointsRedemptionAdd | twitchio.CustomRewardRedemption,
+        emote_set: PartialEmoteSet,
+        emote: PartialEmote,
+        alias: str | None,
+    ) -> None:
+        """Add a cycle emote, removing the oldest cycle emotes that go over the channel's emote limit."""
         query = """
             SELECT e.emote_id
             FROM stv_cycle_emotes e
@@ -1224,30 +1293,18 @@ class SevenTVPublic(Component):
         emote_ids_to_remove: list[str] = [
             r for (r,) in await self.bot.pool.fetch(query, redemption.broadcaster.id, emote_set.id)
         ]
-        log.debug("Removing emotes #{}", emote_ids_to_remove)
+        log.debug("Cycling out emotes #{}", emote_ids_to_remove)
+        await swap_emotes(emote_set, remove=emote_ids_to_remove, emote_id=emote.id, emote_alias=alias)
 
+        # only now that the emote set changed: if the swap failed, the cycled-out emotes are still there
         for emote_id_to_remove in emote_ids_to_remove:
-            try:
-                await emote_set.remove_emote(emote_id=emote_id_to_remove)
-            except EmoteNotFoundError:
-                log.debug("Emote Not Found #{} - skipping", emote_id_to_remove)
-            else:
-                log.debug("Removed emote {}", emote_id_to_remove)
             await self.delete_from_cycle_emotes(emote_id_to_remove, emote_set.id)
-
-        # Step 5. Add the requested emote
-        await emote_set.add_emote(emote_id=emote.id, emote_alias=alias)
-        log.debug("Added emote #{}", emote.id)
-
         query = """
             INSERT INTO stv_cycle_emotes
             (emote_id, broadcaster_id, emote_set_id, requested_by)
             VALUES ($1, $2, $3, $4)
         """
         await self.bot.pool.execute(query, emote.id, redemption.broadcaster.id, emote_set.id, redemption.user.id)
-        await self.redemption_respond(redemption, f"Done {self.EMOTE}")
-        await self.fulfil_redemption(redemption)
-        log.info("Done with cycle redemption for '{}' ({})", alias, emote.id)
 
     @commands.Component.listener(name="custom_redemption_add")
     async def channel_points_cycle_redeem(self, redemption: twitchio.ChannelPointsRedemptionAdd) -> None:
@@ -1544,16 +1601,14 @@ class SevenTVPublic(Component):
 
         await self.run_add_emote_validators(emote_id=emote.id, broadcaster_id=ctx.broadcaster.id, emote_alias=alias)
         emote_set = await self.select_emote_set(ctx.broadcaster.id)
-        with contextlib.suppress(EmoteNotFoundError):
-            await emote_set.remove_emote(emote_id=row["emote_id"])
-        await emote_set.add_emote(emote.id, emote_alias=alias)
-
-        query = """
-            UPDATE stv_cycle_emotes
-            SET emote_id = $1
-            WHERE broadcaster_id = $2 AND emote_id = $3 AND requested_by = $4;
-        """
-        await self.bot.pool.execute(query, emote.id, ctx.broadcaster.id, row["emote_id"], ctx.chatter.id)
+        async with self.cycle_locks[ctx.broadcaster.id]:
+            await swap_emotes(emote_set, remove=[row["emote_id"]], emote_id=emote.id, emote_alias=alias)
+            query = """
+                UPDATE stv_cycle_emotes
+                SET emote_id = $1
+                WHERE broadcaster_id = $2 AND emote_id = $3 AND requested_by = $4;
+            """
+            await self.bot.pool.execute(query, emote.id, ctx.broadcaster.id, row["emote_id"], ctx.chatter.id)
         await ctx.send(f"Replaced {self.EMOTE}")
 
     @is_broadcaster_dev_editor_or_adder()
