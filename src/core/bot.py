@@ -555,6 +555,12 @@ class Bot(BotBase, commands.AutoBot):
             # let's moderate the bot immediately
             await user.add_moderator(self.user.id)
 
+            try:
+                await self.notify_developers(f"New streamer authorized the bot: {user.display_name} (`{user.id}`)")
+            except discord.HTTPException:
+                # Discord being down must not fail the streamer's authorization: their token is already saved
+                logger.exception("Failed to notify developers about the new streamer {}", user.id)
+
         logger.info("Added token to the database for user: {}", resp.user_id)
         return resp
 
