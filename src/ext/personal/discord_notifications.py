@@ -56,7 +56,7 @@ class DiscordNotifications(PersonalComponent):
 
     @discord.utils.cached_property
     def stream_notif(self) -> discord.Webhook:
-        """Webhook for stream notifications, or the logger webhook when the bot runs in test mode."""
+        """Webhook for stream notifications, or the spam webhook when the bot runs in test mode."""
         return self.bot.webhook_from_url_or_test(env.WEBHOOK_STREAM_NOTIF)
 
     @commands.Component.listener(name="stream_online")

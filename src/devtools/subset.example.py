@@ -17,7 +17,6 @@ SUBSET: dict[str, list[str]] = {
         "control",  # !reload and friends
         # "stv_token",
         # "tools",
-        # "webhook_logs",
     ],
     "personal": [
         # "alerts",
