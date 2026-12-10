@@ -342,6 +342,8 @@ class SevenTVBase(Component):
         self.caches_ready: asyncio.Event = asyncio.Event()
         self.cycle_locks: defaultdict[str, asyncio.Lock] = defaultdict(asyncio.Lock)
         """Per broadcaster: cycle redemptions take turns, so two of them don't cycle out the same emotes."""
+        self.rewards_being_replaced: set[str] = set()
+        """IDs of rewards that ``--recreate`` deleted itself: their removal events need no reminder."""
         self.emote_set_watcher: EmoteSetWatcher = EmoteSetWatcher(
             session=bot.session,
             bot_stv_id=const.StvID.BOT,
@@ -681,6 +683,29 @@ class SevenTVBase(Component):
         await self.validate_is_emote_blacklisted(broadcaster_id, emote_id)
         await self.validate_is_emote_alias_a_common_word(broadcaster_id, emote_id, emote_alias)
 
+    # --- REWARD REMOVAL -----------------------------------------------------------------------------------------------
+
+    @commands.Component.listener(name="custom_reward_remove")
+    async def remind_stv_reward_remove(self, removed: twitchio.ChannelPointsRewardRemove) -> None:
+        """Tell the streamer how to bring back a 7TV channel points reward they deleted on Twitch.
+
+        The reward's database row stays: deleting it would also delete its settings and the channel's cycle emotes
+        or blacklist, while ``--recreate`` brings the reward back with all of them.
+        """
+        if removed.id in self.rewards_being_replaced:
+            self.rewards_being_replaced.discard(removed.id)
+            return
+        for reward in self.rewards:
+            query = f"SELECT broadcaster_id FROM {reward.table} WHERE reward_id = $1"  # ruff: ignore[hardcoded-sql-expression]
+            if await self.bot.pool.fetchval(query, removed.id) is None:
+                continue
+            await removed.respond(
+                f"{removed.broadcaster.mention} I've noticed you've just removed the '{reward.name}' channel points "
+                f"reward. To bring it back with the same settings, use '!7tv {reward.code} create --recreate' "
+                f"{self.EMOTE}"
+            )
+            return
+
     # --- HELPERS ------------------------------------------------------------------------------------------------------
 
     async def create_custom_reward_helper(
@@ -722,8 +747,11 @@ class SevenTVBase(Component):
                 )
                 raise errors.RespondWithError(msg)
             # Recreate: I guess we are deleting the old reward
-            with contextlib.suppress(twitchio.HTTPException):
+            self.rewards_being_replaced.add(old_reward_id)
+            try:
                 await ctx.broadcaster.delete_custom_reward(old_reward_id)
+            except twitchio.HTTPException:
+                self.rewards_being_replaced.discard(old_reward_id)  # e.g. already deleted: no removal event comes
 
         # Validate same title
         streamer_rewards = await ctx.broadcaster.fetch_custom_rewards()

@@ -9,11 +9,13 @@ from typing import TYPE_CHECKING
 from twitchio.ext import commands
 
 from shared import globs
+from shared.concepts import loop
 from utils import guards
 
 from .base import (
     SevenTVBase,
     is_broadcaster_dev_or_editor,
+    log,
 )
 
 if TYPE_CHECKING:
@@ -101,39 +103,52 @@ class ChannelSetup(SevenTVBase):
 
     # --- 7TV EDITORS --------------------------------------------------------------------------------------------------
 
+    async def refresh_stv_editors(self, broadcaster_id: str) -> list[dict[str, str]]:
+        """Fetch the broadcaster's 7TV editors and store them in ``stv_mods``, the list editors-only commands check.
+
+        Returns
+        -------
+        list[dict[str, str]]
+            The editors' main connections, as 7TV gives them.
+        """
+        editors = await self.bot.stv.create_partial_user(broadcaster_id).get_stv_mods()
+        editor_ids = [editor["platformId"] for editor in editors]
+        query = "INSERT INTO stv_mods (broadcaster_id, editor_id) VALUES ($1, $2) ON CONFLICT DO NOTHING;"
+        await self.bot.pool.executemany(query, [(broadcaster_id, editor_id) for editor_id in editor_ids])
+        query = "DELETE FROM stv_mods WHERE broadcaster_id = $1 AND editor_id <> ALL($2::text[])"
+        await self.bot.pool.execute(query, broadcaster_id, editor_ids)
+        return editors
+
+    @loop(hours=1)
+    async def refresh_all_stv_editors(self) -> None:
+        """Refresh the 7TV editors of every channel attached to an emote set.
+
+        7TV doesn't tell the bot when editors change, so this is how editors added or removed on 7TV
+        get or lose access to editors-only commands, within an hour.
+        """
+        for (broadcaster_id,) in await self.bot.pool.fetch("SELECT broadcaster_id FROM stv_users"):
+            try:
+                await self.refresh_stv_editors(broadcaster_id)
+            except Exception:  # ruff: ignore[blind-except], one broken channel must not stop the others
+                # e.g. the streamer unlinked their Twitch from 7TV; the next refresh tries again
+                log.exception("Failed to refresh the 7TV editors of broadcaster {}", broadcaster_id)
+
     @commands.cooldown(rate=1, per=60, key=commands.BucketType.channel)
     @stv.command(name="editors", aliases=["mods"])
     async def stv_editors(self, ctx: Context) -> None:
         """Get 7tv editors for this broadcaster.
 
-        Important lazy quirk! I'm having troubles setting up receiving automatic updates from 7tv for emote / editor
-        updates. Currently the bot does NOT automatically fetch 7tv editors information for the streamers.
-        So it does NOT automatically update the list of users who can use elevated 7tv commands (such as ``!7tv add``).
-
-        However, this command does - it refreshes the list of 7tv list editors for the broadcaster in the database.
-        So if a broadcaster adds/removes a 7tv editor - they should use this command.
-
-        Hopefully, I solve this quirk in future (stop being lazy and at least make an hourly task or better yet solve my
-        problems with 7tv websockets)
+        The bot refreshes this list every hour, so editors added or removed on 7TV get or lose access to the
+        elevated 7tv commands (such as ``!7tv add``) within an hour. This command refreshes it right away.
 
         This is lazy and it does not check 7tv editor permissions
         (e.g. it's possible to be a 7tv editor without having add/remove emote permissions),
         but I guess, it's safe to assume that 7tv editors are always allowed to add/remove emotes -
         so the bot will allow them to proxy-manage emotes.
         """
-        partial_user = ctx.bot.stv.create_partial_user(ctx.broadcaster.id)
-        editors = await partial_user.get_stv_mods()
-
-        editor_ids = [editor["platformId"] for editor in editors]
-        # Insert new editors
-        query = "INSERT INTO stv_mods (broadcaster_id, editor_id) VALUES ($1, $2) ON CONFLICT DO NOTHING;"
-        await self.bot.pool.executemany(query, [(ctx.broadcaster.id, editor_id) for editor_id in editor_ids])
+        editors = await self.refresh_stv_editors(ctx.broadcaster.id)
         content = " \N{BULLET} ".join([editor["platformDisplayName"] or "unknown_user" for editor in editors])
         await ctx.send(f"{content} {self.EMOTE}")
-
-        # Delete old editors
-        query = "DELETE FROM stv_mods WHERE broadcaster_id = $1 AND editor_id <> ALL($2::text[])"
-        await self.bot.pool.execute(query, ctx.broadcaster.id, editor_ids)
 
     # --- 7TV USER SETTINGS --------------------------------------------------------------------------------------------
 

@@ -5,14 +5,14 @@
 from __future__ import annotations
 
 from types import SimpleNamespace
-from typing import TYPE_CHECKING, cast
+from typing import TYPE_CHECKING, Any, Literal, cast
 
 import aiohttp
 import pytest
 import seven_tv_events
 
 from ext.public.seven_tv import SevenTVPublic
-from ext.public.seven_tv.base import swap_emotes
+from ext.public.seven_tv.base import Reward, swap_emotes
 from ext.public.seven_tv.live import EmoteSetWatcher
 from shared.apis import stv
 from utils import const, docs
@@ -108,6 +108,61 @@ async def test_watcher_watches_exactly_the_given_sets(watcher: tuple[EmoteSetWat
     assert emote_set_watcher.watched == {"01OTHERSET0000000000000000": "01OTHERSET0000000000000000"}
     await emote_set_watcher.on_emote_set_update(emote_set_update(SET_ULID, "01SOMEBODYELSE000000000000"))
     assert removed == []
+
+
+class FakeRewardsPool:
+    """Answers ``SELECT broadcaster_id FROM <table> WHERE reward_id = $1`` from a mapping of table to reward IDs."""
+
+    def __init__(self, rewards: dict[str, set[str]]) -> None:
+        self.rewards = rewards
+
+    async def fetchval(self, query: str, reward_id: str) -> str | None:
+        table = query.split("FROM ")[1].split(maxsplit=1)[0]
+        return "broadcaster" if reward_id in self.rewards.get(table, set()) else None
+
+
+async def reward_removed(reward_id: str, *, replaced: frozenset[str] = frozenset()) -> tuple[list[str], set[str]]:
+    """Run the reward-removal listener for ``reward_id``: get what it said in chat and the IDs still being replaced."""
+
+    async def process(_: object) -> None:
+        pass
+
+    rewards = tuple(
+        Reward(code=code, name=code, table=f"stv_{code}_rewards", processor=process) for code in REWARD_CODES
+    )
+    component = SimpleNamespace(
+        rewards=rewards,
+        rewards_being_replaced=set(replaced),
+        bot=SimpleNamespace(pool=FakeRewardsPool({"stv_cycle_rewards": {"cycle-reward"}})),
+        EMOTE="FeelsDankMan",
+    )
+    said: list[str] = []
+
+    async def respond(message: str) -> None:
+        said.append(message)
+
+    removed = SimpleNamespace(id=reward_id, broadcaster=SimpleNamespace(mention="@streamer"), respond=respond)
+    await SevenTVPublic.remind_stv_reward_remove(cast("Any", component), cast("Any", removed))
+    return said, component.rewards_being_replaced
+
+
+REWARD_CODES: tuple[Literal["permanent", "cycle", "blacklist"], ...] = ("permanent", "cycle", "blacklist")
+
+
+async def test_deleting_a_7tv_reward_tells_how_to_bring_it_back() -> None:
+    """Deleting a 7TV reward on Twitch gets a reminder of the ``--recreate`` command for that reward."""
+    said, _ = await reward_removed("cycle-reward")
+    assert len(said) == 1
+    assert "!7tv cycle create --recreate" in said[0]
+
+
+async def test_rewards_replaced_by_recreate_or_unknown_get_no_reminder() -> None:
+    """No reminder for a reward ``--recreate`` deleted itself (and it's no longer awaited), or for other rewards."""
+    said, still_replaced = await reward_removed("cycle-reward", replaced=frozenset({"cycle-reward"}))
+    assert said == []
+    assert still_replaced == set()
+    said, _ = await reward_removed("some-other-reward")
+    assert said == []
 
 
 class FakeEmoteSet:
