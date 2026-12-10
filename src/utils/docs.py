@@ -33,7 +33,10 @@ DOCS_PAGES: Final = {
     "ext.public.seven_tv": "public/seven_tv",
     "ext.public.tools": "public/tools",
 }
-"""Docs page (path without ``.html``) for each module whose commands are documented."""
+"""Docs page (path without ``.html``) for each module whose commands are documented.
+
+A package's page also covers its submodules, e.g. ``ext.public.seven_tv.cycle``.
+"""
 COOLDOWN_SCOPES: Final = {
     "default": "for everybody everywhere",
     "user": "per chatter",
@@ -53,10 +56,12 @@ def command_anchor(qualified_name: str) -> str:
 
 def command_url(command: commands.Command[Any, ...]) -> str | None:
     """Get the link to a command's section in the docs, or ``None`` if its module isn't documented."""
-    page = DOCS_PAGES.get(command.callback.__module__)
-    if page is None:
-        return None
-    return f"{DOCS_URL}/{page}.html#{command_anchor(command.qualified_name)}"
+    module = command.callback.__module__
+    while module not in DOCS_PAGES:
+        if "." not in module:
+            return None
+        module = module.rpartition(".")[0]  # a submodule of a documented package, e.g. `ext.public.seven_tv.cycle`
+    return f"{DOCS_URL}/{DOCS_PAGES[module]}.html#{command_anchor(command.qualified_name)}"
 
 
 def _describe_period(period: dt.timedelta) -> str:

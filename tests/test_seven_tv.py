@@ -9,9 +9,10 @@ from typing import TYPE_CHECKING, cast
 
 import pytest
 
-from ext.public.seven_tv import swap_emotes
+from ext.public.seven_tv import SevenTVPublic
+from ext.public.seven_tv.base import swap_emotes
 from shared.apis import stv
-from utils import const
+from utils import const, docs
 
 if TYPE_CHECKING:
     from shared.apis.stv import PartialEmoteSet
@@ -30,6 +31,13 @@ async def test_active_emote_set_by_broadcaster(stv_client: stv.StvClient) -> Non
     """Whether the client can properly fetch Irene's active emote set."""
     partial_emote_set = await stv_client.create_partial_user(const.UserID.Irene).fetch_active_emote_set()
     assert partial_emote_set.id == const.StvID.IRENE_EMOTE_SET
+
+
+def test_commands_in_submodules_link_to_the_seven_tv_docs_page() -> None:
+    """``!help`` links commands from the package's submodules (e.g. ``seven_tv.cycle``) to the 7TV docs page."""
+    page = f"{docs.DOCS_URL}/public/seven_tv.html"
+    assert docs.command_url(SevenTVPublic.stv_cycle_create) == f"{page}#command-7tv-cycle-create"
+    assert docs.command_url(SevenTVPublic.add) == f"{page}#command-add"
 
 
 class FakeEmoteSet:
