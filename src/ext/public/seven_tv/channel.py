@@ -11,6 +11,7 @@ from twitchio.ext import commands
 from shared import globs
 from shared.concepts import loop
 from utils import guards
+lazy from shared.apis.stv import Editor
 
 from .base import (
     SevenTVBase,
@@ -103,16 +104,13 @@ class ChannelSetup(SevenTVBase):
 
     # --- 7TV EDITORS --------------------------------------------------------------------------------------------------
 
-    async def refresh_stv_editors(self, broadcaster_id: str) -> list[dict[str, str]]:
+    async def refresh_stv_editors(self, broadcaster_id: str) -> list[Editor]:
         """Fetch the broadcaster's 7TV editors and store them in ``stv_mods``, the list editors-only commands check.
 
-        Returns
-        -------
-        list[dict[str, str]]
-            The editors' main connections, as 7TV gives them.
+        Every Twitch account an editor linked to 7TV is stored, so they can use the commands from any of them.
         """
-        editors = await self.bot.stv.create_partial_user(broadcaster_id).get_stv_mods()
-        editor_ids = [editor["platformId"] for editor in editors]
+        editors = await self.bot.stv.create_partial_user(broadcaster_id).fetch_editors()
+        editor_ids = [twitch_id for editor in editors for twitch_id in editor.twitch_ids]
         query = "INSERT INTO stv_mods (broadcaster_id, editor_id) VALUES ($1, $2) ON CONFLICT DO NOTHING;"
         await self.bot.pool.executemany(query, [(broadcaster_id, editor_id) for editor_id in editor_ids])
         query = "DELETE FROM stv_mods WHERE broadcaster_id = $1 AND editor_id <> ALL($2::text[])"
@@ -147,7 +145,7 @@ class ChannelSetup(SevenTVBase):
         so the bot will allow them to proxy-manage emotes.
         """
         editors = await self.refresh_stv_editors(ctx.broadcaster.id)
-        content = " \N{BULLET} ".join([editor["platformDisplayName"] or "unknown_user" for editor in editors])
+        content = " \N{BULLET} ".join(editor.name for editor in editors)
         await ctx.send(f"{content} {self.EMOTE}")
 
     # --- 7TV USER SETTINGS --------------------------------------------------------------------------------------------
