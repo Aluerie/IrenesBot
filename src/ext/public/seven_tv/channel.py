@@ -29,9 +29,7 @@ stv = SevenTVBase.stv
 class ChannelSetup(SevenTVBase):
     """``!7tv editor``, ``!7tv emoteset``, ``!7tv editors`` and ``!7tv settings``."""
 
-    ####################################################################################################################
-    # 7TV EDITOR STATUS / ACCEPT
-    ####################################################################################################################
+    # --- 7TV EDITOR STATUS / ACCEPT -----------------------------------------------------------------------------------
 
     @stv.group(name="editor", invoke_fallback=True)
     async def stv_editor(self, ctx: Context) -> None:
@@ -73,9 +71,7 @@ class ChannelSetup(SevenTVBase):
         content = f"Just {res.lower()} your 7TV editor request; also {insert_response} {self.EMOTE}"
         await ctx.send(content)
 
-    ####################################################################################################################
-    # 7TV EMOTESET
-    ####################################################################################################################
+    # --- 7TV EMOTESET -------------------------------------------------------------------------------------------------
 
     @stv.group(name="emoteset", invoke_fallback=True)
     async def stv_emoteset(self, ctx: Context) -> None:
@@ -103,9 +99,7 @@ class ChannelSetup(SevenTVBase):
         emote_set = await self.select_emote_set(ctx.broadcaster.id)
         await ctx.send(f"{emote_set!r} {self.EMOTE}")
 
-    #########################################################################################################################
-    # 7TV EDITORS
-    #########################################################################################################################
+    # --- 7TV EDITORS --------------------------------------------------------------------------------------------------
 
     @commands.cooldown(rate=1, per=60, key=commands.BucketType.channel)
     @stv.command(name="editors", aliases=["mods"])
@@ -141,9 +135,7 @@ class ChannelSetup(SevenTVBase):
         query = "DELETE FROM stv_mods WHERE broadcaster_id = $1 AND editor_id <> ALL($2::text[])"
         await self.bot.pool.execute(query, ctx.broadcaster.id, editor_ids)
 
-    #########################################################################################################################
-    # 7TV USER SETTINGS
-    #########################################################################################################################
+    # --- 7TV USER SETTINGS --------------------------------------------------------------------------------------------
 
     @stv.group(name="settings", invoke_fallback=True)
     async def stv_settings(self, ctx: Context) -> None:

@@ -31,9 +31,7 @@ stv = SevenTVBase.stv
 class PermanentEmotes(SevenTVBase):
     """The 'Add Permanent Emote' reward: ``!7tv permanent`` commands and its redemptions."""
 
-    #########################################################################################################################
-    # ADD PERMANENT EMOTE CHANNEL POINTS REWARD
-    #########################################################################################################################
+    # --- ADD PERMANENT EMOTE CHANNEL POINTS REWARD --------------------------------------------------------------------
 
     @stv.group(name="permanent", invoke_fallback=True)
     async def stv_permanent(self, ctx: Context) -> None:

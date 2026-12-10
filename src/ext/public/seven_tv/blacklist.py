@@ -47,9 +47,7 @@ class BlacklistSettingsFlags(StvFlags):
 class Blacklist(SevenTVBase):
     """The 'Blacklist/Remove Emote' reward: ``!7tv blacklist`` commands, its redemptions and blacklist expiry."""
 
-    ####################################################################################################################
-    # BLACKLIST
-    ####################################################################################################################
+    # --- BLACKLIST ----------------------------------------------------------------------------------------------------
 
     @stv.group(name="blacklist", invoke_fallback=True)
     async def stv_blacklist(self, ctx: Context) -> None:

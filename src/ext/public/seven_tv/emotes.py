@@ -43,9 +43,7 @@ class OwnershipEnum(StrEnum):
 class EmoteCommands(SevenTVBase):
     """``!7tv add/rename/remove/replace/who-added``, and their shortcuts without ``!7tv``."""
 
-    ####################################################################################################################
-    # 7TV EMOTE MANAGEMENT
-    ####################################################################################################################
+    # --- 7TV EMOTE MANAGEMENT -----------------------------------------------------------------------------------------
 
     async def add_helper(self, ctx: Context, emote: PartialEmote, alias: str | None) -> None:
         """Add 7TV emote helper.
@@ -104,9 +102,7 @@ class EmoteCommands(SevenTVBase):
         """
         await self.add_helper(ctx, emote_id_link_or_name, alias)
 
-    ####################################################################################################################
-    # 7TV VIEWER (OR POSSIBLE VIEWER) COMMANDS
-    ####################################################################################################################
+    # --- 7TV VIEWER (OR POSSIBLE VIEWER) COMMANDS ---------------------------------------------------------------------
 
     async def validate_emote_ownership(self, ctx: Context, user_id: str, emote_id: str) -> OwnershipEnum:
         """Validate emote ownership.
@@ -322,9 +318,7 @@ class EmoteCommands(SevenTVBase):
         """
         await self.replace_emote_worker(ctx, emote_id_link_or_name, alias)
 
-    #########################################################################################################################
-    # SOME MODERATION RELATED
-    #########################################################################################################################
+    # --- SOME MODERATION RELATED --------------------------------------------------------------------------------------
 
     async def get_who_added(self, ctx: Context, emote: PartialEmote) -> None:
         """Get username of who added the emote via channel redemption."""

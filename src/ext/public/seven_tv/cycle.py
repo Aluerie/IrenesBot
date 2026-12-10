@@ -57,9 +57,7 @@ class CycleSettingsFlags(StvFlags):
 class CycleEmotes(SevenTVBase):
     """The 'Add Cycle Emote' reward: ``!7tv cycle`` commands, its redemptions and keeping its emotes in check."""
 
-    #########################################################################################################################
-    # CYCLE TASKS
-    #########################################################################################################################
+    # --- CYCLE TASKS --------------------------------------------------------------------------------------------------
 
     @loop(hours=8)
     async def double_check_cycle_emotes_existence(self) -> None:
@@ -85,9 +83,7 @@ class CycleEmotes(SevenTVBase):
                 )
                 await self.delete_from_cycle_emotes(emote_id, emote_set_id)
 
-    #########################################################################################################################
-    # 7TV EMOTE CYCLING EMOTES CHANNEL POINTS REWARD
-    #########################################################################################################################
+    # --- 7TV EMOTE CYCLING EMOTES CHANNEL POINTS REWARD ---------------------------------------------------------------
 
     @stv.group(name="cycle", invoke_fallback=True)
     async def stv_cycle(self, ctx: Context) -> None:

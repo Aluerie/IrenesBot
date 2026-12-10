@@ -64,9 +64,7 @@ class Alerts(PersonalComponent):
         self.cancel_reminders()
         await super().component_teardown()
 
-    ####################################################################################################################
-    # ALERTS
-    ####################################################################################################################
+    # --- ALERTS -------------------------------------------------------------------------------------------------------
 
     @commands.Component.listener(name="raid")
     async def raids(self, raid: twitchio.ChannelRaid) -> None:
@@ -118,9 +116,7 @@ class Alerts(PersonalComponent):
             f"{const.Stv.Donki} thanks a lot"
         )
 
-    ####################################################################################################################
-    # FIRST TIME CHATTER
-    ####################################################################################################################
+    # --- FIRST TIME CHATTER -------------------------------------------------------------------------------------------
 
     @commands.Component.listener(name="ban")
     async def bans_timeouts(self, ban: twitchio.Ban) -> None:
@@ -173,9 +169,7 @@ class Alerts(PersonalComponent):
         finally:
             self.greeting_in_progress.discard(chatter_id)
 
-    ####################################################################################################################
-    # STREAM REMINDERS
-    ####################################################################################################################
+    # --- STREAM REMINDERS ---------------------------------------------------------------------------------------------
 
     def start_reminders(self, online: twitchio.StreamOnline) -> None:
         """Start all stream reminders, restarting those that are already running."""

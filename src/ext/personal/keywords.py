@@ -50,9 +50,7 @@ class Keywords(PersonalComponent):
         self.last_erm_notification: dt.datetime = clock.utcnow()
         self.last_keyword_response: dt.datetime = clock.utcnow() - dt.timedelta(seconds=KEYWORD_RESPONSE_COOLDOWN)
 
-    ####################################################################################################################
-    # ERM COUNTERS
-    ####################################################################################################################
+    # --- ERM COUNTERS -------------------------------------------------------------------------------------------------
 
     async def fetch_erm_count(self) -> int:
         """Fetch the current Erm count from the database."""
@@ -103,9 +101,7 @@ class Keywords(PersonalComponent):
         """Show how many Erms chat has sent so far."""
         await ctx.send(f"{await self.fetch_erm_count()} {const.Stv.Erm} in chat.")
 
-    ####################################################################################################################
-    # KEYWORDS
-    ####################################################################################################################
+    # --- KEYWORDS -----------------------------------------------------------------------------------------------------
 
     @commands.Component.listener(name="message")
     async def keywords_response(self, message: twitchio.ChatMessage) -> None:

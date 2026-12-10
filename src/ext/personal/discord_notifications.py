@@ -52,9 +52,7 @@ class DiscordNotifications(PersonalComponent):
         self.edit_stale_notifications.cancel()
         await super().component_teardown()
 
-    ####################################################################################################################
-    # DISCORD NOTIFICATION
-    ####################################################################################################################
+    # --- DISCORD NOTIFICATION -----------------------------------------------------------------------------------------
 
     @discord.utils.cached_property
     def stream_notif(self) -> discord.Webhook:

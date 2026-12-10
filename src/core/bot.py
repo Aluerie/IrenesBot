@@ -197,12 +197,9 @@ class Bot(BotBase, commands.AutoBot):
         # initialized later
         self.launch_time: dt.datetime
 
-    #########################################################################################################################
-    # ERROR HANDLERS
-    # --------------
+    # --- ERROR HANDLERS -----------------------------------------------------------------------------------------------
     # Bot subclass contains error handlers for exceptions raised in event listeners and in ctx commands.
     # Note, that the files `shared.concepts.tasks` also contain error handler for tasks.
-    #########################################################################################################################
 
     COMMAND_SUGGESTION_CUTOFF = 75
     """How similar (0-100) a mistyped command must be to a real one to suggest it."""
@@ -361,9 +358,7 @@ class Bot(BotBase, commands.AutoBot):
             fmt.add_mapping_field(embed, "BotError Data", error.data)
         await self.error_notification_manager.register(error, embed=embed)
 
-    #########################################################################################################################
-    # STARTING THE BOT
-    #########################################################################################################################
+    # --- STARTING THE BOT ---------------------------------------------------------------------------------------------
 
     @override
     async def setup_hook(self) -> None:
