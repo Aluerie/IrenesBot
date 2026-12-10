@@ -60,6 +60,8 @@ class SevenTVPublic(PermanentEmotes, CycleEmotes, ChannelSetup, EmoteCommands, B
         self.double_check_reward_redemptions_queues.start()
         self.double_check_cycle_emotes_existence.start()
         self.expire_blacklisted_emotes.start()
+        await self.emote_set_watcher.start()
+        await self.watch_attached_emote_sets()
         await super().component_load()
 
     @override
@@ -68,6 +70,7 @@ class SevenTVPublic(PermanentEmotes, CycleEmotes, ChannelSetup, EmoteCommands, B
         self.double_check_reward_redemptions_queues.stop()
         self.double_check_cycle_emotes_existence.stop()
         self.expire_blacklisted_emotes.stop()
+        await self.emote_set_watcher.close()
         await super().component_teardown()
 
 

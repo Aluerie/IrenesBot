@@ -21,8 +21,10 @@ from shared import clock, errors, globs, ut
 from shared.apis.stv import EmoteNotFoundError, PartialEmote, PartialEmoteSet, StvClient, UnsatisfyingResultError
 from shared.concepts import loop, prefixed_logger
 from shared.models import db_row
+from utils import const
 
 from .common_words import COMMON_WORDS
+from .live import EmoteSetWatcher
 
 if TYPE_CHECKING:
     from collections.abc import Awaitable, Callable
@@ -340,6 +342,50 @@ class SevenTVBase(Component):
         self.caches_ready: asyncio.Event = asyncio.Event()
         self.cycle_locks: defaultdict[str, asyncio.Lock] = defaultdict(asyncio.Lock)
         """Per broadcaster: cycle redemptions take turns, so two of them don't cycle out the same emotes."""
+        self.emote_set_watcher: EmoteSetWatcher = EmoteSetWatcher(
+            session=bot.session,
+            bot_stv_id=const.StvID.BOT,
+            on_emotes_removed=self.prune_cycle_emotes,
+            on_stopped=self.on_emote_set_watcher_stopped,
+        )
+        """Live updates of the attached emote sets: `SevenTVPublic` starts and closes it."""
+
+    # --- LIVE EMOTE SET UPDATES ---------------------------------------------------------------------------------------
+
+    async def watch_attached_emote_sets(self) -> None:
+        """Watch the emote sets the channels attached the bot to (``stv_users``) for live updates."""
+        query = "SELECT emote_set_id FROM stv_users"
+        await self.emote_set_watcher.watch([emote_set_id for (emote_set_id,) in await self.bot.pool.fetch(query)])
+
+    async def prune_cycle_emotes(self, emote_set_id: str) -> None:
+        """Forget the cycle emotes that are gone from the emote set, e.g. a streamer removed them by hand.
+
+        Runs when the 7TV EventAPI tells that somebody removed emotes from an attached emote set, and every 8 hours
+        for the changes the bot missed while it was offline. Takes each channel's cycle lock, so a cycle redemption
+        in progress finishes first.
+        """
+        query = "SELECT DISTINCT broadcaster_id FROM stv_cycle_emotes WHERE emote_set_id = $1"
+        for (broadcaster_id,) in await self.bot.pool.fetch(query, emote_set_id):
+            async with self.cycle_locks[broadcaster_id]:
+                query = "SELECT emote_id FROM stv_cycle_emotes WHERE emote_set_id = $1 AND broadcaster_id = $2"
+                emote_ids = [emote_id for (emote_id,) in await self.bot.pool.fetch(query, emote_set_id, broadcaster_id)]
+                if not emote_ids:
+                    continue
+                emote_set = PartialEmoteSet(self.bot.stv, emote_set_id)
+                present = {emote.id for emote in await emote_set.fetch_all_emotes()}
+                for emote_id in emote_ids:
+                    if emote_id not in present:
+                        log.debug("Cycle emote #{} is gone from emote set #{}: forgetting it", emote_id, emote_set_id)
+                        await self.delete_from_cycle_emotes(emote_id, emote_set_id)
+
+    async def on_emote_set_watcher_stopped(self, error: Exception) -> None:
+        """Notify developers that live emote set updates stopped: only the 8-hour checks are left until a restart."""
+        embed = discord.Embed(
+            colour=0x345245,
+            title="7TV: live emote set updates stopped",
+            description="The 7TV EventAPI client gave up; cycle emotes are only checked every 8 hours until a restart.",
+        )
+        await self.bot.error_notification_manager.register(error, embed=embed)
 
     # --- COMMON TASKS -------------------------------------------------------------------------------------------------
 
@@ -452,6 +498,7 @@ class SevenTVBase(Component):
                             emote_set_id = $3;
         """
         await self.bot.pool.execute(query, broadcaster_id, user_info.id, emote_set_id)
+        await self.watch_attached_emote_sets()
         return f"linked bot's 7tv features to your '{emote_set_name}' emote set ({emote_set_id}) {self.EMOTE}"
 
     async def delete_from_cycle_emotes(self, emote_id: str, emote_set_id: str) -> None:

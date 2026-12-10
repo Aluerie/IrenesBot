@@ -7,14 +7,19 @@ from __future__ import annotations
 from types import SimpleNamespace
 from typing import TYPE_CHECKING, cast
 
+import aiohttp
 import pytest
+import seven_tv_events
 
 from ext.public.seven_tv import SevenTVPublic
 from ext.public.seven_tv.base import swap_emotes
+from ext.public.seven_tv.live import EmoteSetWatcher
 from shared.apis import stv
 from utils import const, docs
 
 if TYPE_CHECKING:
+    from collections.abc import AsyncIterator
+
     from shared.apis.stv import PartialEmoteSet
 
 pytest_plugins = ("pytest_asyncio",)
@@ -38,6 +43,71 @@ def test_commands_in_submodules_link_to_the_seven_tv_docs_page() -> None:
     page = f"{docs.DOCS_URL}/public/seven_tv.html"
     assert docs.command_url(SevenTVPublic.stv_cycle_create) == f"{page}#command-7tv-cycle-create"
     assert docs.command_url(SevenTVPublic.add) == f"{page}#command-add"
+
+
+LEGACY_SET_ID = "62cdd34e72a832540de95857"
+"""An emote set ID in the legacy hex form, as old ``stv_users`` rows may store it; events use its ULID form."""
+SET_ULID = "01G7T02T5G00075A1JAG6YJP2Q"
+
+
+def emote_set_update(emote_set_id: str, actor_id: str, *, pulled: bool = True) -> seven_tv_events.Dispatch:
+    """An ``emote_set.update`` dispatch shaped like the live server's, with one emote added or removed."""
+    change = {"key": "emotes", "index": 0, "type": "object"}
+    emote = {"id": "01F6QA1VM800015Y8FNQBCV8PA", "name": "apuBand"}
+    body: dict[str, object] = {"id": emote_set_id, "kind": 3, "actor": {"id": actor_id, "username": "someone"}}
+    body["pulled" if pulled else "pushed"] = [{**change, "old_value" if pulled else "value": emote}]
+    return seven_tv_events.Dispatch.from_json({"type": "emote_set.update", "body": body})
+
+
+@pytest.fixture
+async def watcher() -> AsyncIterator[tuple[EmoteSetWatcher, list[str]]]:
+    """A watcher that isn't connected (subscriptions just queue up), and the emote set IDs it reported."""
+    removed: list[str] = []
+
+    async def on_emotes_removed(emote_set_id: str) -> None:
+        removed.append(emote_set_id)
+
+    async def on_stopped(_: Exception) -> None:
+        pass
+
+    async with aiohttp.ClientSession() as session:
+        watcher = EmoteSetWatcher(
+            session=session,
+            bot_stv_id=const.StvID.BOT,
+            on_emotes_removed=on_emotes_removed,
+            on_stopped=on_stopped,
+        )
+        await watcher.watch([LEGACY_SET_ID])
+        yield watcher, removed
+
+
+async def test_watcher_reports_emotes_removed_by_others(watcher: tuple[EmoteSetWatcher, list[str]]) -> None:
+    """A removal by somebody else is reported with the emote set ID as stored, even when events use its ULID."""
+    emote_set_watcher, removed = watcher
+    await emote_set_watcher.on_emote_set_update(emote_set_update(SET_ULID, "01SOMEBODYELSE000000000000"))
+    assert removed == [LEGACY_SET_ID]
+
+
+async def test_watcher_ignores_the_bots_changes_additions_and_other_sets(
+    watcher: tuple[EmoteSetWatcher, list[str]],
+) -> None:
+    """The bot's own removals, additions and emote sets that aren't watched aren't reported."""
+    emote_set_watcher, removed = watcher
+    await emote_set_watcher.on_emote_set_update(emote_set_update(SET_ULID, const.StvID.BOT))
+    await emote_set_watcher.on_emote_set_update(emote_set_update(SET_ULID, "01SOMEBODYELSE000000000000", pulled=False))
+    await emote_set_watcher.on_emote_set_update(
+        emote_set_update("01OTHERSET0000000000000000", "01SOMEBODYELSE000000000")
+    )
+    assert removed == []
+
+
+async def test_watcher_watches_exactly_the_given_sets(watcher: tuple[EmoteSetWatcher, list[str]]) -> None:
+    """``watch`` replaces the watched emote sets: the ones not given are dropped."""
+    emote_set_watcher, removed = watcher
+    await emote_set_watcher.watch(["01OTHERSET0000000000000000"])
+    assert emote_set_watcher.watched == {"01OTHERSET0000000000000000": "01OTHERSET0000000000000000"}
+    await emote_set_watcher.on_emote_set_update(emote_set_update(SET_ULID, "01SOMEBODYELSE000000000000"))
+    assert removed == []
 
 
 class FakeEmoteSet:

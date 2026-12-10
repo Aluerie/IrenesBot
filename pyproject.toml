@@ -25,6 +25,7 @@ dependencies = [
     "discord-py[speed]",
     "loguru>=0.8.0",
     "pydantic-settings",
+    "seven-tv-events",
     "shared-bot-utilities",
     "steamio",
     "twitchio[starlette]",
@@ -37,6 +38,7 @@ dependencies = [
 shared-bot-utilities = { path = "../Shared-Bot-Utilities", editable = true }
 twitchio = { git = "https://github.com/Aluerie/TwitchIO.git", rev = "main" }
 steamio = { git = "https://github.com/Aluerie/steam.py", rev = "main" }
+seven-tv-events = { git = "https://github.com/Aluerie/seven-tv-events", rev = "main" }
 
 [dependency-groups]
 dev = [{ include-group = "type_lint" }, { include-group = "test" }, "prek"]

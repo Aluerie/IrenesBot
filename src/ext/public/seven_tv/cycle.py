@@ -4,17 +4,16 @@
 
 from __future__ import annotations
 
-from collections import defaultdict
 from typing import TYPE_CHECKING, Annotated
 
 from twitchio.ext import commands
 lazy import twitchio
 
 from shared import errors
-from shared.apis.stv import PartialEmote, PartialEmoteSet
 from shared.concepts import loop
 from shared.models import db_row
 from utils import guards
+lazy from shared.apis.stv import PartialEmote, PartialEmoteSet
 
 from .base import (
     RewardCreateFlags,
@@ -63,25 +62,12 @@ class CycleEmotes(SevenTVBase):
     async def double_check_cycle_emotes_existence(self) -> None:
         """Double check database's data.
 
-        For example, if the streamer manually deleted emotes while the bot is offline -
-        then database might have wrong data.
+        Live updates (`prune_cycle_emotes` on 7TV EventAPI events) keep it right while the bot runs.
+        This catches what they missed, e.g. the streamer removed emotes while the bot was offline.
         """
-        query = "SELECT emote_id, emote_set_id FROM stv_cycle_emotes"
-        emote_sets = defaultdict[str, list[str]](list)
-        for row in await self.bot.pool.fetch(query):
-            emote_sets[row["emote_set_id"]].append(row["emote_id"])
-
-        for emote_set_id, emote_ids in emote_sets.items():
-            emote_set = PartialEmoteSet(self.bot.stv, emote_set_id)
-            all_emotes_ids = {emote.id for emote in await emote_set.fetch_all_emotes()}
-            for emote_id in emote_ids:
-                if emote_id in all_emotes_ids:
-                    continue
-                log.debug(
-                    "Detected Cycle emote ({}) that was removed while bot was inactive - deleting from the database",
-                    emote_id,
-                )
-                await self.delete_from_cycle_emotes(emote_id, emote_set_id)
+        query = "SELECT DISTINCT emote_set_id FROM stv_cycle_emotes"
+        for (emote_set_id,) in await self.bot.pool.fetch(query):
+            await self.prune_cycle_emotes(emote_set_id)
 
     # --- 7TV EMOTE CYCLING EMOTES CHANNEL POINTS REWARD ---------------------------------------------------------------
 
