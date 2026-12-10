@@ -8,8 +8,6 @@
 
 ## 📥 From Super Productivity (outdated, either finish or prune me, but it might be really outdated)
 
-- [ ] stv_editors should be a column in users
-
 ### 🐦LATER
 
 - [ ] Add Readme badges (<https://github.com/Dyl-M/liquipydia> has interesting coverage one)
@@ -21,17 +19,14 @@
 - [ ] IPC
   > - <https://github.com/nouman0103/winerp/blob/main/examples/discordpy_cogs_usage.py>
   > - <https://github.com/MiroslavRosenov/better-ipc>
-- [ ] Docker
 - [ ] GitHub Organization (?)
 - [ ] Twitch Overlay
 - [ ] Dashboard
 - [ ] WebSocket
-- [ ] Sphinx Docs [@shibuya](https://github.com/lepture/shibuya) [@sphinx-doc.org](https://www.sphinx-doc.org/en/master/tutorial/)
-  > - <https://shibuya.lepture.com/>
 
 ### 7️⃣7TV features
 
-- [ ] The commands should be `!7tv cycle status` (shows all settings) `!7tv cycle settings` (all the flags go there` and `!7tv cycle dev-info` (dev only command that shows random shiet like reward id)
+- [ ] `!7tv cycle dev-info`: a dev-only command that shows debug details like the reward id (`status` and `settings` already exist)
 - [ ] Image Similarity for 7TV emotes
 
 ### 🍋Dota 2 Features
