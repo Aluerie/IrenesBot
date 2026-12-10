@@ -555,8 +555,6 @@ class Bot(BotBase, commands.AutoBot):
             # let's moderate the bot immediately
             await user.add_moderator(self.user.id)
 
-            # TODO: maybe make a notification into irene's discord
-
         logger.info("Added token to the database for user: {}", resp.user_id)
         return resp
 
@@ -599,26 +597,6 @@ class Bot(BotBase, commands.AutoBot):
             self.launch_time = clock.utcnow()
 
     # SHORTCUTS AND UTILITIES
-
-    # def webhook_from_url(self, url: str) -> discord.Webhook:
-    #     """Shortcut to discord.Webhook.from_url with some filled args."""
-    #     return discord.Webhook.from_url(url=url, session=self.session)
-
-    # @discord.utils.cached_property
-    # def notification_webhook(self) -> discord.Webhook:
-    #     """Webhook in hideout server to send notifications to the developer(-s)."""
-    #     return self.webhook_from_url(env.WEBHOOK_NOTIFICATION)
-
-    # async def ping_developers(self, **send_kwargs: Any) -> None:
-    #     """Ping developers.
-
-    #     Parameters
-    #     ----------
-    #     send_kwargs
-    #         Kwargs for `webhook.send` method.
-    #     """
-    #     content = f"{self.error_ping}\n{send_kwargs.get('content') or ''}"
-    #     await self.error_webhook.send(content, **send_kwargs)
 
     def is_online(self, user_id: str) -> bool:
         """Whether the user is online.
