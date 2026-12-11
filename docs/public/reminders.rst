@@ -9,6 +9,12 @@ The reminder arrives as a reply to your message, even if the bot restarted in be
 * ``!remind tomorrow 3pm water the plants``
 * ``!remind eow to send the report`` (``eod``, ``eow``, ``eom``, ``eoy`` are the ends of the day, the working week, the month and the year)
 
+.. twitch-chat::
+
+   Tina: !remind 10m stretch
+   IrenesBot: @Tina okay, reminder #42: Fri 11 Dec 2026, 17:10 UTC (in 10 minutes) DankApprove
+   IrenesBot: @Tina ⏰ stretch
+
 🔁 Repeating reminders
 ######################
 
@@ -39,8 +45,13 @@ and arrives as a reply to your first message here after at least 10 minutes of s
 ###################
 
 A ping is easy to miss if you aren't in chat at the time.
-If you don't write in chat within 10 minutes after a reminder, the bot repeats it on your next message here:
-``@you ⏰ stretch (you missed it 3 days ago)``. Answering in time (any message) counts as seen.
+If you don't write in chat within 10 minutes after a reminder, the bot repeats it on your next message here.
+Answering in time (any message) counts as seen.
+
+.. twitch-chat::
+
+   Tina: hi chat, I'm back
+   IrenesBot: @Tina ⏰ stretch (you missed it 3 days ago)
 
 🌍 Timezones
 ############

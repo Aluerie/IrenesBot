@@ -1,0 +1,78 @@
+/* `twitch-chat` directive: a look-alike of Twitch's dark chat. */
+
+.twitch-chat {
+    background: #18181b;
+    color: #efeff1;
+    font-family: Inter, Roobert, "Helvetica Neue", Helvetica, Arial, sans-serif;
+    font-size: 13px;
+    line-height: 20px;
+    padding: 5px 0;
+    border-radius: 6px;
+    max-width: 420px;
+    margin: 0.5rem 0;
+    overflow-wrap: anywhere;
+}
+
+.twitch-chat .tc-message,
+.twitch-chat .tc-system {
+    padding: 5px 10px;
+}
+
+.twitch-chat .tc-system {
+    color: #adadb8;
+}
+
+.twitch-chat .tc-reward {
+    padding: 5px 10px 5px 6px;
+    border-left: 4px solid #a970ff;
+    color: #efeff1;
+}
+
+.twitch-chat .tc-reward-with-text:has(+ .tc-message) {
+    padding-bottom: 0;
+}
+
+.twitch-chat .tc-reward-with-text + .tc-message {
+    border-left: 4px solid #a970ff;
+    padding-left: 6px;
+}
+
+.twitch-chat .tc-cost::before {
+    content: "🪙 ";
+}
+
+.twitch-chat .tc-name {
+    font-weight: 700;
+}
+
+.twitch-chat .tc-badge {
+    display: inline-block;
+    width: 18px;
+    height: 18px;
+    margin: 0 3px 2px 0;
+    vertical-align: middle;
+    border-radius: 2px;
+}
+
+.twitch-chat .tc-emote {
+    display: inline;
+    height: 28px;
+    width: auto;
+    margin: -5px 0;
+    vertical-align: middle;
+}
+
+.twitch-chat .tc-link {
+    color: #bf94ff;
+    text-decoration: underline;
+}
+
+.twitch-chat strong {
+    color: #efeff1;
+    font-weight: 700;
+}
+
+/* in the "Showcase" column of tables, fill the cell */
+td > .twitch-chat {
+    margin: 0;
+}

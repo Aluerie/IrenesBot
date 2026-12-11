@@ -53,7 +53,7 @@ class TemporaryCommands(PersonalComponent):
 
     @commands.command()
     async def abc(self, ctx: Context) -> None:
-        """Send all possible *uh emotes to the chat."""
+        """Send all possible ``*uh`` emotes to the chat."""
         # fmt: off
         alphabet = [
             "a", "b", "c", "d", "e", "f", "g", "h", "i", "j", "k", "l", "m",

@@ -97,8 +97,10 @@ extensions = [
     "sphinx_copybutton",
     "sphinx_togglebutton",
     "sphinxext.opengraph",
+    "discord_card",
     "translate_lang_table",
     "command_table",
+    "twitch_chat",
 ]
 
 # Link previews (Twitch chat, Discord, ...) for the links that `!help` and others post.

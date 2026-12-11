@@ -6,12 +6,12 @@
 ⚠️ Functionality restrictions reminder
 #############################################
 
-Unfortunately, due to implementation specifics and Valve being stupid - 
+Unfortunately, due to implementation specifics and Valve being stupid -
 currently for the :iconify:`thesvg-color:dota-2` Dota 2 features to work:
 
 1. You need to add the bot to your steam friends (read next section to learn how)
-2. While playing Dota 2, you also need to be 🟢green-online in :iconify:`thesvg-color:dota-2` Dota 2 
-   (and have rich presence visible to friends in your privacy settings - so no activity hiding) 
+2. While playing Dota 2, you also need to be 🟢green-online in :iconify:`thesvg-color:dota-2` Dota 2
+   (and have rich presence visible to friends in your privacy settings - so no activity hiding)
    for the bot to be able to see your status live.
 
 
@@ -39,51 +39,66 @@ The commands are in the table below and after it.
 📚 Dota 2 Commands table
 ##########################
 
-The command list is pretty much a homage to :iconify:`logos:twitch` `@9kmmrbot <https://twitch.tv/9kmmrbot>`_. 
+The command list is pretty much a homage to :iconify:`logos:twitch` `@9kmmrbot <https://twitch.tv/9kmmrbot>`_.
 The commands below work exactly in the same fashion as :iconify:`logos:twitch` `@9kmmrbot <https://twitch.tv/9kmmrbot>`_ worked long ago.
 
 .. list-table::
-    :widths: 4, 4, 20, 20
+    :widths: 4, 4, 14, 26
     :header-rows: 1
 
     * - Command Name
       - Chat Aliases
       - Description
-      - Showcase (`7tv emote set <https://7tv.app/emote-sets/01JS1XW1PAAKP34984FDYZVDR7>`_ on)
+      - Example
     * - .. _command-game-medals:
 
         Game Medals
       - !gm
       - Show rank medal for each player in the match.
-      - .. image:: /_static/images/dota2/gm.png
+      - .. twitch-chat::
+
+           Irene_Adler__: !gm
+           IrenesBot: [Spectating] Zeus Immortal • Morphling Immortal #2096 • Tusk Divine • Pangolier Ancient • QueenOfPain Legend • Tidehunter Archon • Earthshaker Crusader • ChaosKnight Guardian • Clockwerk Herald • Io Immortal #1
     * - .. _command-smurfs:
 
         Lifetime Games
       - !smurfs !lifetime
       - Show total games played for each player in the match.
-      - .. image:: /_static/images/dota2/lifetime.png
+      - .. twitch-chat::
+
+           Irene_Adler__: !smurfs
+           IrenesBot: Lifetime Games: Largo 9546 • Morphling 6580 • Zeus 9526 • Lina 5094 • Broodmother 5423 • Timbersaw 2455 • Warlock 6712 • EarthSpirit 926 • TemplarAssassin 994 • MonkeyKing 6056
     * - .. _command-stats:
 
         Live Match Player Stats
       - !stats !items !kda
       - Fetch live stats and items for a player in the current match (2 minutes delay).
-        
+
         Note, you need to provide an argument for the command such as hero name, hero alias, player slot or player color.
         E.g. "!stats pa", "!stats blue", "!stats mireska", "!stats Templar Assassin".
-      - .. image:: /_static/images/dota2/stats.png
+      - .. twitch-chat::
+
+           Irene_Adler__: !stats ta
+           IrenesBot: [Spectating] [2m delay] CHLOE • TemplarAssassin lvl 12 • NW 6.8k (gold 0.4k) • KDA 0/3/3 • CS 104/12 • Mithril Hammer, Magic Wand, Power Treads, Orb of Blight, Falcon Blade
     * - .. _command-lead:
 
         Lead
       - !lead
       - Show which team has a gold lead and by how much.
-      - .. image:: /_static/images/dota2/lead.png
+      - .. twitch-chat::
+
+           Irene_Adler__: !lead
+           IrenesBot: [Spectating] [2m delay] Radiant 24 - Dire 17: Radiant is leading by 8.1k
     * - .. _command-profile:
 
         Player Stats Profiles
       - !profile !player
       - Show link to stats profile for a player.
         Similarly to above, you need to provide an argument for the command such as hero name, alias; player slot or color.
-      - .. image:: /_static/images/dota2/player.png 
+      - .. twitch-chat::
+
+           Irene_Adler__: !profile ta
+           IrenesBot: [Spectating] TemplarAssassin stratz.com/players/113609656
     * - .. _command-notable:
 
         Notable players
@@ -91,87 +106,126 @@ The commands below work exactly in the same fashion as :iconify:`logos:twitch` `
       - Show notable players in the match.
         This includes streamers, twitch chatters and pro-players.
         Honestly, everybody is welcome to be added as a notable player.
-      - .. image:: /_static/images/dota2/notable.png
+      - .. twitch-chat::
+
+           Irene_Adler__: !np
+           IrenesBot: AbyssalAurora as AncientApparition • Xas as Ringmaster • Maez as Spectre
     * - .. _command-server-steam-id:
 
         Server Steam ID
       - !server_steam_id
       - Show the server Steam ID for the current match.
-      -
+      - .. twitch-chat::
+
+           Irene_Adler__: !server_steam_id
+           IrenesBot: 90295464167395331
     * - .. _command-ranked:
 
         Ranked
       - !ranked
       - Show whether the current match is ranked or not.
-      - .. image:: /_static/images/dota2/ranked.png
+      - .. twitch-chat::
+
+           Irene_Adler__: !ranked
+           IrenesBot: Yes, it's Ranked (All Draft)
     * - .. _command-match-id:
 
         Match ID
       - !match_id !matchid
       - Show match id for the current game.
-      - .. image:: /_static/images/dota2/matchid.png
+      - .. twitch-chat::
+
+           Irene_Adler__: !matchid
+           IrenesBot: 8123456789
     * - .. _command-played:
 
         Played with in Last Game
       - !played !last_game !lg !lm !lgs
       - Show recurring players from the last game present in the current game.
-      - .. image:: /_static/images/dota2/last-game.png
+      - .. twitch-chat::
+
+           Irene_Adler__: !played
+           IrenesBot: Pugna played as CrystalMaiden last game • Lycan played as QueenOfPain 3 matches ago
     * - .. _command-previous-match:
 
         Previous Match Results
       - !pm !previous_match
       - Show a short summary for the previous match results.
         Add a number to go further back, e.g. "!pm 1" for the match before the last one.
-      - .. image:: /_static/images/dota2/pm.png
+      - .. twitch-chat::
+
+           Irene_Adler__: !pm
+           IrenesBot: Previous Match - Ranked: Win as DrowRanger 21/5/21 • ended 1d14h ago • stratz.com/matches/8648472385
     * - .. _command-score:
 
         Win Loss Ratio
       - !wl !score !winloss
       - Show streamer's win-loss score ratio during the live-stream.
-      - .. image:: /_static/images/dota2/score.png
+      - .. twitch-chat::
+
+           Irene_Adler__: !wl
+           IrenesBot: Irene_Adler__: Turbo 3 W - 2 L • Unranked 1 W - 1 L
     * - .. _command-score-offline:
 
         Offline Win Loss Ratio
       - !wl offline
       - Show win-loss ratio for the last streamer's gaming session but also include offline games.
-      - .. image:: /_static/images/dota2/score.png
+      - .. twitch-chat::
+
+           Irene_Adler__: !wl offline
+           IrenesBot: [Offline, 2h ago] Irene_Adler__: Ranked 4 W - 1 L • Turbo 3 W - 2 L
     * - .. _command-mmr:
 
         MMR
       - !mmr !rank !medal
       - Show streamer's rank medal on their current account.
-      - .. image:: /_static/images/dota2/mmr.png
+      - .. twitch-chat::
+
+           Irene_Adler__: !mmr
+           IrenesBot: Ancient 3
     * - .. _command-dotabuff:
 
         Stats Profile
       - !dotabuff !stratz !opendota
       - Show link to the streamer's stats profile page.
-      - .. image:: /_static/images/dota2/dotabuff.png
+      - .. twitch-chat::
+
+           Irene_Adler__: !dotabuff
+           IrenesBot: dotabuff.com/players/123456789
     * - .. _command-status:
 
         Last Seen
       - !lastseen !status
       - Show which account the bot has spotted you playing Dota 2 last on.
         The bot considers that account as "active" for the purposes of the commands above.
-      - .. image:: /_static/images/dota2/lastseen.png
+      - .. twitch-chat::
+
+           Irene_Adler__: !lastseen
+           IrenesBot: Xasthur id=198649370 status=RichPresenceNone - last seen 33m40s ago
     * - .. _command-d2pt:
 
         D2PT Hero Builds
       - !d2pt
       - Show Dota 2 ProTracker page for the currently selected hero.
-      - .. image:: /_static/images/dota2/d2pt.png
+      - .. twitch-chat::
+
+           Irene_Adler__: !d2pt
+           IrenesBot: dota2protracker.com/hero/Templar%20Assassin
     * - .. _command-party:
 
         Party Members
       - !party
       - Show known members from the current party.
-      - .. image:: /_static/images/dota2/party.png
+      - .. twitch-chat::
+
+           Irene_Adler__: !party
+           IrenesBot: Irene • Xasthurize (Xas) • Tina
 
 🖖 Tip for merging 7tv emote sets
 #################################
 
-To make bot responses look like in the "Showcase" column you can add those emotes quickly to your channel by merging your main 7tv emote set with 
-the `Dota 2 hero icons emote set <https://7tv.app/emote-sets/01JS1XW1PAAKP34984FDYZVDR7>`_ using a tool/bot like `potat.app/help/mergeset <https://potat.app/help/mergeset>`_. 
+To make bot responses look like in the "Example" column you can add those emotes quickly to your channel by merging your main 7tv emote set with
+the `Dota 2 hero icons emote set <https://7tv.app/emote-sets/01JS1XW1PAAKP34984FDYZVDR7>`_ using a tool/bot like `potat.app/help/mergeset <https://potat.app/help/mergeset>`_.
 Some short instructions for :iconify:`logos:twitch` `@PotatBotat <https://www.twitch.tv/PotatBotat>`_ specifically:
 
 * Add :iconify:`logos:twitch` `@PotatBotat <https://www.twitch.tv/PotatBotat>`_ to your channel by visiting https://potat.app/ and following the instructions there;
@@ -184,7 +238,7 @@ Some short instructions for :iconify:`logos:twitch` `@PotatBotat <https://www.tw
 🌈 In future
 #############
 
-Hopefully, another implementation for these features (using :iconify:`thesvg-color:dota-2` Dota 2 Game State Integration) is coming soon™️. 
+Hopefully, another implementation for these features (using :iconify:`thesvg-color:dota-2` Dota 2 Game State Integration) is coming soon™️.
 It won't have mentioned restrictions but you will have to put a ``.cfg`` file into the :iconify:`thesvg-color:dota-2` Dota 2 directory.
 
 🙋🏻 Notable Players Management

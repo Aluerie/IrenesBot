@@ -9,6 +9,13 @@ The bot keeps score of how many times each chatter was first in your channel.
 * When the stream goes offline, the bot gives the reward its title back.
 * ``!firsts`` shows the top 5 chatters who were first the most times.
 
+.. twitch-chat::
+
+   @reward Tina: First! (1)
+   IrenesBot: @Tina, Gratz! you've been first 12 times gg EZ
+   Irene_Adler__: !firsts
+   IrenesBot: DankG Top5 "First!" redeemers: 🥇 Tina: 12 times; 🥈 Xas: 5 times; 🥉 Irene: 2 times;
+
 To set it up, use ``!setup_first_reward`` in your chat.
 It creates a ``First!`` reward that costs 1 point and can be redeemed once per stream.
 You can change its title, cost, colour and so on in your :iconify:`logos:twitch` `streamer dashboard

@@ -157,6 +157,12 @@ linkcheck:  # Check the docs for broken links
 	cd docs && uv run sphinx-build -b linkcheck . _build/linkcheck
 
 
+.PHONY: chat-emotes
+.SILENT: chat-emotes
+chat-emotes:  # Fetch the emotes that the docs' chat examples draw (7TV, BTTV, FFZ)
+	uv run docs/_scripts/update_chat_emotes.py
+
+
 ##@ GitHub
 
 .PHONY: commit
