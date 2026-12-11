@@ -242,7 +242,10 @@ class EmoteStats(SevenTVBase):
 
         if emote is None:
             top = [f"{alias} {uses[emote_id]}" for alias, emote_id in ranking[:TOP_EMOTES] if uses.get(emote_id, 0) > 0]
-            await ctx.send(f"📊 Top emotes {period}: {', '.join(top)}")
+            content = f"📊 Top emotes {period}: {', '.join(top)}"
+            if (url := self.channel_page_url(ctx.broadcaster)) is not None:
+                content += f" \N{BULLET} more: {url}"
+            await ctx.send(content)
             return
 
         alias = self.resolve_alias(aliases, emote)
@@ -286,7 +289,9 @@ class EmoteStats(SevenTVBase):
         if not unused:
             await ctx.send(f"Every emote was used {period} {const.Stv.wow}")
             return
-        await ctx.send(fit_into_message(f"🪦 {len(unused)} emotes unused {period}:", unused))
+        url = self.channel_page_url(ctx.broadcaster)
+        header = f"🪦 {len(unused)} emotes unused {period}" + (f" ({url})" if url is not None else "") + ":"
+        await ctx.send(fit_into_message(header, unused))
 
     def resolve_alias(self, aliases: Mapping[str, str], name: str) -> str:
         """Find the emote's alias in the emote set: as written, or the only one that matches it ignoring case.

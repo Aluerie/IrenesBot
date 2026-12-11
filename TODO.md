@@ -1,9 +1,6 @@
 # 📝 TODO
 
-- [ ] Read-only web page per channel for the 7TV features: current cycle emotes (with who added them and when they rotate out), permanent emotes and the blacklist. `!7tv cycle show-emotes` hits chat length limits, a page doesn't.
-  - Serve it from the web adapter like the 7TV token page (`adapter.add_route` in `src/core/stv_token.py`), e.g. `/7tv/<channel>`.
-  - Link it from `!7tv cycle status` and friends.
-  - Maybe later the Dota commands (`!np` list, `!mmr` history) get a page there too.
+- [ ] Web pages for the Dota commands (`!np` list, `!mmr` history), like the 7TV one at `/7tv/<channel>` (`src/ext/public/seven_tv/page.py`).
 - [ ] Maybe rewrite utils.fuzzy to be more performant
 
 ## 📥 From Super Productivity (outdated, either finish or prune me, but it might be really outdated)

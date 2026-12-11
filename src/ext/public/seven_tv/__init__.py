@@ -16,8 +16,8 @@ from .channel import ChannelSetup
 from .cycle import CycleEmotes
 from .dev import SevenTVDevOnly
 from .emotes import EmoteCommands
+from .page import ChannelPage, register_channel_page
 from .permanent import PermanentEmotes
-from .stats import EmoteStats
 
 if TYPE_CHECKING:
     from core import Bot
@@ -28,7 +28,7 @@ __all__ = (
 )
 
 
-class SevenTVPublic(PermanentEmotes, CycleEmotes, ChannelSetup, EmoteCommands, Blacklist, EmoteStats):
+class SevenTVPublic(PermanentEmotes, CycleEmotes, ChannelSetup, EmoteCommands, Blacklist, ChannelPage):
     """Cycling Emotes."""
 
     def __init__(self, bot: Bot, *args: Any, **kwargs: Any) -> None:
@@ -66,6 +66,7 @@ class SevenTVPublic(PermanentEmotes, CycleEmotes, ChannelSetup, EmoteCommands, B
         self.save_emote_usage_task.start()
         await self.emote_set_watcher.start()
         await self.watch_attached_emote_sets()
+        register_channel_page(self.bot)
         await super().component_load()
 
     @override

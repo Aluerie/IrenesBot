@@ -4,6 +4,7 @@
 
 from __future__ import annotations
 
+import datetime as dt
 from types import SimpleNamespace
 from typing import TYPE_CHECKING, Any, Literal, cast
 
@@ -14,6 +15,7 @@ import seven_tv_events
 from ext.public.seven_tv import SevenTVPublic
 from ext.public.seven_tv.base import Reward, swap_emotes
 from ext.public.seven_tv.live import EmoteSetWatcher
+from ext.public.seven_tv.page import ChannelPage, CycleEmoteRow
 from ext.public.seven_tv.stats import emotes_in_message, fit_into_message
 from shared.apis import stv
 from utils import const, docs
@@ -236,3 +238,13 @@ def test_fit_into_message_says_how_many_names_did_not_fit() -> None:
     content = fit_into_message("Unused:", names, width=40)
     assert content == "Unused: emote0 emote1 emote2 +7 more"
     assert len(content) <= 40
+
+
+def test_channel_page_escapes_emote_aliases_and_chatter_names() -> None:
+    """Aliases and display names come from strangers: the page must show them as text, never run them."""
+    added_at = dt.datetime(2026, 12, 11, 15, tzinfo=dt.UTC)
+    cycle = [CycleEmoteRow(emote_id="id1", added_at=added_at, requested_by="1")]
+    section = ChannelPage._cycle_section(cycle, 3, {"id1": "<script>alert(1)</script>"}, {"1": "<b>name</b>"})
+    assert "<script>" not in section
+    assert "&lt;script&gt;" in section
+    assert "&lt;b&gt;name&lt;/b&gt;" in section

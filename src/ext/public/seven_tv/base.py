@@ -9,11 +9,12 @@ import datetime as dt
 import re
 from collections import defaultdict
 from dataclasses import dataclass, field
-from typing import TYPE_CHECKING, Any, Literal, override
+from typing import TYPE_CHECKING, Any, Final, Literal, override
 
 import discord
 import twitchio
 from twitchio.ext import commands
+from twitchio.web import StarletteAdapter
 
 from core import Component
 from shared import clock, errors, globs
@@ -32,6 +33,7 @@ if TYPE_CHECKING:
 
 
 __all__ = (
+    "CHANNEL_PAGE_PATH",
     "BlacklistSettingsRow",
     "Reward",
     "RewardCreateFlags",
@@ -48,6 +50,9 @@ __all__ = (
 )
 
 log = prefixed_logger("🤯")
+
+CHANNEL_PAGE_PATH: Final = "/7tv/{channel}"
+"""The read-only web page with a channel's 7TV features (`page.py`)."""
 
 
 # --- DATABASE ROWS ----------------------------------------------------------------------------------------------------
@@ -457,6 +462,12 @@ class SevenTVBase(Component):
                 raise
 
     # --- COMMON QUERIES -----------------------------------------------------------------------------------------------
+
+    def channel_page_url(self, broadcaster: twitchio.PartialUser) -> str | None:
+        """Return the URL of the channel's 7TV page, or None if the bot serves no pages (the local adapter)."""
+        if not isinstance(self.bot.adapter, StarletteAdapter) or broadcaster.name is None:
+            return None
+        return f"{self.bot.domain}{CHANNEL_PAGE_PATH.format(channel=broadcaster.name)}"
 
     async def select_allow_common_words(self, broadcaster_id: str) -> bool:
         """Select broadcaster's allow common words boolean."""

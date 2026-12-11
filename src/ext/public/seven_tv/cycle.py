@@ -150,6 +150,8 @@ class CycleEmotes(SevenTVBase):
             f"emote_count={row.emote_count}",
             f"emote_set_id={row.emote_set_id}",
         ])
+        if (url := self.channel_page_url(ctx.broadcaster)) is not None:
+            status += f" \N{BULLET} page={url}"
         await ctx.send(f"{status} {self.EMOTE}")
 
     @is_broadcaster_dev_or_editor()
@@ -236,6 +238,8 @@ class CycleEmotes(SevenTVBase):
         emote_set_emotes = await emote_set.fetch_all_emotes()
         cycle_emotes = [emote.alias for emote in emote_set_emotes if emote.id in emote_ids]
         content = f"Total: {len(cycle_emotes)}; " + " ".join(cycle_emotes)
+        if (url := self.channel_page_url(ctx.broadcaster)) is not None:
+            content = f"Who added them and when: {url} \N{BULLET} {content}"
         await ctx.chunk_send(content)
 
     async def process_cycle_redemption(

@@ -127,6 +127,14 @@ e.g. ``!add`` or ``!who-added``.
 
 .. autochatcommand:: ext.public.seven_tv.SevenTVPublic.stv_who_added
 
+🌐 Channel Page
+#####################
+
+Chat messages are too short for long lists, so every channel that uses these features has a web page with
+its cycle emotes (who added them and which one leaves next), emote stats and blacklist:
+``https://parrot-thankful-trivially.ngrok-free.app/7tv/<channel>``, e.g. ``.../7tv/irene_adler__``.
+``!7tv cycle status``, ``!7tv cycle show-emotes``, ``!7tv stats`` and ``!7tv unused`` link to it.
+
 📊 Emote Stats
 #####################
 
