@@ -13,6 +13,7 @@ from typing import TYPE_CHECKING, Any, override
 import discord
 import twitchio
 from loguru import logger
+from starlette.responses import PlainTextResponse
 from twitchio import eventsub
 from twitchio.ext import commands
 from twitchio.web import StarletteAdapter
@@ -36,6 +37,7 @@ if TYPE_CHECKING:
     import datetime as dt
 
     from aiohttp import ClientSession
+    from starlette.requests import Request
     from twitchio.user import PartialUser
 
     from shared.concepts.db import Pool
@@ -77,6 +79,14 @@ class AdapterEnum(enum.Enum):
     def domain(self) -> str:
         """Domain the adapter serves its pages (e.g. Twitch OAuth links) at."""
         return self.value
+
+
+HEALTH_PATH = "/health"
+"""Route the healthcheck heartbeat requests through the public ngrok URL to check that the tunnel is up."""
+
+
+async def _health(_: Request) -> PlainTextResponse:  # ruff: ignore[unused-async] a sync route would run in a thread
+    return PlainTextResponse("ok")
 
 
 async def _get_profile_image(user: twitchio.PartialUser) -> str | None:
@@ -194,8 +204,12 @@ class Bot(BotBase, commands.AutoBot):
             bearer_token=env.SEVEN_TV_BEARER,
             bot_7tv_user_id=const.StvID.BOT,
         )
+        self.health_url: str | None = None
+        """Public URL of the adapter's `/health` route, `None` with the local adapter (no tunnel to check)."""
         if adapter is not None:
             register_stv_token_page(adapter, self)
+            adapter.add_route(HEALTH_PATH, _health, methods=["GET"])
+            self.health_url = f"{self.domain}{HEALTH_PATH}"
 
         # initialized later
         self.launch_time: dt.datetime

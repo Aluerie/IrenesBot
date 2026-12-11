@@ -243,7 +243,8 @@ class Control(DevComponent):
     async def heartbeat_task(self) -> None:
         """Ping the healthchecks.io check, which alerts me when these pings stop coming.
 
-        Skips the ping unless every conduit websocket shard is connected to Twitch and the database answers.
+        Skips the ping unless every conduit websocket shard is connected to Twitch, the database answers
+        and the bot's web pages (Twitch OAuth, the 7TV token page) are reachable through the public ngrok URL.
         """
         if not env.HEALTHCHECK_URL:
             return
@@ -256,8 +257,39 @@ class Control(DevComponent):
         except Exception as exc:  # ruff: ignore[blind-except] any database failure just means "not healthy"
             logger.warning("Healthcheck: skipping the ping, the database doesn't answer: {!r}", exc)
             return
+        if (problem := await self.check_tunnel()) is not None:
+            logger.warning("Healthcheck: skipping the ping, the ngrok tunnel is down: {}", problem)
+            return
         async with self.bot.session.get(env.HEALTHCHECK_URL, timeout=aiohttp.ClientTimeout(total=10)) as response:
             response.raise_for_status()
+
+    async def check_tunnel(self) -> str | None:
+        """Request the bot's own `/health` route through the public ngrok URL.
+
+        Returns
+        -------
+        str | None
+            What went wrong, or `None` when the bot answered (or runs with the local adapter, so there's no tunnel).
+            A dropped tunnel shows up as a connection error or as ngrok's own error page, e.g. `ERR_NGROK_3200`.
+        """
+        if self.bot.health_url is None:
+            return None
+        try:
+            async with self.bot.session.get(
+                self.bot.health_url,
+                # without it, ngrok's free plan may answer with its "you are about to visit" page instead of the bot
+                headers={"ngrok-skip-browser-warning": "1"},
+                timeout=aiohttp.ClientTimeout(total=10),
+                allow_redirects=False,
+            ) as response:
+                if (error_code := response.headers.get("ngrok-error-code")) is not None:
+                    return f"ngrok answered {response.status} {error_code}"
+                body = await response.text()
+                if response.status != 200 or body != "ok":
+                    return f"unexpected answer {response.status}: {body[:100]!r}"
+        except (aiohttp.ClientError, TimeoutError) as exc:
+            return repr(exc)
+        return None
 
 
 async def setup(bot: Bot) -> None:
