@@ -21,7 +21,7 @@ import ext
 from config import env
 from shared import clock, errors, fmt, fuzzy, globs, runtime
 from shared.apis import stv
-from shared.concepts import BotBase
+from shared.concepts import BotBase, LogNotifier
 from shared.models import db_row
 from shared.scheduler import Scheduler
 from utils import const, docs
@@ -171,6 +171,8 @@ class Bot(BotBase, commands.AutoBot):
         # Components register their job handlers when they are added (see `add_component`);
         # the scheduler starts running jobs in `setup_hook`.
         self.scheduler: Scheduler = Scheduler(pool, on_error=self.on_scheduler_error)
+        self.log_notifier: LogNotifier = LogNotifier(self)
+        """Sends warnings and logged errors to the notifications channel, once `setup_hook` starts it."""
         self.timezones: ChatterTimezones = ChatterTimezones(pool)
         """Timezones that chatters saved with ``!timezone``."""
 
@@ -376,6 +378,7 @@ class Bot(BotBase, commands.AutoBot):
                 * public - public accounts
             3. The bot saves the tokens to the database and subscribes to the account's EventSub events.
         """
+        self.log_notifier.start()
         await load_stv_token(self)
         # jobs of kinds without a handler just wait, and nothing runs before the bot is ready
         await self.scheduler.start(wait_until=self.wait_until_ready)
@@ -436,6 +439,7 @@ class Bot(BotBase, commands.AutoBot):
         """Stop running scheduled jobs (their handlers still need Twitch and the database), then close the bot."""
         await self.scheduler.close()
         await super().close(**options)
+        await self.log_notifier.stop()  # last, so warnings from closing get sent too; the session is still open
 
     @override
     async def event_oauth_authorized(self, payload: twitchio.authentication.UserTokenPayload) -> None:
