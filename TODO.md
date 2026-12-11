@@ -4,6 +4,10 @@
   - Request a cheap route that the adapter always serves, and accept any HTTP answer: only a connection error or ngrok's own error page (e.g. `ERR_NGROK_3200`, tunnel offline) means the tunnel is down.
   - Only when the bot runs with the remote adapter; with the local one there's no tunnel to check.
   - It's possible that should belong to D:/CODE/LalaBot functionality because we might implement some website or maybe overlay or maybe some other project with endpoints, or maybe we will host D:/CODE/Onebros there
+- [ ] Read-only web page per channel for the 7TV features: current cycle emotes (with who added them and when they rotate out), permanent emotes and the blacklist. `!7tv cycle show-emotes` hits chat length limits, a page doesn't.
+  - Serve it from the web adapter like the 7TV token page (`adapter.add_route` in `src/core/stv_token.py`), e.g. `/7tv/<channel>`.
+  - Link it from `!7tv cycle status` and friends.
+  - Maybe later the Dota commands (`!np` list, `!mmr` history) get a page there too.
 - [ ] Maybe rewrite utils.fuzzy to be more performant
 
 ## 📥 From Super Productivity (outdated, either finish or prune me, but it might be really outdated)
