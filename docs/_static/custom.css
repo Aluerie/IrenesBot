@@ -56,3 +56,9 @@ div.sd-container-fluid.sd-sphinx-override.sd-mb-4.sd-p-0.surface.docutils>div>di
 div.sd-container-fluid.sd-sphinx-override.sd-mb-4.sd-p-0.surface.docutils>div>div:nth-child(2)>div>div {
     background: #442310;
 }
+/* Restriction icons in the "All commands" tables: the tooltip says who can use the command. */
+.command-table abbr {
+    cursor: help;
+    text-decoration: none;
+    border-bottom: none;
+}

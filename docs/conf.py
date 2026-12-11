@@ -10,6 +10,7 @@ import tomllib
 from pathlib import Path
 from typing import TYPE_CHECKING, Any
 
+from docutils import nodes
 from dotenv import dotenv_values
 
 sys.path.insert(0, str(Path("..", "src").resolve()))
@@ -164,6 +165,21 @@ def remove_module_docstring(
         del lines[:]  # ruff: ignore[delete-full-slice]
 
 
+def describe_page_with_first_paragraph(app: application.Sphinx, doctree: nodes.document) -> None:
+    """Use the page's first paragraph as its link preview description, unless the page sets ``:og:description:``.
+
+    sphinxext-opengraph's own description is the text of the whole page cut at ``ogp_description_length``,
+    which runs into command sections, and it loses the spaces around inline icons ("is@Irene").
+    """
+    metadata = app.env.metadata[app.env.docname]
+    if "og:description" in metadata:
+        return
+    paragraph = next(doctree.findall(nodes.paragraph), None)
+    if paragraph is not None:
+        metadata["og:description"] = " ".join(paragraph.astext().split())
+
+
 def setup(app: application.Sphinx) -> None:
     """Sphinx framework. Adding some handlers."""
     app.connect("autodoc-process-docstring", remove_module_docstring)
+    app.connect("doctree-read", describe_page_with_first_paragraph)

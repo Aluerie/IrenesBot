@@ -1,6 +1,6 @@
 .. meta::
     :description lang=en:
-        IrenesBot is @Irene_Adler__'s personal twitch.tv bot.
+        IrenesBot is @Irene_Adler__'s personal multipurpose twitch.tv bot.
 
 👋 Welcome to @IrenesBot's documentation!
 =========================================
@@ -18,6 +18,33 @@ personal multipurpose :iconify:`logos:twitch` `twitch.tv <https://www.twitch.tv>
 
 .. image:: /_static/images/SocialPreview.png
 
+.. grid:: 1 2 2 2
+   :gutter: 2
+
+   .. grid-item-card:: 💌 Invite the bot
+      :link: how_to_invite
+      :link-type: ref
+
+      Add the bot to your channel in a couple of clicks.
+
+   .. grid-item-card:: 📋 All commands
+      :link: starting/commands
+      :link-type: doc
+
+      Every command on one page, with links to the details.
+
+   .. grid-item-card:: 🤩 F.A.Q.
+      :link: starting/faq
+      :link-type: doc
+
+      Prefixes, the moderator role, troubleshooting and removing the bot.
+
+   .. grid-item-card:: ⚙️ Run your own
+      :link: developers/setup
+      :link-type: doc
+
+      Setup guide for developers.
+
 
 .. toctree::
    :maxdepth: 1
@@ -25,9 +52,8 @@ personal multipurpose :iconify:`logos:twitch` `twitch.tv <https://www.twitch.tv>
    :hidden:
 
    starting/invite
-   starting/faq
    starting/commands
-   starting/privacy
+   starting/faq
 
 .. toctree::
    :maxdepth: 1

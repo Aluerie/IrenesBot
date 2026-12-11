@@ -1,3 +1,5 @@
+:og:description: Dota 2 commands for Twitch chat: rank medals, live match stats, notable players, win-loss score and more.
+
 :iconify:`thesvg-color:dota-2` Dota 2 features
 ==============================================
 

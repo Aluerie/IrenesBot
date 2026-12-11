@@ -9,7 +9,7 @@ import pkgutil
 import re
 from typing import TYPE_CHECKING, Any, ClassVar, override
 
-from chat_command import PREFIX, describe_permissions, guard_names
+from chat_command import IGNORED_GUARDS, PREFIX, describe_permissions, guard_names
 from docutils import nodes
 from sphinx import addnodes
 from sphinx.transforms.post_transforms import SphinxPostTransform
@@ -34,6 +34,9 @@ SHORTCUT_PATTERN = re.compile(r"Shortcut for ``!(?P<target>[^`]+)``")
 
 # Commands with these guards are for the developer only, so the public cheat sheet leaves them out.
 HIDDEN_GUARDS = {"is_owner"}
+
+# Icons for the guards that limit when a command works rather than who can use it. Every other guard gets 🔒.
+GUARD_ICONS = {"is_online": "🔴"}
 
 # Marks the link of a group command, so `DropUndocumentedGroups` can find it.
 GROUP_ATTRIBUTE = "irenesbot_command_group"
@@ -62,8 +65,28 @@ def collect_commands(name: str) -> list[commands.Command[Any, Any]]:
     return list(found.values())
 
 
+def summary(cmd: commands.Command[Any, Any]) -> str:
+    """Get the first paragraph of the command's docstring, on one line."""
+    first_paragraph = (cmd.help or "No description.").strip().split("\n\n", 1)[0]
+    return " ".join(line.strip() for line in first_paragraph.splitlines())
+
+
+def restriction_badge(cmd: commands.Command[Any, Any]) -> str:
+    """Get an icon for a command not everybody can use at any time, with who can use it in its tooltip, or ``""``.
+
+    For example, ``:abbr:`🔒 (Broadcaster, moderators)``` renders 🔒 that shows "Broadcaster, moderators" on hover.
+    """
+    names = [name for name in guard_names(cmd) if name not in IGNORED_GUARDS]
+    if not names:
+        return ""
+    icons = "".join(dict.fromkeys(GUARD_ICONS.get(name, "🔒") for name in names))
+    return f":abbr:`{icons} ({describe_permissions(cmd)})`"
+
+
 class CommandTable(SphinxDirective):
-    """Render a table of the chat commands from a module: command, aliases and who can use it.
+    """Render a table of the chat commands from a module: command, aliases and the docstring's first paragraph.
+
+    Commands that not everybody can use get an icon with a tooltip saying who can (see ``restriction_badge``).
 
     A command links to its section in the docs (see ``command_anchor``), and stays plain text if it has none.
     Group commands without a section are left out: they only list their subcommands, which are in the table anyway.
@@ -97,19 +120,20 @@ class CommandTable(SphinxDirective):
 
         lines = [
             ".. list-table::",
-            "   :widths: 3 3 4",
+            "   :widths: 3 3 6",
             "   :header-rows: 1",
+            "   :class: command-table",
             "",
             "   * - Command",
             "     - Aliases",
-            "     - Who can use",
+            "     - Description",
         ]
         for cmd in shown:
             alias_text = ", ".join(f"``{alias}``" for alias in aliases[cmd.qualified_name]) or "-"
             lines.extend((
-                f"   * - ``{PREFIX}{cmd.qualified_name}``",
+                f"   * - ``{PREFIX}{cmd.qualified_name}`` {restriction_badge(cmd)}".rstrip(),
                 f"     - {alias_text}",
-                f"     - {describe_permissions(cmd)}",
+                f"     - {summary(cmd)}",
             ))
         result = self.parse_text_to_nodes("\n".join(lines))
 
