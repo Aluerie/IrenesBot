@@ -79,13 +79,6 @@ personal multipurpose :iconify:`logos:twitch` `twitch.tv <https://www.twitch.tv>
 
 .. toctree::
    :maxdepth: 1
-   :caption: API Reference (for devs)
-   :hidden:
-
-   reference/index
-
-.. toctree::
-   :maxdepth: 1
    :caption: Appendix
    :hidden:
 

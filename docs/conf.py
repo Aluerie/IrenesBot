@@ -8,7 +8,7 @@ import os
 import sys
 import tomllib
 from pathlib import Path
-from typing import TYPE_CHECKING, Any
+from typing import TYPE_CHECKING
 
 from docutils import nodes
 from dotenv import dotenv_values
@@ -84,10 +84,7 @@ html_theme_options = {
 
 extensions = [
     "sphinx.ext.duration",
-    "sphinx.ext.doctest",
     "sphinx.ext.autodoc",
-    "sphinx.ext.autosummary",
-    "sphinx.ext.intersphinx",
     "sphinx.ext.napoleon",
     # "numpydoc",
     "sphinx_design",
@@ -124,47 +121,12 @@ linkcheck_ignore = [
     r"https?://localhost:4343/.*",
     r"https://parrot-thankful-trivially\.ngrok-free\.app/.*",
     r"https://id\.twitch\.tv/oauth2/.*",
-    # API endpoints mentioned in docstrings, not pages: they answer a plain GET with errors.
-    r"https://api\.7tv\.app/.*",
-    r"https://dota2\.com/webapi/.*",
-    # Answers bots with 403.
-    r"https://stackoverflow\.com/.*",
 ]
-
-intersphinx_mapping = {
-    "python": ("https://docs.python.org/3/", None),
-    "sphinx": ("https://www.sphinx-doc.org/en/master/", None),
-}
-intersphinx_disabled_domains = ["std"]
-# Without a timeout, an inventory download that stalls (it does on my home network) hangs the whole build.
-# With it, the build just warns and leaves those links unresolved.
-intersphinx_timeout = 15
-
 
 templates_path = ["_templates"]
 
 
 epub_show_urls = "no"
-
-
-def remove_module_docstring(
-    app: application.Sphinx,  # ruff: ignore[unused-function-argument]
-    what: str,
-    name: str,  # ruff: ignore[unused-function-argument]
-    obj: Any,  # ruff: ignore[unused-function-argument]
-    options: Any,  # ruff: ignore[unused-function-argument]
-    lines: list[Any],
-) -> None:
-    """Delete all module docstrings.
-
-    Generally, We include license/copyright notions there so we don't want the documentation to be spammed with it.
-
-    Source
-    ------
-    * https://stackoverflow.com/a/18031024/19217368
-    """
-    if what == "module":
-        del lines[:]  # ruff: ignore[delete-full-slice]
 
 
 def describe_page_with_first_paragraph(app: application.Sphinx, doctree: nodes.document) -> None:
@@ -183,5 +145,4 @@ def describe_page_with_first_paragraph(app: application.Sphinx, doctree: nodes.d
 
 def setup(app: application.Sphinx) -> None:
     """Sphinx framework. Adding some handlers."""
-    app.connect("autodoc-process-docstring", remove_module_docstring)
     app.connect("doctree-read", describe_page_with_first_paragraph)

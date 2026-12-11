@@ -29,14 +29,7 @@ EMOTES: Final[dict[str, str]] = json.loads((Path(__file__).parent / "chat_emotes
 BADGE_URL: Final = "https://static-cdn.jtvnw.net/badges/v1/{}/2"
 BROADCASTER: Final = ("Broadcaster", BADGE_URL.format("5527c58c-fb7d-422d-b71b-f309dcb85cc1"))
 MODERATOR: Final = ("Moderator", BADGE_URL.format("3267646d-33f0-4b17-b3df-f923a41db1d0"))
-# The "Chat Bot" badge, drawn here: a teal square with a robot.
-BOT_BADGE_SVG: Final = (
-    '<svg class="tc-badge" viewBox="0 0 18 18" role="img" aria-label="Chat Bot"><title>Chat Bot</title>'
-    '<rect width="18" height="18" rx="2" fill="#00a3a3"/>'
-    '<rect x="4" y="6" width="10" height="8" rx="2" fill="#fff"/>'
-    '<rect x="8.4" y="3" width="1.2" height="3" fill="#fff"/><circle cx="9" cy="3" r="1.2" fill="#fff"/>'
-    '<circle cx="7" cy="10" r="1.2" fill="#00a3a3"/><circle cx="11" cy="10" r="1.2" fill="#00a3a3"/></svg>'
-)
+CHAT_BOT: Final = ("Chat Bot", BADGE_URL.format("3ffa9565-c35b-4cad-800b-041e60659cf2"))
 
 
 class Chatter(NamedTuple):
@@ -53,7 +46,7 @@ def _badge(title: str, url: str) -> str:
 
 KNOWN_CHATTERS: Final = {
     "irene_adler__": Chatter("Irene_Adler__", "#8a5cf5", _badge(*BROADCASTER)),
-    "irenesbot": Chatter("IrenesBot", "#a970ff", _badge(*MODERATOR) + BOT_BADGE_SVG),
+    "irenesbot": Chatter("IrenesBot", "#a970ff", _badge(*MODERATOR) + _badge(*CHAT_BOT)),
 }
 # Twitch's default name colors, for chatters without a color of their own.
 DEFAULT_COLORS: Final = (
