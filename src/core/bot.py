@@ -508,7 +508,7 @@ class Bot(BotBase, commands.AutoBot):
         if len(self.revoked_subscriptions) > 1:
             return  # the first one's notification below includes this one
 
-        # a password change revokes several subscriptions at once: send one ping for all of them
+        # a password change revokes several subscriptions at once: send one notification for all of them
         await asyncio.sleep(10.0)
         revoked, self.revoked_subscriptions = self.revoked_subscriptions, []
         await self.notify_developers(
