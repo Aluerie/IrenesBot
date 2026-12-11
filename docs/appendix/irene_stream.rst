@@ -25,6 +25,8 @@ This page is about things my stream has, so if you are a viewer - you can use th
 * **Ads:** warns chat when an ad break starts.
 * **Erm counter:** counts every Erm in chat and announces the total now and then (``!erms`` shows it).
 * **Keywords:** echoes some words and phrases when somebody says them in chat.
+* **Chat memory:** remembers the text of the latest 50,000 chat messages, without who sent them, so ``!chatsays``
+  can make up new ones from them. Commands, links and @mentions aren't remembered.
 * **Timers:** posts a message from time to time while chat is active, and an announcement every five hours of stream.
 * **Discord:** posts a notification in my Discord server when the stream goes live.
 
