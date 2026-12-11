@@ -14,7 +14,7 @@ lazy import twitchio
 from shared import clock, errors
 from shared.apis.stv import EmoteNotFoundError
 from shared.concepts import loop
-from utils import guards
+from utils import guards, rewards
 
 from .base import (
     BlacklistSettingsRow,
@@ -235,8 +235,8 @@ class Blacklist(SevenTVBase):
             """
             await self.bot.pool.execute(query, emote.id, redemption.broadcaster.id, redemption.user.id)
 
-        await self.redemption_respond(redemption, f"Done {self.EMOTE}")
-        await self.fulfil_redemption(redemption)
+        await rewards.respond(redemption, f"Done {self.EMOTE}", sender=self.bot.bot_id)
+        await rewards.fulfill(redemption)
         log.info("Done with blacklist redemption for ({})", emote.id)
 
     @commands.Component.listener(name="custom_redemption_add")

@@ -9,7 +9,7 @@ from typing import TYPE_CHECKING
 from twitchio.ext import commands
 lazy import twitchio
 
-from utils import guards
+from utils import guards, rewards
 
 from .base import (
     RewardCreateFlags,
@@ -135,8 +135,8 @@ class PermanentEmotes(SevenTVBase):
         await emote_set.add_emote(emote_id=emote.id, emote_alias=alias)
         log.debug("Added #{}", emote.id)
 
-        await self.redemption_respond(redemption, f"Done {self.EMOTE}")
-        await self.fulfil_redemption(redemption)
+        await rewards.respond(redemption, f"Done {self.EMOTE}", sender=self.bot.bot_id)
+        await rewards.fulfill(redemption)
         log.info("Done with the redemption '{}' ({})", alias, emote.id)
 
     @commands.Component.listener(name="custom_redemption_add")

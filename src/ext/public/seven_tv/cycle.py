@@ -12,7 +12,7 @@ lazy import twitchio
 from shared import errors
 from shared.concepts import loop
 from shared.models import db_row
-from utils import guards
+from utils import guards, rewards
 lazy from shared.apis.stv import PartialEmote, PartialEmoteSet
 
 from .base import (
@@ -276,8 +276,8 @@ class CycleEmotes(SevenTVBase):
         async with self.cycle_locks[redemption.broadcaster.id]:
             await self.cycle_in_emote(redemption, emote_set, emote, alias)
 
-        await self.redemption_respond(redemption, f"Done {self.EMOTE}")
-        await self.fulfil_redemption(redemption)
+        await rewards.respond(redemption, f"Done {self.EMOTE}", sender=self.bot.bot_id)
+        await rewards.fulfill(redemption)
         log.info("Done with cycle redemption for '{}' ({})", alias, emote.id)
 
     async def cycle_in_emote(

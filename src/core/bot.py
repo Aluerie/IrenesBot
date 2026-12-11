@@ -25,7 +25,7 @@ from shared.apis import stv
 from shared.concepts import BotBase, LogNotifier
 from shared.models import db_row
 from shared.scheduler import Scheduler
-from utils import const, docs
+from utils import const, docs, rewards
 
 from .context import Context
 from .streamers import Streamer, StreamerIndex
@@ -344,10 +344,7 @@ class Bot(BotBase, commands.AutoBot):
             # Twitch channel point redeems are somewhat like commands
             # So let's answer them in chat if any errors happened
             # Other listeners probably don't need a response since they don't have a user waiting for it.
-            refunded = False
-            with contextlib.suppress(twitchio.HTTPException):
-                await original.refund(token_for=original.broadcaster.id)
-                refunded = True
+            refunded = await rewards.refund(original)
             suffix = " (refunded)" if refunded else ""
 
             notify = await self.respond_per_policy(

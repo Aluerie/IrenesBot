@@ -5,7 +5,6 @@
 from __future__ import annotations
 
 import asyncio
-import contextlib
 import datetime as dt
 import re
 from collections import defaultdict
@@ -17,11 +16,11 @@ import twitchio
 from twitchio.ext import commands
 
 from core import Component
-from shared import clock, errors, globs, ut
+from shared import clock, errors, globs
 from shared.apis.stv import EmoteNotFoundError, PartialEmote, PartialEmoteSet, StvClient, UnsatisfyingResultError
 from shared.concepts import loop, prefixed_logger
 from shared.models import db_row
-from utils import const
+from utils import const, rewards
 
 from .common_words import COMMON_WORDS
 from .live import EmoteSetWatcher
@@ -438,9 +437,8 @@ class SevenTVBase(Component):
 
         The first unexpected error stops processing this queue: it propagates after its redemption is refunded.
         """
-        custom_reward = ut.ni(
-            await self.bot.create_partialuser(broadcaster_id).fetch_custom_rewards(ids=[reward_id], manageable=True)
-        )
+        broadcaster = self.bot.create_partialuser(broadcaster_id)
+        custom_reward = await rewards.fetch_reward(broadcaster, reward_id, manageable=True)
         if custom_reward is None:
             return
 
@@ -453,9 +451,9 @@ class SevenTVBase(Component):
                 errors.NotAllowedError,
                 errors.RespondWithError,
             ):
-                await self.redemption_refund(redemption)
+                await rewards.refund(redemption)
             except Exception:
-                await self.redemption_refund(redemption)
+                await rewards.refund(redemption)
                 raise
 
     # --- COMMON QUERIES -----------------------------------------------------------------------------------------------
@@ -508,62 +506,6 @@ class SevenTVBase(Component):
         query = "DELETE FROM stv_cycle_emotes WHERE emote_id = $1 AND emote_set_id = $2"
         await self.bot.pool.execute(query, emote_id, emote_set_id)
 
-    # --- COMMON UTILS -------------------------------------------------------------------------------------------------
-
-    async def fulfil_redemption(
-        self,
-        redemption: twitchio.ChannelPointsRedemptionAdd | twitchio.CustomRewardRedemption,
-    ) -> None:
-        """Fulfil redemption.
-
-        TwitchIO quirk - the interface for ``ChannelPointsRedemptionAdd`` and ``CustomRewardRedemption`` is slightly
-        different despite essentially representing the same thing, but we still need to account for the differences.
-        """
-        if redemption.status != "UNFULFILLED":
-            # Already done
-            return
-
-        with contextlib.suppress(twitchio.HTTPException):
-            if isinstance(redemption, twitchio.ChannelPointsRedemptionAdd):
-                await redemption.fulfill(token_for=redemption.broadcaster.id)
-            else:
-                await redemption.fulfill()
-
-    async def redemption_refund(
-        self,
-        redemption: twitchio.ChannelPointsRedemptionAdd | twitchio.CustomRewardRedemption,
-    ) -> None:
-        """Redemption refund.
-
-        TwitchIO quirk - the interface for ``ChannelPointsRedemptionAdd`` and ``CustomRewardRedemption`` is slightly
-        different despite essentially representing the same thing, but we still need to account for the differences.
-        """
-        if redemption.status != "UNFULFILLED":
-            # Already done
-            return
-
-        with contextlib.suppress(twitchio.HTTPException):
-            if isinstance(redemption, twitchio.ChannelPointsRedemptionAdd):
-                await redemption.refund(token_for=redemption.broadcaster.id)
-            else:
-                # ``CustomRewardRedemption`` automatically puts proper token
-                await redemption.refund()
-
-    async def redemption_respond(
-        self,
-        redemption: twitchio.ChannelPointsRedemptionAdd | twitchio.CustomRewardRedemption,
-        content: str,
-    ) -> None:
-        """Redemption respond.
-
-        TwitchIO quirk - the interface for ``ChannelPointsRedemptionAdd`` and ``CustomRewardRedemption`` is slightly
-        different despite essentially representing the same thing, but we still need to account for the differences.
-        """
-        if isinstance(redemption, twitchio.ChannelPointsRedemptionAdd):
-            await redemption.respond(content)
-        else:
-            await redemption.broadcaster.send_message(content, sender=self.bot.bot_id)
-
     # --- VALIDATIONS --------------------------------------------------------------------------------------------------
 
     NO_REWARD_ERROR_MSG = "This broadcaster does not have {0!r} channel points reward set up " + EMOTE
@@ -596,7 +538,7 @@ class SevenTVBase(Component):
 
     async def validate_reward_id(
         self,
-        redemption: twitchio.ChannelPointsRedemptionAdd | twitchio.CustomRewardRedemption,
+        redemption: rewards.Redemption,
         reward: Reward,
     ) -> bool:
         """Validate reward id.
@@ -609,7 +551,7 @@ class SevenTVBase(Component):
 
         if self.is_dev(redemption.user.id):
             # Refund the points for Irene because you know, testing costs :D
-            await self.redemption_refund(redemption)
+            await rewards.refund(redemption)
         return True
 
     async def validate_is_emote_blacklisted(self, broadcaster_id: str, emote_id: str) -> Literal[True]:
@@ -783,7 +725,7 @@ class SevenTVBase(Component):
         await ctx.send(
             f"Created {reward.name} channel points reward; "
             "PS. if you want to edit it (e.g. text or color) - visit your creator dashboard "
-            f"(dashboard.twitch.tv/u/{ctx.broadcaster.name}/viewer-rewards/channel-points/rewards). "
+            f"({rewards.dashboard_url(ctx.broadcaster.name)}). "
             f"Just don't remove `Require Viewer to Enter Text`, please {self.EMOTE}",
         )
         return custom_reward.id
@@ -796,7 +738,7 @@ class SevenTVBase(Component):
             msg = f"Broadcaster does not have {reward.name} channel points reward set up {self.EMOTE}"
             raise errors.RespondWithError(msg)
 
-        custom_reward = ut.ni(await broadcaster.fetch_custom_rewards(ids=[reward_id]))
+        custom_reward = await rewards.fetch_reward(broadcaster, reward_id)
         if custom_reward is None:
             msg = (
                 f"It seems the {reward.name} reward was deleted? "

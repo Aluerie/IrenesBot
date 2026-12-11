@@ -7,7 +7,6 @@ Manages the channel point reward (usually called "First!") which only one chatte
 
 from __future__ import annotations
 
-import contextlib
 import datetime as dt
 import re
 from typing import TYPE_CHECKING, override
@@ -21,7 +20,7 @@ from core import Component
 from shared import clock, errors, fmt, globs
 from shared.concepts import loop
 from shared.models import db_row
-from utils import const, guards
+from utils import const, guards, rewards
 
 if TYPE_CHECKING:
     from core import Bot, Context
@@ -104,7 +103,7 @@ class FirstChatterChannelRewardManagement(Component):
         await ctx.send(
             "Successfully created channel reward 'First'! If you want to edit it (e.g. text or color) - "
             "visit your creator dashboard "
-            f"(dashboard.twitch.tv/u/{ctx.broadcaster.name}/viewer-rewards/channel-points/rewards)",
+            f"({rewards.dashboard_url(ctx.broadcaster.name)})",
         )
 
     @guards.is_broadcaster_or_dev()
@@ -152,23 +151,6 @@ class FirstChatterChannelRewardManagement(Component):
             FROM first_chatter_rewards;
         """
         return await self.bot.pool.fetch_as(FirstChatterRewardsRow, query)
-
-    # TWITCH HELPERS
-
-    async def fetch_twitch_reward(
-        self,
-        broadcaster: twitchio.PartialUser,
-        reward_id: str,
-    ) -> twitchio.CustomReward | None:
-        """Fetch the custom reward from Twitch.
-
-        Returns
-        -------
-        twitchio.CustomReward | None
-            The reward or `None` if Twitch returned nothing for the `reward_id`.
-        """
-        rewards = await broadcaster.fetch_custom_rewards(ids=[reward_id])
-        return next(iter(rewards), None)
 
     # LISTENERS
 
@@ -256,8 +238,7 @@ class FirstChatterChannelRewardManagement(Component):
             msg = f"@{name}, Gratz! you've been first {count} times {const.Stv.gg} {globs.TwitchEmote.EZ}"
 
         await redemption.respond(msg)
-        with contextlib.suppress(twitchio.HTTPException):
-            await redemption.fulfill(token_for=redemption.broadcaster.id)
+        await rewards.fulfill(redemption)
         await redemption.broadcaster.update_custom_reward(
             id=redemption.reward.id,
             title=f"@{name} was 1st today!",
@@ -283,7 +264,7 @@ class FirstChatterChannelRewardManagement(Component):
         original_title
             The title to restore. Falls back to the default title if empty or `None`.
         """
-        first_reward = await self.fetch_twitch_reward(broadcaster, reward_id)
+        first_reward = await rewards.fetch_reward(broadcaster, reward_id)
         if first_reward is None:
             logger.warning("🥇 First: reward {} of streamer {} was not found on Twitch.", reward_id, broadcaster.id)
             return
@@ -342,7 +323,7 @@ class FirstChatterChannelRewardManagement(Component):
         for row in await self.fetch_all_rewards():
             partial_user = self.bot.create_partialuser(row.streamer_id)
             try:
-                first_reward = await self.fetch_twitch_reward(partial_user, row.reward_id)
+                first_reward = await rewards.fetch_reward(partial_user, row.reward_id)
             except twitchio.HTTPException:
                 logger.exception("🥇 First: Failed to fetch the reward for streamer {}.", row.streamer_id)
                 continue
