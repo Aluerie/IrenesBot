@@ -593,6 +593,10 @@ class MMRBot(Component):
         """Show which team has a gold lead and by how much."""
         match = await self.get_live_match(ctx.broadcaster.id)
         stats = await self.get_real_time_stats(match)
+        if stats.radiant_nw is None or stats.dire_nw is None:
+            # e.g. event games: a single team of 4 players
+            await self.send_with_tag(ctx, match, "There's no lead in a match without two teams.", delayed=True)
+            return
         lead = stats.radiant_nw - stats.dire_nw
         if lead == 0:
             summary = "Net worth is even"  # is it even possible in Dota :D
