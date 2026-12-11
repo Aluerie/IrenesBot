@@ -14,6 +14,7 @@ import seven_tv_events
 from ext.public.seven_tv import SevenTVPublic
 from ext.public.seven_tv.base import Reward, swap_emotes
 from ext.public.seven_tv.live import EmoteSetWatcher
+from ext.public.seven_tv.stats import emotes_in_message, fit_into_message
 from shared.apis import stv
 from utils import const, docs
 
@@ -216,3 +217,22 @@ async def test_swap_emotes_skips_emotes_already_gone() -> None:
     emote_set = FakeEmoteSet({"old": "Old"})
     await swap(emote_set, ["gone", "old"], "new")
     assert emote_set.emotes == {"new": "new"}
+
+
+# --- EMOTE USAGE ------------------------------------------------------------------------------------------------------
+
+
+def test_emotes_in_message_counts_each_emote_once_and_is_case_sensitive() -> None:
+    """A message counts once per emote, however many times it repeats it; ``erm`` isn't the ``Erm`` emote."""
+    aliases = {"Erm": "erm_id", "ICANT": "icant_id"}
+    assert emotes_in_message("Erm Erm ICANT erm hello", aliases) == {"erm_id", "icant_id"}
+    assert emotes_in_message("Erm? no punctuation glued", aliases) == set()
+
+
+def test_fit_into_message_says_how_many_names_did_not_fit() -> None:
+    """Names that don't fit into one chat message are counted as ``+N more``, and the result stays within the width."""
+    names = [f"emote{i}" for i in range(10)]
+    assert fit_into_message("Unused:", names[:3], width=100) == "Unused: emote0 emote1 emote2"
+    content = fit_into_message("Unused:", names, width=40)
+    assert content == "Unused: emote0 emote1 emote2 +7 more"
+    assert len(content) <= 40

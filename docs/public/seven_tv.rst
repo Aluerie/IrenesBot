@@ -127,6 +127,17 @@ e.g. ``!add`` or ``!who-added``.
 
 .. autochatcommand:: ext.public.seven_tv.SevenTVPublic.stv_who_added
 
+📊 Emote Stats
+#####################
+
+The bot counts how many chat messages use each emote of the attached emote set.
+A message counts once per emote, however many times it repeats it.
+Commands and known bots' messages don't count, and the bot doesn't remember who sent what.
+
+.. autochatcommand:: ext.public.seven_tv.SevenTVPublic.stv_stats
+
+.. autochatcommand:: ext.public.seven_tv.SevenTVPublic.stv_unused
+
 ⚙️ Settings
 #####################
 

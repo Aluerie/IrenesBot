@@ -10,13 +10,14 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING, Any, override
 
-from .base import Reward
+from .base import Reward, log
 from .blacklist import Blacklist
 from .channel import ChannelSetup
 from .cycle import CycleEmotes
 from .dev import SevenTVDevOnly
 from .emotes import EmoteCommands
 from .permanent import PermanentEmotes
+from .stats import EmoteStats
 
 if TYPE_CHECKING:
     from core import Bot
@@ -27,7 +28,7 @@ __all__ = (
 )
 
 
-class SevenTVPublic(PermanentEmotes, CycleEmotes, ChannelSetup, EmoteCommands, Blacklist):
+class SevenTVPublic(PermanentEmotes, CycleEmotes, ChannelSetup, EmoteCommands, Blacklist, EmoteStats):
     """Cycling Emotes."""
 
     def __init__(self, bot: Bot, *args: Any, **kwargs: Any) -> None:
@@ -61,6 +62,8 @@ class SevenTVPublic(PermanentEmotes, CycleEmotes, ChannelSetup, EmoteCommands, B
         self.double_check_cycle_emotes_existence.start()
         self.expire_blacklisted_emotes.start()
         self.refresh_all_stv_editors.start()
+        self.refresh_emote_aliases.start()
+        self.save_emote_usage_task.start()
         await self.emote_set_watcher.start()
         await self.watch_attached_emote_sets()
         await super().component_load()
@@ -72,6 +75,12 @@ class SevenTVPublic(PermanentEmotes, CycleEmotes, ChannelSetup, EmoteCommands, B
         self.double_check_cycle_emotes_existence.stop()
         self.expire_blacklisted_emotes.stop()
         self.refresh_all_stv_editors.stop()
+        self.refresh_emote_aliases.stop()
+        self.save_emote_usage_task.stop()
+        try:
+            await self.save_emote_usage()
+        except Exception:  # ruff: ignore[blind-except], unloading must go on: only the last minute's counts are lost
+            log.exception("Failed to save the 7TV emote usage counted in the last minute")
         await self.emote_set_watcher.close()
         await super().component_teardown()
 
