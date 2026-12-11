@@ -25,6 +25,7 @@ DOCS_URL: Final = "irenesbot.readthedocs.io"
 OAUTH_LINKS_URL: Final = f"https://{DOCS_URL}/developers/setup.html#adapter-setup"
 """The developer docs section with the OAuth links for the bot, public and personal accounts."""
 DOCS_PAGES: Final = {
+    "ext.public.first": "public/first",
     "ext.public.fun": "public/fun",
     "ext.public.lookup": "public/lookup",
     "ext.public.meta": "public/meta",

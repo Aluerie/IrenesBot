@@ -1,7 +1,7 @@
 🤯 Development Tips
 ===================
 
-The tips in this sections are mostly small quirks that from time to time I forget about or specifics of how some things work.
+The tips in this section are mostly small quirks that from time to time I forget about or specifics of how some things work.
 So it's not really that useful. 
 It's not even that much of "tips".
 

@@ -1,0 +1,171 @@
+# Copyright (C) 2020-present, Irene Adler 💜 (@Aluerie).
+# Licensed under MPL-2.0, see the LICENSE file for details.
+"""Sphinx directive that renders a cheat-sheet table of a module's chat commands, straight from the bot's code."""
+
+from __future__ import annotations
+
+import importlib
+import pkgutil
+import re
+from typing import TYPE_CHECKING, Any, ClassVar, override
+
+from chat_command import PREFIX, describe_permissions, guard_names
+from docutils import nodes
+from sphinx import addnodes
+from sphinx.transforms.post_transforms import SphinxPostTransform
+from sphinx.util.docutils import SphinxDirective
+from twitchio.ext import commands
+
+from core import DevComponent
+from utils.docs import command_anchor
+
+if TYPE_CHECKING:
+    from types import ModuleType
+
+    from sphinx.application import Sphinx
+    from sphinx.environment import BuildEnvironment
+    from sphinx.util.typing import ExtensionMetadata
+
+__all__ = ("CommandTable", "setup")
+
+# Commands that are only a shorter name for another one say so in their docstring, e.g. `!add` for `!7tv add`.
+# The table lists them as that command's aliases.
+SHORTCUT_PATTERN = re.compile(r"Shortcut for ``!(?P<target>[^`]+)``")
+
+# Commands with these guards are for the developer only, so the public cheat sheet leaves them out.
+HIDDEN_GUARDS = {"is_owner"}
+
+# Marks the link of a group command, so `DropUndocumentedGroups` can find it.
+GROUP_ATTRIBUTE = "irenesbot_command_group"
+
+
+def _modules(name: str) -> list[ModuleType]:
+    """Import the module ``name`` and, if it's a package, all of its submodules."""
+    module = importlib.import_module(name)
+    if not hasattr(module, "__path__"):
+        return [module]
+    submodules = sorted(info.name for info in pkgutil.iter_modules(module.__path__))
+    return [module, *(importlib.import_module(f"{name}.{submodule}") for submodule in submodules)]
+
+
+def collect_commands(name: str) -> list[commands.Command[Any, Any]]:
+    """Collect the public chat commands of the components in module ``name``, in the order they are defined."""
+    found: dict[str, commands.Command[Any, Any]] = {}
+    for module in _modules(name):
+        for obj in vars(module).values():
+            is_component = isinstance(obj, type) and issubclass(obj, commands.Component)
+            if not is_component or issubclass(obj, DevComponent) or obj.__module__ != module.__name__:
+                continue
+            for attr in vars(obj).values():
+                if isinstance(attr, commands.Command) and not HIDDEN_GUARDS.intersection(guard_names(attr)):
+                    found.setdefault(attr.qualified_name, attr)
+    return list(found.values())
+
+
+class CommandTable(SphinxDirective):
+    """Render a table of the chat commands from a module: command, aliases and who can use it.
+
+    A command links to its section in the docs (see ``command_anchor``), and stays plain text if it has none.
+    Group commands without a section are left out: they only list their subcommands, which are in the table anyway.
+
+    Examples
+    --------
+    .. code-block:: rst
+
+        .. command-table:: ext.public.fun
+    """
+
+    has_content = False
+    required_arguments = 1
+
+    @override
+    def run(self) -> list[nodes.Node]:
+        """Build the table nodes."""
+        cmds = collect_commands(self.arguments[0])
+
+        aliases: dict[str, list[str]] = {}
+        for cmd in cmds:
+            parent = f"{cmd.full_parent_name} " if cmd.full_parent_name else ""
+            aliases[cmd.qualified_name] = [f"{PREFIX}{parent}{alias}" for alias in cmd.aliases]
+        shown: list[commands.Command[Any, Any]] = []
+        for cmd in cmds:
+            match = SHORTCUT_PATTERN.search(cmd.help or "")
+            if match and match["target"] in aliases:
+                aliases[match["target"]] += [f"{PREFIX}{name}" for name in (cmd.name, *cmd.aliases)]
+            else:
+                shown.append(cmd)
+
+        lines = [
+            ".. list-table::",
+            "   :widths: 3 3 4",
+            "   :header-rows: 1",
+            "",
+            "   * - Command",
+            "     - Aliases",
+            "     - Who can use",
+        ]
+        for cmd in shown:
+            alias_text = ", ".join(f"``{alias}``" for alias in aliases[cmd.qualified_name]) or "-"
+            lines.extend((
+                f"   * - ``{PREFIX}{cmd.qualified_name}``",
+                f"     - {alias_text}",
+                f"     - {describe_permissions(cmd)}",
+            ))
+        result = self.parse_text_to_nodes("\n".join(lines))
+
+        # Turn each command's name into a link. It's done on the nodes because a `:ref:` whose text starts
+        # with "!" (as every command does) is Sphinx's syntax for "don't link".
+        rows = [row for table in result for row in table.findall(nodes.row)][1:]  # without the header
+        for row, cmd in zip(rows, shown, strict=True):
+            literal = next(row[0].findall(nodes.literal))
+            xref = addnodes.pending_xref(
+                "",
+                literal.deepcopy(),
+                refdomain="std",
+                reftype="ref",
+                reftarget=command_anchor(cmd.qualified_name),
+                refexplicit=True,
+                refwarn=True,
+                refdoc=self.env.docname,
+            )
+            xref[GROUP_ATTRIBUTE] = isinstance(cmd, commands.Group)
+            literal.replace_self(xref)
+        return result
+
+
+class DropUndocumentedGroups(SphinxPostTransform):
+    """Remove the rows of group commands that have no section in the docs, e.g. ``!7tv cycle``."""
+
+    default_priority = 5  # before Sphinx resolves the references (10)
+    builders: ClassVar = ()  # every builder  # ty: ignore[invalid-attribute-override]
+
+    @override
+    def run(self, **kwargs: Any) -> None:
+        labels = self.env.get_domain("std").anonlabels  # ty: ignore[unresolved-attribute]
+        for xref in list(self.document.findall(addnodes.pending_xref)):
+            if xref.get(GROUP_ATTRIBUTE) and xref["reftarget"] not in labels:
+                row = xref.parent
+                while not isinstance(row, nodes.row):
+                    row = row.parent
+                row.parent.remove(row)
+
+
+def keep_undocumented_commands_as_text(
+    app: Sphinx,  # ruff: ignore[unused-function-argument]
+    env: BuildEnvironment,  # ruff: ignore[unused-function-argument]
+    node: nodes.Element,
+    contnode: nodes.Element,
+) -> nodes.Element | None:
+    """Show a command from a ``command-table`` without its own section in the docs as plain text.
+
+    Other links to commands still fail the build when they are broken.
+    """
+    return contnode if GROUP_ATTRIBUTE in node else None
+
+
+def setup(app: Sphinx) -> ExtensionMetadata:
+    """Register the directive (Sphinx entry point)."""
+    app.add_directive("command-table", CommandTable)
+    app.add_post_transform(DropUndocumentedGroups)
+    app.connect("missing-reference", keep_undocumented_commands_as_text)
+    return {"version": "1.0", "parallel_read_safe": True, "parallel_write_safe": True}

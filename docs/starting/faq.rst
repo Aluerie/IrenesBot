@@ -6,11 +6,11 @@
 
 * The bot's command prefixes are ``!``, ``?``, ``$``. 
   Which means that the bot will respond to all of these commands: ``!hi``, ``?hi``, ``$hi`` with the same response.
-  Maybe in future the bot will support custom per channel command prefixes.
+  Maybe in the future the bot will support custom per channel command prefixes.
 * To be short, this documentation will just write one command prefix (``!``) when mentioning a command.
 
-🤔 Should streamers give the bot moderator role?
-#################################################
+🤔 Should streamers give the bot the moderator role?
+#####################################################
 
 * The bot should give itself a moderator role upon joining your channel. If it doesn't for some reason - please, mod it yourself.
   As it was said in the :ref:`how_to_invite` section -
@@ -52,12 +52,12 @@
   It's a twitch restriction - the bots can manage only those channel point rewards that were created by the bot itself.
   This is why every such feature has ``!feature create`` command.
 * If, for some reason, the channel points redemption can't be satisfied - the bot will try to refund the points to the user.
-* if the bot goes down for some reason - it will still process redemptions queue as soon as it goes online. 
+* If the bot goes down for some reason - it will still process redemptions queue as soon as it goes online. 
   Hence if you see the bot not responding - you don't need to refund the points to users yourself just yet - 
   the bot will try to fix everything on its own.
 
 ✏️ Parse User Input specifics
 ------------------------------
-* If a command supports command flags, e.g. ``!translate Bonne Soiree --to en --from fr``, then if the said command accepts
+* If a command supports command flags, e.g. ``!translate Bonne soirée --to en --from fr``, then if the said command accepts
   positional text - it can only be in the beginning before non-positional command flags. This is to avoid ambiguity, e.g.
-  ``!translate --to en --from fr Bonne Soiree`` is technically ambiguous in vacuum. 
+  ``!translate --to en --from fr Bonne soirée`` is technically ambiguous in a vacuum. 

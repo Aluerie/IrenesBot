@@ -26,6 +26,8 @@ personal multipurpose :iconify:`logos:twitch` `twitch.tv <https://www.twitch.tv>
 
    starting/invite
    starting/faq
+   starting/commands
+   starting/privacy
 
 .. toctree::
    :maxdepth: 1
@@ -37,6 +39,7 @@ personal multipurpose :iconify:`logos:twitch` `twitch.tv <https://www.twitch.tv>
    public/tools
    public/lookup
    public/reminders
+   public/first
    public/seven_tv
    public/dota2
 
@@ -61,4 +64,3 @@ personal multipurpose :iconify:`logos:twitch` `twitch.tv <https://www.twitch.tv>
    :hidden:
 
    appendix/irene_stream
-   appendix/test

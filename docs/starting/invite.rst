@@ -25,7 +25,7 @@ From the developer side, it's quite a headache to set up the authorization proce
 But without much explanation - 
 even pleb developers like me need to have a running web-app with a public facing URL that :iconify:`logos:twitch` twitch will use to callback after authorization.
 A fancy looking domain costs some money, but as I said -  I'm a bit stingy.
-However, I assure you, it's safe to click. Me and a few people have already authorized the bot this way.
+However, I assure you, it's safe to click. A few other people and I have already authorized the bot this way.
 
 So, the link will redirect you to a normal :iconify:`logos:twitch` twitch.tv authorization page like shown in the screenshot below. 
 Here, you can read what permissions my bot is asking from you and press "Authorize" if you are okay with giving my bot those permissions.
@@ -71,4 +71,4 @@ Thanks for adding the bot.
 .. warning::
 
     If I add more public features or if you ask me to add some feature - I might add more permissions to the link. 
-    In that case you will have to reauthorize the bot order to have access to the new features.
+    In that case you will have to re-authorize the bot in order to have access to the new features.

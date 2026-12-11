@@ -37,8 +37,23 @@ GUARD_NOTE_MAPPING = {
     "is_broadcaster_or_dev": "Broadcaster",
     "_is_broadcaster_dev_or_editor_predicate": "Broadcaster, 7tv editors",
     "is_broadcaster_dev_editor_or_adder": ("Broadcaster, 7tv editors, a person who added the emote"),
-    "is_allowed_to_add_notable": "@Irene and @Xasthurize"
+    "is_allowed_to_add_notable": "@Irene and @Xasthurize",
 }
+
+
+def guard_names(cmd: commands.Command[Any, Any]) -> list[str]:
+    """Names of a command's guards, e.g. ``["is_moderator"]``."""
+    return [getattr(guard, "__qualname__", "unknown_guard").removesuffix(".<locals>.predicate") for guard in cmd.guards]
+
+
+# Guards that don't limit who can use a command, e.g. `is_production` only turns commands off while Irene tests the bot.
+IGNORED_GUARDS = {"is_production"}
+
+
+def describe_permissions(cmd: commands.Command[Any, Any]) -> str:
+    """Who can use the command, for people, e.g. ``Broadcaster, moderators``."""
+    names = [name for name in guard_names(cmd) if name not in IGNORED_GUARDS]
+    return "; ".join(GUARD_NOTE_MAPPING.get(name, name) for name in names) or "Everybody"
 
 
 class ChatCommandDocumenter(MethodDocumenter):
@@ -109,17 +124,7 @@ class ChatCommandDocumenter(MethodDocumenter):
         self._emit(*to_emit)
 
     def _add_permissions_cooldown(self, cmd: commands.Command[Any, Any]) -> None:
-        permissions = (
-            "; ".join(
-                GUARD_NOTE_MAPPING.get(
-                    guard_name := getattr(guard, "__qualname__", "unknown_guard").removesuffix(".<locals>.predicate"),
-                    guard_name,
-                )
-                for guard in cmd.guards
-            )
-            if cmd.guards
-            else "Everybody"
-        )
+        permissions = describe_permissions(cmd)
         self._emit(
             ".. grid:: 1 1 2 3",
             "   :gutter: 2",

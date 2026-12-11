@@ -6,6 +6,7 @@
 
 import os
 import sys
+import tomllib
 from pathlib import Path
 from typing import TYPE_CHECKING, Any
 
@@ -28,8 +29,9 @@ project = "IrenesBot - Documentation"
 copyright = "Copyright &copy; 2020-present; Aluerie (Irene Adler)"  # ruff: ignore[builtin-variable-shadowing]
 author = "Aluerie"
 
-release = "0.7"
-version = "0.7.7"
+# The bot's version, from `pyproject.toml`, so the docs don't need bumping by hand.
+release = tomllib.loads(Path("..", "pyproject.toml").read_text(encoding="utf-8"))["project"]["version"]
+version = ".".join(release.split(".")[:2])
 
 html_favicon = "_static/favicon.ico"
 
@@ -42,16 +44,15 @@ html_css_files = [
 ]
 html_theme = "shibuya"
 
-html_theme_options = {
-    "accent_color": "purple",
+# "Edit this page" links to GitHub (the branch and `/docs/` path are Shibuya's defaults)
+html_context = {
+    "source_type": "github",
+    "source_user": "Aluerie",
+    "source_repo": "IrenesBot",
 }
-# html_context = {
-#     "source_type": "github",
-#     "source_user": "Aluerie",
-#     "source_repo": "IrenesBot",
-# }
 
 html_theme_options = {
+    "accent_color": "purple",
     "nav_links": [
         {
             "title": "🎥 Twitch",
@@ -94,7 +95,37 @@ extensions = [
     "oauth_link",
     "sphinx_copybutton",
     "sphinx_togglebutton",
-    "translate_lang_table"
+    "sphinxext.opengraph",
+    "translate_lang_table",
+    "command_table",
+]
+
+# Link previews (Twitch chat, Discord, ...) for the links that `!help` and others post.
+ogp_site_url = "https://irenesbot.readthedocs.io/"
+ogp_image = "_static/images/SocialPreview.png"
+ogp_site_name = "@IrenesBot"
+ogp_description_length = 200
+# We have our own image, so no generated social cards (they would need matplotlib).
+ogp_social_cards = {"enable": False}
+
+# `make linkcheck`. Twitch and 7TV pages are rendered by JavaScript or need a login, so their anchors can't be checked
+# and some answer bots with errors.
+linkcheck_anchors = False
+linkcheck_timeout = 15
+linkcheck_ignore = [
+    r"https://dashboard\.twitch\.tv/.*",
+    r"https://www\.twitch\.tv/settings/.*",
+    r"https://dev\.twitch\.tv/console",
+    r"https://7tv\.app/settings/.*",
+    # The OAuth links point at the bot's own web-app, which is only up while the bot runs.
+    r"https?://localhost:4343/.*",
+    r"https://parrot-thankful-trivially\.ngrok-free\.app/.*",
+    r"https://id\.twitch\.tv/oauth2/.*",
+    # API endpoints mentioned in docstrings, not pages: they answer a plain GET with errors.
+    r"https://api\.7tv\.app/.*",
+    r"https://dota2\.com/webapi/.*",
+    # Answers bots with 403.
+    r"https://stackoverflow\.com/.*",
 ]
 
 intersphinx_mapping = {

@@ -53,6 +53,7 @@ docs = [
     "sphinx-design",
     "sphinx-iconify",
     "sphinx-togglebutton",
+    "sphinxext-opengraph",
 ]
 
 [project.optional-dependencies]

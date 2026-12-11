@@ -1,7 +1,7 @@
 7️⃣ 7TV features
 ================
 
-In this page we will document bot's features for adding / removing / managing `7TV <https://7tv.app/>`_ emotes.
+This page documents the bot's features for adding / removing / managing `7TV <https://7tv.app/>`_ emotes.
 
 Some of these features are managed via channel points rewards, e.g. viewers can redeem to add an emote.
 You can check general philosophy of how bot's channel point rewards related features work here: :ref:`channel_points_reward_tips`.
@@ -30,14 +30,14 @@ You can check general philosophy of how bot's channel point rewards related feat
 .. autochatcommand:: ext.public.seven_tv.SevenTVPublic.stv_editor_status
 
 
-📐 Linking bot 7tv features to an emote set
+📐 Linking bot 7TV features to an emote set
 ###########################################
 
-7tv features are mostly performed on 7TV emote sets, links to which the bot saves in its database. 
+7TV features are mostly performed on 7TV emote sets, links to which the bot saves in its database. 
 This documentation will refer to such emote sets as "attached emote set". 
 As it was mentioned above - if the streamer uses ``!7tv editor accept`` command then the bot will attach to their currently active emote set by default.
 
-If, in future, the streamer decides to mess around with their 7tv emote sets, e.g. make a new one or select some other emote set as their active - 
+If, in the future, the streamer decides to mess around with their 7TV emote sets, e.g. make a new one or select some other emote set as their active - 
 the commands here will help to reattach the bot to a proper emote set that the streamer wants the bot to manage.
 
 .. autochatcommand:: ext.public.seven_tv.SevenTVPublic.stv_emoteset_status
@@ -65,7 +65,7 @@ The requested emote can be managed with ``!7tv rename/remove/replace`` commands 
 These commands are about managing "Add Cycle Emote".
 
 Cycling emotes are supposed to work as follows. 
-A streamer has a channel points redeem (that was setup with the bot's help).
+A streamer has a channel points redeem (that was set up with the bot's help).
 When a chatter redeems it with the text specifying what emote to add - 
 the bot adds this emote to the channel but considers it as a "cycling emote".
 Eventually, when the total amount of cycling emotes becomes more than a currently set up ``emote_limit`` - 
@@ -78,7 +78,7 @@ Here is a screenshot of how it works with ``emote_limit = 2``.
 2. I add "🟡Yellow" emote with its ``<7tv_link>`` - the bot adds it;
 3. I add "🟣Purple" emote with its ``<emote_id>`` and ``<emote_alias>="MaybeOrange"`` 
    (so the emote will be called "MaybeOrange" and not "Purple") - 
-   the bot adds it, but this time the limit came to play - it also had to remove the "🔵Blue" emote.
+   the bot adds it, but this time the limit came into play - it also had to remove the "🔵Blue" emote.
 
 .. image:: /_static/images/cycling-emotes.png
 
@@ -107,10 +107,15 @@ Similarly to "Add Permanent Emote", the emotes added this way can be managed wit
 
 .. autochatcommand:: ext.public.seven_tv.SevenTVPublic.stv_blacklist_create
 
+.. autochatcommand:: ext.public.seven_tv.SevenTVPublic.stv_blacklist_status
+
 .. autochatcommand:: ext.public.seven_tv.SevenTVPublic.stv_blacklist_settings
 
 🤹🏻 Emote Management
 #####################
+
+``!7tv add``, ``!7tv rename``, ``!7tv remove``, ``!7tv replace`` and ``!7tv who-added`` also work without the ``7tv`` part,
+e.g. ``!add`` or ``!who-added``.
 
 .. autochatcommand:: ext.public.seven_tv.SevenTVPublic.stv_add
 
@@ -120,15 +125,12 @@ Similarly to "Add Permanent Emote", the emotes added this way can be managed wit
 
 .. autochatcommand:: ext.public.seven_tv.SevenTVPublic.stv_replace
 
+.. autochatcommand:: ext.public.seven_tv.SevenTVPublic.stv_who_added
+
 ⚙️ Settings
 #####################
 
 .. autochatcommand:: ext.public.seven_tv.SevenTVPublic.stv_settings_allowcommonwords
-
-🤣 Emote Stats
-##############
-
-Coming Soon
 
 🥸 7TV Editors 
 ###############

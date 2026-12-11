@@ -151,6 +151,12 @@ docs-serve:  # Serve the docs in the browser, rebuilding them on every change
 	cd docs && uv run sphinx-autobuild . _build --watch ../src --port 0 --open-browser
 
 
+.PHONY: linkcheck
+.SILENT: linkcheck
+linkcheck:  # Check the docs for broken links
+	cd docs && uv run sphinx-build -b linkcheck . _build/linkcheck
+
+
 ##@ GitHub
 
 .PHONY: commit

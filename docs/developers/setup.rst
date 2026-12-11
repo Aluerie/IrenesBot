@@ -7,9 +7,9 @@
 🤵 Requirements
 ###############
 
-* Python ``3.14`` or higher;
-* SQL database, preferably ``PostgreSQL``.
-* A bunch of various API tokens for ``.env`` file.
+* Python ``3.15`` or higher;
+* A ``PostgreSQL`` database;
+* A bunch of various API tokens for the ``.env`` file.
 
 🔨 Installation
 ###############
@@ -17,15 +17,24 @@
 1. Clone the :iconify:`fa-brands:github` `repository <https://github.com/Aluerie/IrenesBot>`_ and change directory to the newly created folder:
 
    .. code-block:: bash
-      
+
       git clone https://github.com/Aluerie/IrenesBot
       cd ./IrenesBot
 
-2. Set up a virtual environment (venv) with your preferred :iconify:`devicon:python` Python package manager. I prefer :iconify:`material-icon-theme:uv` `uv <https://docs.astral.sh/uv/>`_. 
-   This repository is fully setup with its help which means if you use it - it will automatically solve some chores for you even when running ``uv run src/main.py``. 
-   But feel free to use any other :iconify:`devicon:python` Python package manager (``py``, ``pdm``, ...)
-   I also made a :iconify:`material-icon-theme:makefile` Makefile (it uses :iconify:`devicon:powershell` powershell profile by default) with some handy instructions for some common operations.
-   I recommend using them.
+2. The bot installs :iconify:`fa-brands:github` `Shared-Bot-Utilities <https://github.com/Aluerie/Shared-Bot-Utilities>`_
+   from a checkout next to this repository's folder, so clone it there.
+   ``make setup`` in the next step does it for you, otherwise run:
+
+   .. code-block:: bash
+
+      git clone https://github.com/Aluerie/Shared-Bot-Utilities.git ../Shared-Bot-Utilities
+
+3. Create a virtual environment and install the dependencies with your preferred :iconify:`devicon:python` Python package manager.
+   I prefer :iconify:`material-icon-theme:uv` `uv <https://docs.astral.sh/uv/>`_: the repository is set up for it,
+   so ``uv run src/main.py`` creates the ``.venv`` and installs everything on its own if needed.
+   I also made a :iconify:`material-icon-theme:makefile` Makefile with handy recipes for common chores
+   (they are :iconify:`devicon:powershell` PowerShell, so it needs ``pwsh``, even on Linux).
+   Run ``make`` to list them all.
 
    .. tab-set::
       :class: outline
@@ -34,9 +43,9 @@
 
          .. code-block:: bash
 
-            make setup
+            make setup  # clones Shared-Bot-Utilities, installs the dependencies and pre-commit hooks
 
-      .. tab-item:: :iconify:`:material-icon-theme:uv` uv
+      .. tab-item:: :iconify:`material-icon-theme:uv` uv
 
          .. code-block:: bash
 
@@ -46,55 +55,18 @@
 
          .. code-block:: bash
 
-            python3.14 -m venv venv # or
-            py -m venv venv # or your favorite package manager way
+            python3.15 -m venv .venv
+            ./.venv/Scripts/Activate.ps1  # PowerShell on Windows
+            source ./.venv/bin/activate  # Linux
+            python -m pip install .
 
-3. The bot installs :iconify:`fa-brands:github` `Shared-Bot-Utilities <https://github.com/Aluerie/Shared-Bot-Utilities>`_
-   from a checkout next to this repository's folder, so clone it there.
-   ``make setup`` automatically does it (so you can skip to the next step if you used it), but if not then please do:
-
-   .. code-block:: bash
-
-      git clone https://github.com/Aluerie/Shared-Bot-Utilities.git ../Shared-Bot-Utilities
-
-4. Activate the venv with
-
-   .. code-block:: bash
-
-      ./venv/Scripts/Activate.ps1 # Powershell Windows
-      source ./venv/bin/activate # Ubuntu
-      # Etc
-
-5. Install dependencies with
-
-   .. tab-set::
-      :class: outline
-
-      .. tab-item:: :iconify:`material-icon-theme:makefile` Makefile
-
-         .. code-block:: bash
-
-            make sync
-
-      .. tab-item:: :iconify:`:material-icon-theme:uv` uv
-
-         .. code-block:: bash
-
-            uv sync  # Yes, I'm repeating myself, oups.
-
-      .. tab-item:: :iconify:`devicon:pypi` pip
-
-         .. code-block:: bash
-
-            python3.14 -m pip install . # or
-            py -m pip install . # or your favorite package manager way
-
-6. Rename-copy ``.env.example`` to ``.env`` and fill out all the needed config parameters, api-keys, credentials and passwords in it.
-7. Replace twitch ID and some other constant variables in files under ``/utils/const`` folder with your own.
-8. Create :iconify:`griddy-icons:sql` SQL tables using definitions from ``.sql``-files in ``sql`` folder.
-9. Run the bot with one of the following commands.
+4. Copy ``.env.example`` to ``.env`` and fill out all the needed config parameters, API keys, credentials and passwords in it.
+5. Replace the Twitch IDs and some other constants in ``src/utils/const.py`` with your own.
+6. You don't need to create the :iconify:`griddy-icons:sql` SQL tables yourself:
+   on every start, the bot applies the migrations from the ``migrations`` folder that the database doesn't have yet.
+7. Run the bot with one of the following commands.
    Note that I chose to have working directory as project root folder and run the bot with ``uv run src/main.py`` over switching directory to ``src`` first.
-   I also have a bunch of CLI arguments for ``src/main.py`` script that you can check with ``uv run src/main.py --help`` or inspecting the file itself.
+   ``uv run src/main.py --help`` lists its CLI options.
 
    .. tab-set::
       :class: outline
@@ -103,26 +75,32 @@
 
          .. code-block:: bash
 
-            make run
+            make ride  # all components, local adapter, test account
+            make run  # the same, but only the components listed in the git-ignored `devtools/subset.py`
 
-      .. tab-item:: :iconify:`:material-icon-theme:uv` uv
+      .. tab-item:: :iconify:`material-icon-theme:uv` uv
 
          .. code-block:: bash
 
-            uv run src/main.py  # can add some CLI arguments
+            uv run src/main.py  # can add some CLI options
 
       .. tab-item:: :iconify:`devicon:python` python
 
          .. code-block:: bash
 
-            python src/main.py  # can add some CLI arguments
+            python src/main.py  # can add some CLI options
+
+.. tip::
+
+   ``make docs-serve`` builds these docs and opens them in the browser, rebuilding them on every change,
+   including changes to the commands' docstrings in ``src``.
 
 🌊 Process Managers
 ###################
 
-Personally, I use ``systemd`` for process managing. 
-You can use anything you like though: :iconify:`devicon:docker` dockers, simple manual :iconify:`devicon:python` python ``python src/main.py``, etc. 
-An example of my ``.service`` file is in the repository root folder.
+Personally, I use ``systemd`` for process managing.
+You can use anything you like though, even a simple manual :iconify:`devicon:python` ``python src/main.py``.
+My ``.service`` file is ``irebot.service`` in the repository root folder.
 
 .. tip::
    A good template for ``.service`` files can be found in `gist by @mikeshardmind <https://gist.github.com/mikeshardmind/4c88f17cc607e30be57a27a840fde617>`_. 
@@ -227,7 +205,7 @@ An example of my ``.service`` file is in the repository root folder.
 
    The links are built from the bot's code, so they always ask for the current scopes.
    You can also print them with ``uv run src/main.py oauth-links``
-   (or ``uv run src/main.py --adapter=local oauth-links`` for the local ones).
+   (or ``make oauth`` for the local ones).
 
 ✅ Troubleshooting
 ##################
@@ -235,7 +213,7 @@ An example of my ``.service`` file is in the repository root folder.
 *  If some EventSub events stop arriving (e.g. the bot doesn't hear chat), restart the bot:
    on every start it subscribes to whatever its conduit is missing, including on a new conduit
    (a conduit with no connected shards is deleted after 72 hours).
-   If Twitch revoked the subscriptions (e.g. after a password change on an account), the bot pings Discord:
+   If Twitch revoked the subscriptions (e.g. after a password change on an account), the bot sends a Discord notification:
    re-authorize that account first, and authorizing the bot account itself resubscribes without a restart.
 *  If Helix requests fail with ``401 Missing User OAUTH Token``, the bot has no token for that broadcaster anymore
    (e.g. it was revoked or failed to refresh). Re-authorize that account with its link from the :ref:`adapter_setup` section.

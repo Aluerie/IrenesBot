@@ -8,7 +8,7 @@ Unfortunately, due to implementation specifics and Valve being stupid -
 currently for the :iconify:`thesvg-color:dota-2` Dota 2 features to work:
 
 1. You need to add the bot to your steam friends (read next section to learn how)
-2. Whiel playing Dota 2, you also need to be 🟢green-online in :iconify:`thesvg-color:dota-2` Dota 2 
+2. While playing Dota 2, you also need to be 🟢green-online in :iconify:`thesvg-color:dota-2` Dota 2 
    (and have rich presence visible to friends in your privacy settings - so no activity hiding) 
    for the bot to be able to see your status live.
 
@@ -16,20 +16,20 @@ currently for the :iconify:`thesvg-color:dota-2` Dota 2 features to work:
 🫂 How to connect with the bot's Steam account
 ###############################################
 
-1. Use ``!steam-invite <your_steam_id>`` command in your stream's channel, 
-    where ``<your_steam_id>`` can be either steam_id32 (so called friend_id) or steam_id64.
-2. The bot will start waiting for you to send a Steam friend request. 
-    So add :iconify:`bi:steam` `bot's steam account <https://steamcommunity.com/id/irenesbot>`_ to friends.
-    If you somehow don't manage to send a friend request within 10 minutes of using ``!steam-invite`` command then 
-    you will need to start over. The bot automatically rejects all other friend invites.
+1. Use ``!steam-invite <your_steam_id>`` command in your stream's channel,
+   where ``<your_steam_id>`` can be either steam_id32 (so called friend_id) or steam_id64.
+2. The bot will start waiting for you to send a Steam friend request.
+   So add :iconify:`bi:steam` `bot's steam account <https://steamcommunity.com/id/irenesbot>`_ to friends.
+   If you somehow don't manage to send a friend request within 10 minutes of using ``!steam-invite`` command then
+   you will need to start over. The bot automatically rejects all other friend invites.
 3. Check if the bot accepted your friend request, just in case.
 
 .. caution::
 
-   Valve™️ moment: the bot won't be able to see your online or your match history for about 24 hours from the moment of accepting the friend request.
-    This is normal, for some reason, human accounts also suffer from this restriction.
+   Valve™️ moment: the bot won't be able to see you online or your match history for about 24 hours from the moment of accepting the friend request.
+   This is normal, for some reason, human accounts also suffer from this restriction.
 
-You can check some commands below, from the table below and after it.
+The commands are in the table below and after it.
 
 .. autochatcommand:: ext.public.mmrbot.MMRBot.steam_invite
 
@@ -48,83 +48,119 @@ The commands below work exactly in the same fashion as :iconify:`logos:twitch` `
       - Chat Aliases
       - Description
       - Showcase (`7tv emote set <https://7tv.app/emote-sets/01JS1XW1PAAKP34984FDYZVDR7>`_ on)
-    * - Game Medals
+    * - .. _command-game-medals:
+
+        Game Medals
       - !gm
-      - Show rank medal for each players in the match.
+      - Show rank medal for each player in the match.
       - .. image:: /_static/images/dota2/gm.png
-    * - Lifetime Games
+    * - .. _command-smurfs:
+
+        Lifetime Games
       - !smurfs !lifetime
       - Show total games played for each player in the match.
       - .. image:: /_static/images/dota2/lifetime.png
-    * - Live Match Player Stats
+    * - .. _command-stats:
+
+        Live Match Player Stats
       - !stats !items !kda
       - Fetch live stats and items for a player in the current match (2 minutes delay).
         
         Note, you need to provide an argument for the command such as hero name, hero alias, player slot or player color.
-        I.e. "!stats pa", "!stats blue", "!stats mireska", "!stats Templar Assassin".
+        E.g. "!stats pa", "!stats blue", "!stats mireska", "!stats Templar Assassin".
       - .. image:: /_static/images/dota2/stats.png
-    * - Lead
+    * - .. _command-lead:
+
+        Lead
       - !lead
       - Show which team has a gold lead and by how much.
       - .. image:: /_static/images/dota2/lead.png
-    * - Player Stats Profiles
+    * - .. _command-profile:
+
+        Player Stats Profiles
       - !profile !player
       - Show link to stats profile for a player.
         Similarly to above, you need to provide an argument for the command such as hero name, alias; player slot or color.
       - .. image:: /_static/images/dota2/player.png 
-    * - Notable players
+    * - .. _command-notable:
+
+        Notable players
       - !notable !np
       - Show notable players in the match.
         This includes streamers, twitch chatters and pro-players.
         Honestly, everybody is welcome to be added as a notable player.
       - .. image:: /_static/images/dota2/notable.png
-    * - Ranked
+    * - .. _command-server-steam-id:
+
+        Server Steam ID
+      - !server_steam_id
+      - Show the server Steam ID for the current match.
+      -
+    * - .. _command-ranked:
+
+        Ranked
       - !ranked
       - Show whether the current match is ranked or not.
       - .. image:: /_static/images/dota2/ranked.png
-    * - Match ID
+    * - .. _command-match-id:
+
+        Match ID
       - !match_id !matchid
       - Show match id for the current game.
       - .. image:: /_static/images/dota2/matchid.png
-    * - Played with in Last Game
-      - !lgs !lg !lm !played
+    * - .. _command-played:
+
+        Played with in Last Game
+      - !played !last_game !lg !lm !lgs
       - Show recurring players from the last game present in the current game.
       - .. image:: /_static/images/dota2/last-game.png
-    * - Previous Match Results
-      - !pm
+    * - .. _command-previous-match:
+
+        Previous Match Results
+      - !pm !previous_match
       - Show a short summary for the previous match results.
+        Add a number to go further back, e.g. "!pm 1" for the match before the last one.
       - .. image:: /_static/images/dota2/pm.png
-    * - Win Loss Ratio
+    * - .. _command-score:
+
+        Win Loss Ratio
       - !wl !score !winloss
       - Show streamer's win-loss score ratio during the live-stream.
       - .. image:: /_static/images/dota2/score.png
-    * - Offline Win Loss Ratio
+    * - .. _command-score-offline:
+
+        Offline Win Loss Ratio
       - !wl offline
       - Show win-loss ratio for the last streamer's gaming session but also include offline games.
       - .. image:: /_static/images/dota2/score.png
-    * - MMR
-      - !mmr
-      - Show streamer's mmr tracked in the bot database (according to their match history).
-        It is not accurate.
+    * - .. _command-mmr:
+
+        MMR
+      - !mmr !rank !medal
+      - Show streamer's rank medal on their current account.
       - .. image:: /_static/images/dota2/mmr.png
-    * - Set MMR
-      - !mmr set
-      - (Streamer's only command) Allows for streamers to manually update their MMR in the bot's database.
-      - .. image:: /_static/images/dota2/mmr-set.png
-    * - Stats Profile
+    * - .. _command-dotabuff:
+
+        Stats Profile
       - !dotabuff !stratz !opendota
       - Show link to the streamer's stats profile page.
       - .. image:: /_static/images/dota2/dotabuff.png
-    * - Last Seen
+    * - .. _command-status:
+
+        Last Seen
       - !lastseen !status
       - Show which account the bot has spotted you playing Dota 2 last on.
         The bot considers that account as "active" for the purposes of the commands above.
       - .. image:: /_static/images/dota2/lastseen.png
-    * - D2PT Hero Builds
+    * - .. _command-d2pt:
+
+        D2PT Hero Builds
       - !d2pt
       - Show Dota 2 ProTracker page for the currently selected hero.
       - .. image:: /_static/images/dota2/d2pt.png
-    * - Party Members
+    * - .. _command-party:
+
+        Party Members
       - !party
       - Show known members from the current party.
       - .. image:: /_static/images/dota2/party.png
@@ -140,7 +176,7 @@ Some short instructions for :iconify:`logos:twitch` `@PotatBotat <https://www.tw
 * Give it 7tv editor role, allow it to ``Create Emote Sets`` in addition to default permissions;
 * Use ``#mergeset <Primary set ID> 01JS1XW1PAAKP34984FDYZVDR7`` where the second argument is the ID for the Dota 2 emote set from the showcase column;
 * You can find your ``<Primary set ID>`` (the first argument) by copying the last part of the URL to your own main emote set;
-* :iconify:`logos:twitch` `@PotatBotat <https://www.twitch.tv/PotatBotat>`_ will create a new emote set trying to merge the provided ones; if there is more then 1000 emotes in total - some emotes from the 2nd set won't make it;
+* :iconify:`logos:twitch` `@PotatBotat <https://www.twitch.tv/PotatBotat>`_ will create a new emote set trying to merge the provided ones; if there are more than 1000 emotes in total - some emotes from the 2nd set won't make it;
 * Now you can switch between your main set and a merged version;
 
 🌈 In future
