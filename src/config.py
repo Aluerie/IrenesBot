@@ -32,7 +32,8 @@ class Env(EnvConfig):
     STEAM_API_KEY: str
     SPOTIFY_AIDENWALLIS: str
     EVENTSUB: str
-    WEBHOOK_ERROR: str
+    WEBHOOK_ERRORS: str
+    WEBHOOK_NOTIFICATIONS: str
     WEBHOOK_SPAM: str
     WEBHOOK_STREAM_NOTIF: str
     HEALTHCHECK_URL: str = ""

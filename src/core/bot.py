@@ -153,8 +153,9 @@ class Bot(BotBase, commands.AutoBot):
             session,
             test=is_test_account,
             dev_ping=dev_ping,
-            error_webhook_url=env.WEBHOOK_ERROR,
+            error_webhook_url=env.WEBHOOK_ERRORS,
             spam_webhook_url=env.WEBHOOK_SPAM,
+            notification_webhook_url=env.WEBHOOK_NOTIFICATIONS,
         )
         super(commands.AutoBot, self).__init__(
             client_id=client_id,
