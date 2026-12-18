@@ -15,6 +15,7 @@ from __future__ import annotations
 import asyncio
 import hmac
 import html
+from http import HTTPStatus
 from http.cookies import Morsel
 from typing import TYPE_CHECKING
 from urllib.parse import parse_qs, urlsplit
@@ -51,6 +52,20 @@ MAX_FAILED_ATTEMPTS = 10
 STV_V3_LOGIN_URL = "https://api.7tv.app/v3/auth?platform=twitch"
 LOGIN_TIMEOUT = 30
 MAX_LOGIN_REDIRECTS = 8
+
+TWITCH_CONSENT_HOST = "auth.twitch.tv"
+TWITCH_CONSENT_DATA_URL = "https://id.twitch.tv/oauth2/authorize/data"
+# Form field the consent page submits -> key in the `oauth` object of its data.
+TWITCH_CONSENT_FORM_FIELDS = {
+    "client_id": "clientId",
+    "redirect_uri": "redirectUri",
+    "response_type": "responseType",
+    "scope": "scope",
+    "state": "state",
+    "nonce": "nonce",
+    "claims": "claims",
+}
+TWITCH_CONSENT_PKCE_PARAMS = ("code_challenge", "code_challenge_method")
 
 
 class StvLoginError(Exception):
@@ -117,12 +132,59 @@ async def save_stv_token(bot: Bot, token: str) -> str:
     return result
 
 
+async def _approve_twitch_consent(session: aiohttp.ClientSession, consent_url: URL) -> URL:
+    """Click "Authorize" on Twitch's OAuth consent page and return the URL Twitch redirects to.
+
+    `auth.twitch.tv/authorize` is a JavaScript app: it fetches the request's details and a CSRF token
+    from `id.twitch.tv/oauth2/authorize/data`, then POSTs the approval to the `action` URL from that data
+    and navigates to the `redirect` from the JSON response. This does the same without a browser.
+
+    Raises
+    ------
+    StvLoginError
+        Twitch didn't accept the cookie or the consent page changed.
+    """
+    data_url = URL(TWITCH_CONSENT_DATA_URL).with_query(consent_url.query)
+    async with session.get(data_url, headers={"Accept": "application/json"}) as response:
+        if response.status == HTTPStatus.UNAUTHORIZED:
+            msg = "Twitch didn't accept the `persistent` cookie (its consent page asked to log in)."
+            raise StvLoginError(msg)
+        if not response.ok:
+            msg = f"Twitch consent page data request failed with status {response.status}."
+            raise StvLoginError(msg)
+        data = await response.json(content_type=None)
+
+    try:
+        oauth, csrf_token = data["oauth"], data["form"]["csrfToken"]
+        form = {
+            "csrf": csrf_token,
+            **{field: oauth[key] for field, key in TWITCH_CONSENT_FORM_FIELDS.items()},
+            # The page also copies PKCE parameters from its own URL when present.
+            **{key: consent_url.query[key] for key in TWITCH_CONSENT_PKCE_PARAMS if key in consent_url.query},
+        }
+        action = oauth["action"]
+    except (KeyError, TypeError) as exc:
+        msg = f"Twitch consent page data has an unexpected shape (missing {exc})."
+        raise StvLoginError(msg) from exc
+
+    async with session.post(action, data=form, headers={"Accept": "application/json"}) as response:
+        if not response.ok:
+            msg = f"Twitch rejected the consent approval with status {response.status}."
+            raise StvLoginError(msg)
+        redirect = (await response.json(content_type=None)).get("redirect")
+    if not redirect:
+        msg = "Twitch approved the consent but sent no redirect URL."
+        raise StvLoginError(msg)
+    return URL(action).join(URL(redirect))
+
+
 async def login_via_twitch_cookie(persistent_cookie: str) -> str:
     """Create a new 7TV session through the 7TV v3 login flow and return its token.
 
-    The flow is: 7TV v3 login -> Twitch OAuth authorize -> 7TV v3 callback -> redirect with the token in the URL
-    fragment. Twitch only approves the request without user interaction when it recognises a logged-in browser
-    session, which is what the bot account's twitch.tv `persistent` cookie provides.
+    The flow is: 7TV v3 login -> Twitch OAuth authorize (-> Twitch consent page, approved automatically)
+    -> 7TV v3 callback -> redirect with the token in the URL fragment. Twitch only lets that happen without user
+    interaction when it recognises a logged-in browser session, which is what the bot account's twitch.tv
+    `persistent` cookie provides.
 
     Raises
     ------
@@ -153,6 +215,8 @@ async def login_via_twitch_cookie(persistent_cookie: str) -> str:
                 if url.host == "www.twitch.tv" and url.path.startswith("/login"):
                     msg = "Twitch didn't accept the `persistent` cookie (redirected to its login page)."
                     raise StvLoginError(msg)
+                if url.host == TWITCH_CONSENT_HOST and url.path == "/authorize":
+                    url = await _approve_twitch_consent(session, url)
                 tokens = parse_qs(urlsplit(str(url)).fragment).get("token")
                 if tokens is not None:
                     return tokens[0]
