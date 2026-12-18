@@ -38,6 +38,7 @@ if TYPE_CHECKING:
 __all__ = (
     "STV_TOKEN_PAGE_PATH",
     "StvLoginError",
+    "check_stv_auto_login",
     "load_stv_token",
     "login_via_twitch_cookie",
     "register_stv_token_page",
@@ -132,6 +133,10 @@ async def save_stv_token(bot: Bot, token: str) -> str:
     return result
 
 
+def _is_twitch(url: URL) -> bool:
+    return url.host is not None and (url.host == "twitch.tv" or url.host.endswith(".twitch.tv"))
+
+
 async def _approve_twitch_consent(session: aiohttp.ClientSession, consent_url: URL) -> URL:
     """Click "Authorize" on Twitch's OAuth consent page and return the URL Twitch redirects to.
 
@@ -191,6 +196,32 @@ async def login_via_twitch_cookie(persistent_cookie: str) -> str:
     StvLoginError
         Twitch didn't accept the cookie (it sends us to its login page instead), the flow changed or timed out.
     """
+    token = await _run_login_flow(persistent_cookie, dry_run=False)
+    if token is None:  # can't happen: only dry runs stop without a token
+        msg = "Login flow ended without a token."
+        raise StvLoginError(msg)
+    return token
+
+
+async def check_stv_auto_login() -> None:
+    """Dry-run the login flow with the cookie from `.env` to check that automatic 7TV login would still work.
+
+    Goes through the whole Twitch side of the flow, consent included, but stops at Twitch's redirect back
+    to 7TV, so no 7TV session is created. The unused Twitch authorization code just expires.
+    Raises `StvLoginError` when automatic login is not configured or would fail.
+    """
+    await _run_login_flow(_bot_persistent_cookie(), dry_run=True)
+
+
+def _bot_persistent_cookie() -> str:
+    if not env.TWITCH_BOT_PERSISTENT_COOKIE:
+        msg = "Automatic 7TV login is off: `TWITCH_BOT_PERSISTENT_COOKIE` is not set in `.env`."
+        raise StvLoginError(msg)
+    return env.TWITCH_BOT_PERSISTENT_COOKIE
+
+
+async def _run_login_flow(persistent_cookie: str, *, dry_run: bool) -> str | None:
+    """Follow the 7TV login flow; return the 7TV token, or `None` in a dry run that got to the 7TV callback."""
     jar = aiohttp.CookieJar()
     morsel: Morsel[str] = Morsel()
     morsel.set("persistent", persistent_cookie, persistent_cookie)
@@ -199,6 +230,7 @@ async def login_via_twitch_cookie(persistent_cookie: str) -> str:
     jar.update_cookies({"persistent": morsel}, URL("https://www.twitch.tv/"))
 
     url = URL(STV_V3_LOGIN_URL)
+    was_on_twitch = False
     try:
         async with (
             asyncio.timeout(LOGIN_TIMEOUT),
@@ -217,6 +249,9 @@ async def login_via_twitch_cookie(persistent_cookie: str) -> str:
                     raise StvLoginError(msg)
                 if url.host == TWITCH_CONSENT_HOST and url.path == "/authorize":
                     url = await _approve_twitch_consent(session, url)
+                if dry_run and was_on_twitch and not _is_twitch(url):
+                    return None  # Twitch is sending us back to 7TV with an authorization code: all good.
+                was_on_twitch = was_on_twitch or _is_twitch(url)
                 tokens = parse_qs(urlsplit(str(url)).fragment).get("token")
                 if tokens is not None:
                     return tokens[0]
@@ -231,20 +266,14 @@ async def login_via_twitch_cookie(persistent_cookie: str) -> str:
 async def renew_stv_token(bot: Bot) -> str:
     """Log into 7TV as the bot automatically, then store and start using the new token.
 
+    Raises `StvLoginError` when automatic login is not configured or failed.
+
     Returns
     -------
     str
         Human-readable confirmation.
-
-    Raises
-    ------
-    StvLoginError
-        Automatic login is not configured or failed.
     """
-    if not env.TWITCH_BOT_PERSISTENT_COOKIE:
-        msg = "Automatic 7TV login is off: `TWITCH_BOT_PERSISTENT_COOKIE` is not set in `.env`."
-        raise StvLoginError(msg)
-    token = await login_via_twitch_cookie(env.TWITCH_BOT_PERSISTENT_COOKIE)
+    token = await login_via_twitch_cookie(_bot_persistent_cookie())
     return await save_stv_token(bot, token)
 
 
