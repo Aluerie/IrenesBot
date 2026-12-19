@@ -206,7 +206,27 @@ class ChatCommandDocumenter(MethodDocumenter):
         self,
         more_content: StringList | None,
     ) -> None:
-        return None
+        """Show the directive's own content, e.g. a ``twitch-chat`` example, under the generated sections.
+
+        Examples
+        --------
+        .. code-block:: rst
+
+            .. autochatcommand:: ext.public.mmrbot.MMRBot.lead
+
+               .. twitch-chat::
+
+                  Irene_Adler__: !lead
+                  IrenesBot: Radiant is leading by 8.1k
+        """
+        if not more_content:
+            return
+        self.add_line(".. admonition:: Example", self.get_sourcename())
+        self.add_line("   :class: caution", self.get_sourcename())
+        self.add_line("", self.get_sourcename())
+        for line, (source, offset) in zip(more_content.data, more_content.items, strict=True):
+            self.add_line(f"   {line}" if line else "", source, offset)
+        self.add_line("", self.get_sourcename())
 
 
 def setup(app: Sphinx) -> ExtensionMetadata:

@@ -49,221 +49,167 @@ The commands are in the table below and after it.
 .. autochatcommand:: ext.public.mmrbot.MMRBot.steam_invite
 
 
-📚 Dota 2 Commands table
-########################
+📚 Dota 2 Commands
+##################
 
 The command list is pretty much a homage to :iconify:`logos:twitch` `@9kmmrbot <https://twitch.tv/9kmmrbot>`_.
 The commands below work exactly in the same fashion as :iconify:`logos:twitch` `@9kmmrbot <https://twitch.tv/9kmmrbot>`_ worked long ago.
 
-.. list-table::
-    :widths: 4, 4, 14, 26
-    :header-rows: 1
+.. command-table:: ext.public.mmrbot
 
-    * - Command Name
-      - Chat Aliases
-      - Description
-      - Example
-    * - .. _command-game-medals:
+🔴 Live match
+#############
 
-        Game Medals
-      - !gm
-      - Show rank medal for each player in the match.
-        While you appear online in Steam, it starts with the match's average MMR.
-      - .. twitch-chat::
+.. autochatcommand:: ext.public.mmrbot.MMRBot.game_medals
 
-           Irene_Adler__: !gm
-           IrenesBot: [Spectating] Zeus Immortal • Morphling Immortal #2096 • Tusk Divine • Pangolier Ancient • QueenOfPain Legend • Tidehunter Archon • Earthshaker Crusader • ChaosKnight Guardian • Clockwerk Herald • Io Immortal #1
-    * - .. _command-smurfs:
+   .. twitch-chat::
 
-        Lifetime Games
-      - !smurfs !lifetime
-      - Show total games played for each player in the match.
-      - .. twitch-chat::
+      Irene_Adler__: !gm
+      IrenesBot: [Spectating] Zeus Immortal • Morphling Immortal #2096 • Tusk Divine • Pangolier Ancient • QueenOfPain Legend • Tidehunter Archon • Earthshaker Crusader • ChaosKnight Guardian • Clockwerk Herald • Io Immortal #1
 
-           Irene_Adler__: !smurfs
-           IrenesBot: Lifetime Games: Largo 9546 • Morphling 6580 • Zeus 9526 • Lina 5094 • Broodmother 5423 • Timbersaw 2455 • Warlock 6712 • EarthSpirit 926 • TemplarAssassin 994 • MonkeyKing 6056
-    * - .. _command-stats:
+.. autochatcommand:: ext.public.mmrbot.MMRBot.smurfs
 
-        Live Match Player Stats
-      - !stats !items !kda
-      - Fetch live stats and items for a player in the current match (2 minutes delay), the streamer's by default.
-        Add a hero name, hero alias, player slot or player color for somebody else,
-        e.g. "!stats pa", "!stats blue", "!stats mireska", "!stats Templar Assassin".
-      - .. twitch-chat::
+   .. twitch-chat::
 
-           Irene_Adler__: !stats ta
-           IrenesBot: [Spectating] [2m delay] CHLOE • TemplarAssassin lvl 12 • NW 6.8k (gold 0.4k) • KDA 0/3/3 • CS 104/12 • Mithril Hammer, Magic Wand, Power Treads, Orb of Blight, Falcon Blade
-    * - .. _command-lead:
+      Irene_Adler__: !smurfs
+      IrenesBot: Lifetime Games: Largo 9546 • Morphling 6580 • Zeus 9526 • Lina 5094 • Broodmother 5423 • Timbersaw 2455 • Warlock 6712 • EarthSpirit 926 • TemplarAssassin 994 • MonkeyKing 6056
 
-        Lead
-      - !lead
-      - Show which team has a gold lead and by how much, and what the lead was 5 minutes earlier.
-      - .. twitch-chat::
+.. autochatcommand:: ext.public.mmrbot.MMRBot.stats
 
-           Irene_Adler__: !lead
-           IrenesBot: [Spectating] [2m delay] Radiant 24 - Dire 17: Radiant is leading by 8.1k (5 min ago: Dire +1.2k)
-    * - .. _command-gpm:
+   .. twitch-chat::
 
-        Gold per Minute
-      - !gpm
-      - Show a player's gold per minute (2 minutes delay), the streamer's by default.
-        Add a hero name, alias, player slot or color for somebody else, e.g. "!gpm pa".
+      Irene_Adler__: !stats ta
+      IrenesBot: [Spectating] [2m delay] CHLOE • TemplarAssassin lvl 12 • NW 6.8k (gold 0.4k) • KDA 0/3/3 • CS 104/12 • Mithril Hammer, Magic Wand, Power Treads, Orb of Blight, Falcon Blade
 
-        It's counted from the net worth, so it's a bit lower than the GPM on the end screen:
-        gold spent on consumables and lost on deaths doesn't show in the net worth.
-      - .. twitch-chat::
+.. autochatcommand:: ext.public.mmrbot.MMRBot.lead
 
-           Irene_Adler__: !gpm ta
-           IrenesBot: [Spectating] [2m delay] TemplarAssassin ~612 GPM (net worth 12.3k at 20:07)
-    * - .. _command-profile:
+   .. twitch-chat::
 
-        Player Stats Profiles
-      - !profile !player
-      - Show link to stats profile for a player, the streamer's by default.
-        Similarly to above, add a hero name, alias, player slot or color for somebody else, e.g. "!profile pa".
-      - .. twitch-chat::
+      Irene_Adler__: !lead
+      IrenesBot: [Spectating] [2m delay] Radiant 24 - Dire 17: Radiant is leading by 8.1k (5 min ago: Dire +1.2k)
 
-           Irene_Adler__: !profile ta
-           IrenesBot: [Spectating] TemplarAssassin stratz.com/players/113609656
-    * - .. _command-notable:
+.. autochatcommand:: ext.public.mmrbot.MMRBot.gpm
 
-        Notable players
-      - !notable !np
-      - Show notable players in the match.
-        This includes streamers, twitch chatters and pro-players.
-        Honestly, everybody is welcome to be added as a notable player.
-      - .. twitch-chat::
+   .. twitch-chat::
 
-           Irene_Adler__: !np
-           IrenesBot: AbyssalAurora as AncientApparition • Xas as Ringmaster • Maez as Spectre
-    * - .. _command-server-steam-id:
+      Irene_Adler__: !gpm ta
+      IrenesBot: [Spectating] [2m delay] TemplarAssassin ~612 GPM (net worth 12.3k at 20:07)
 
-        Server Steam ID
-      - !server_steam_id
-      - Show the server Steam ID for the current match.
-      - .. twitch-chat::
+.. autochatcommand:: ext.public.mmrbot.MMRBot.profile
 
-           Irene_Adler__: !server_steam_id
-           IrenesBot: 90295464167395331
-    * - .. _command-ranked:
+   .. twitch-chat::
 
-        Ranked
-      - !ranked
-      - Show whether the current match is ranked or not.
-      - .. twitch-chat::
+      Irene_Adler__: !profile ta
+      IrenesBot: [Spectating] TemplarAssassin stratz.com/players/113609656
 
-           Irene_Adler__: !ranked
-           IrenesBot: Yes, it's Ranked (All Draft)
-    * - .. _command-match-id:
+.. autochatcommand:: ext.public.mmrbot.MMRBot.notable_players
 
-        Match ID
-      - !match_id !matchid
-      - Show match id for the current game.
-      - .. twitch-chat::
+   .. twitch-chat::
 
-           Irene_Adler__: !matchid
-           IrenesBot: 8123456789
-    * - .. _command-played:
+      Irene_Adler__: !np
+      IrenesBot: AbyssalAurora as AncientApparition • Xas as Ringmaster • Maez as Spectre
 
-        Played with in Last Game
-      - !played !last_game !lg !lm !lgs
-      - Show recurring players from the last game present in the current game.
-        Only for the matches you play, not the ones you spectate.
-      - .. twitch-chat::
+.. autochatcommand:: ext.public.mmrbot.MMRBot.ranked
 
-           Irene_Adler__: !played
-           IrenesBot: Pugna played as CrystalMaiden last game • Lycan played as QueenOfPain 3 matches ago
-    * - .. _command-previous-match:
+   .. twitch-chat::
 
-        Previous Match Results
-      - !pm !previous_match
-      - Show a short summary for the previous match results.
-        Add a number to go further back, e.g. "!pm 1" for the match before the last one.
-      - .. twitch-chat::
+      Irene_Adler__: !ranked
+      IrenesBot: Yes, it's Ranked (All Draft)
 
-           Irene_Adler__: !pm
-           IrenesBot: Previous Match - Ranked: Win as DrowRanger 21/5/21 • ended 1d14h ago • stratz.com/matches/8648472385
-    * - .. _command-score:
+.. autochatcommand:: ext.public.mmrbot.MMRBot.match_id
 
-        Win Loss Ratio
-      - !wl !score !winloss
-      - Show streamer's win-loss score ratio during the live-stream.
-      - .. twitch-chat::
+   .. twitch-chat::
 
-           Irene_Adler__: !wl
-           IrenesBot: Irene_Adler__: Turbo 3 W - 2 L • Unranked 1 W - 1 L
-    * - .. _command-score-offline:
+      Irene_Adler__: !matchid
+      IrenesBot: 8123456789
 
-        Offline Win Loss Ratio
-      - !wl offline
-      - Show win-loss ratio for the last streamer's gaming session but also include offline games.
-      - .. twitch-chat::
+.. autochatcommand:: ext.public.mmrbot.MMRBot.server_steam_id
 
-           Irene_Adler__: !wl offline
-           IrenesBot: [Offline, 2h ago] Irene_Adler__: Ranked 4 W - 1 L • Turbo 3 W - 2 L
-    * - .. _command-today:
+   .. twitch-chat::
 
-        Heroes Played Today
-      - !today
-      - Show the heroes the streamer has played during the stream, with the score on each.
-        While offline, it shows the last gaming session, like "!wl offline".
-      - .. twitch-chat::
+      Irene_Adler__: !server_steam_id
+      IrenesBot: 90295464167395331
 
-           Irene_Adler__: !today
-           IrenesBot: Pudge 2 W - 1 L • Lina 1 W - 0 L • Invoker 0 W - 0 L, Pending: 1
-    * - .. _command-mmr:
+.. autochatcommand:: ext.public.mmrbot.MMRBot.dota2protracker_hero_page
 
-        MMR
-      - !mmr !rank !medal
-      - Show streamer's rank medal on their current account.
-      - .. twitch-chat::
+   .. twitch-chat::
 
-           Irene_Adler__: !mmr
-           IrenesBot: Ancient 3
-    * - .. _command-dotabuff:
+      Irene_Adler__: !d2pt
+      IrenesBot: dota2protracker.com/hero/Templar%20Assassin
 
-        Stats Profile
-      - !dotabuff !stratz !opendota
-      - Show link to the streamer's stats profile page.
-      - .. twitch-chat::
+📜 Match history
+################
 
-           Irene_Adler__: !dotabuff
-           IrenesBot: dotabuff.com/players/123456789
-    * - .. _command-status:
+.. autochatcommand:: ext.public.mmrbot.MMRBot.played_with
 
-        Last Seen
-      - !lastseen !status
-      - Show which account the bot has spotted you in a match on last.
-        The bot considers that account as "active" for the purposes of the commands above.
-      - .. twitch-chat::
+   .. twitch-chat::
 
-           Irene_Adler__: !lastseen
-           IrenesBot: Xasthur id=198649370 status=Offline/Invisible - last seen in a match 33m40s ago
-    * - .. _command-d2pt:
+      Irene_Adler__: !played
+      IrenesBot: Pugna played as CrystalMaiden last game • Lycan played as QueenOfPain 3 matches ago
 
-        D2PT Hero Builds
-      - !d2pt
-      - Show Dota 2 ProTracker page for the hero you're playing.
-        It knows your hero once it comes through the 2 minutes of spectator delay.
-      - .. twitch-chat::
+.. autochatcommand:: ext.public.mmrbot.MMRBot.previous_match
 
-           Irene_Adler__: !d2pt
-           IrenesBot: dota2protracker.com/hero/Templar%20Assassin
-    * - .. _command-party:
+   .. twitch-chat::
 
-        Party Members
-      - !party
-      - Show known members from the current party.
-        Only while you appear online in Steam.
-      - .. twitch-chat::
+      Irene_Adler__: !pm
+      IrenesBot: Previous Match - Ranked: Win as DrowRanger 21/5/21 • ended 1d14h ago • stratz.com/matches/8648472385
 
-           Irene_Adler__: !party
-           IrenesBot: Irene • Xasthurize (Xas) • Tina
+.. autochatcommand:: ext.public.mmrbot.MMRBot.score
+
+   .. twitch-chat::
+
+      Irene_Adler__: !wl
+      IrenesBot: Irene_Adler__: Turbo 3 W - 2 L • Unranked 1 W - 1 L
+
+.. autochatcommand:: ext.public.mmrbot.MMRBot.offline
+
+   .. twitch-chat::
+
+      Irene_Adler__: !wl offline
+      IrenesBot: [Offline, 2h ago] Irene_Adler__: Ranked 4 W - 1 L • Turbo 3 W - 2 L
+
+.. autochatcommand:: ext.public.mmrbot.MMRBot.today
+
+   .. twitch-chat::
+
+      Irene_Adler__: !today
+      IrenesBot: Pudge 2 W - 1 L • Lina 1 W - 0 L • Invoker 0 W - 0 L, Pending: 1
+
+👤 Streamer's account
+#####################
+
+.. autochatcommand:: ext.public.mmrbot.MMRBot.mmr
+
+   .. twitch-chat::
+
+      Irene_Adler__: !mmr
+      IrenesBot: Ancient 3
+
+.. autochatcommand:: ext.public.mmrbot.MMRBot.dotabuff
+
+   .. twitch-chat::
+
+      Irene_Adler__: !dotabuff
+      IrenesBot: dotabuff.com/players/123456789
+
+.. autochatcommand:: ext.public.mmrbot.MMRBot.status
+
+   .. twitch-chat::
+
+      Irene_Adler__: !lastseen
+      IrenesBot: Xasthur id=198649370 status=Offline/Invisible - last seen in a match 33m40s ago
+
+.. autochatcommand:: ext.public.mmrbot.MMRBot.party
+
+   .. twitch-chat::
+
+      Irene_Adler__: !party
+      IrenesBot: Irene • Xasthurize (Xas) • Tina
 
 🖖 Tip for merging 7tv emote sets
 #################################
 
-To make bot responses look like in the "Example" column you can add those emotes quickly to your channel by merging your main 7tv emote set with
+To make bot responses look like in the "Example" boxes you can add those emotes quickly to your channel by merging your main 7tv emote set with
 the `Dota 2 hero icons emote set <https://7tv.app/emote-sets/01JS1XW1PAAKP34984FDYZVDR7>`_ using a tool/bot like `potat.app/help/mergeset <https://potat.app/help/mergeset>`_.
 Some short instructions for :iconify:`logos:twitch` `@PotatBotat <https://www.twitch.tv/PotatBotat>`_ specifically:
 

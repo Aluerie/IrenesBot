@@ -26,23 +26,23 @@ class Account(MMRBotBase):
 
     @commands.command(aliases=["rank", "medal"])
     async def mmr(self, ctx: Context) -> None:
-        """Show streamer's mmr on the current account."""
+        """Show the streamer's rank medal on their current account."""
         friend_id = await self.get_friend_id(ctx.broadcaster.id)
         profile_card = await self.local_api.get_profile_card(friend_id)
         await ctx.send(profile_card.rank_display_name)
 
     @commands.command(aliases=["stratz", "opendota"])
     async def dotabuff(self, ctx: Context) -> None:
-        """Show stats service profile link for the streamer, i.e. dotabuff / stratz / opendota."""
+        """Show a link to the streamer's stats profile on the site the alias names: Dotabuff, Stratz or OpenDota."""
         friend_id = await self.get_friend_id(ctx.broadcaster.id)
         invoked = (ctx.invoked_with or "stratz").lower()
         await ctx.send(content=f"{invoked}.com/players/{friend_id}")
 
     @commands.command(aliases=["lastseen"])
     async def status(self, ctx: Context) -> None:
-        """Show the steam account the bot has seen you last online on.
+        """Show the Steam account the bot last spotted the streamer in a match on.
 
-        This account is considered to be queried against for the bot's commands.
+        The bot treats that account as the "active" one for the other Dota 2 commands.
         """
         account = await self.local_api.get_streamer(ctx.broadcaster.id)
         streamer = await self.local_api.get_friend(account.friend_id)
@@ -56,7 +56,10 @@ class Account(MMRBotBase):
 
     @commands.command()
     async def party(self, ctx: Context) -> None:
-        """Show who is in the streamer's party. Notable players get their nicknames."""
+        """Show who is in the streamer's party. Notable players get their nicknames.
+
+        Only while the streamer appears online in Steam: Steam doesn't show the party of people who appear offline.
+        """
         friend = await self.get_friend(ctx.broadcaster.id)
 
         # the party includes the streamer themselves

@@ -85,7 +85,10 @@ class History(MMRBotBase):
 
     @commands.command(name="played", aliases=["last_game", "lg", "lm", "lgs"])
     async def played_with(self, ctx: Context) -> None:
-        """List recurring players from the last gaming session present in the current match."""
+        """Show the players in the current match whom the streamer has played with in recent matches.
+
+        Only for the matches the streamer plays, not the ones they spectate.
+        """
         match = await self.get_live_match(ctx.broadcaster.id)
         if not match.players:
             await ctx.send("No player data yet.")
@@ -116,7 +119,7 @@ class History(MMRBotBase):
 
     @commands.command(aliases=["pm"])
     async def previous_match(self, ctx: Context, index: int = 0) -> None:
-        """Show summary stats for the previous match.
+        """Show a short summary of the streamer's previous match.
 
         Parameters
         ----------
@@ -183,7 +186,7 @@ class History(MMRBotBase):
 
     @commands.group(aliases=["wl", "winloss"], invoke_fallback=True)
     async def score(self, ctx: Context) -> None:
-        """Show streamer's Win - Loss score ratio during the stream."""
+        """Show the streamer's win-loss score during the stream."""
         streamer = self.bot.get_streamer(ctx.broadcaster.id)
         response = await self.score_response_helper(
             ctx.broadcaster.id, streamer.started_dt if streamer.online else None
@@ -192,11 +195,9 @@ class History(MMRBotBase):
 
     @score.command()
     async def offline(self, ctx: Context) -> None:
-        """Show streamer's Win - Loss score ratio during their last gaming session.
+        """Show the streamer's win-loss score for their last gaming session, off-stream matches included.
 
-        Unlike !wl without any argument - this command counts games that were played off stream.
-        Note that for both commands a "gaming session" is considered to be broken if there was a 6 hours break between
-        their Dota 2 matches.
+        A gaming session ends when there's a 6 hour break between matches.
         """
         response = await self.score_response_helper(ctx.broadcaster.id)
         await ctx.send(content=response)

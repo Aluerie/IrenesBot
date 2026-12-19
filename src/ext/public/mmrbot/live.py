@@ -49,24 +49,25 @@ class LiveMatch(MMRBotBase):
 
     @commands.command()
     async def server_steam_id(self, ctx: Context) -> None:
-        """Show server steam id for the match.
-
-        Useful if I want to manually request `GetRealTimeStats`.
-        """
+        """Show the server Steam ID of the current match."""
+        # Useful to request `GetRealTimeStats` by hand.
         match = await self.get_live_match(ctx.broadcaster.id)
         content = "No server data yet." if match.server_steam_id is None else str(match.server_steam_id)
         await self.send_with_tag(ctx, match, content)
 
     @commands.command(aliases=["matchid"])
     async def match_id(self, ctx: Context) -> None:
-        """Show match ID for the current match."""
+        """Show the match ID of the current match."""
         match = await self.get_live_match(ctx.broadcaster.id)
         content = "No match data yet." if match.id is None else str(match.id)
         await self.send_with_tag(ctx, match, content)
 
     @commands.command(aliases=["gm"])
     async def game_medals(self, ctx: Context) -> None:
-        """Fetch each player rank medals in the current game."""
+        """Show the rank medal of each player in the match.
+
+        While the streamer appears online in Steam, it starts with the match's average MMR.
+        """
         match = await self.get_live_match(ctx.broadcaster.id)
         if not match.players:
             content = "No player data yet"
@@ -78,7 +79,7 @@ class LiveMatch(MMRBotBase):
 
     @commands.command()
     async def ranked(self, ctx: Context) -> None:
-        """Show whether the current game is ranked or not."""
+        """Show whether the current match is ranked or not."""
         match = await self.get_live_match(ctx.broadcaster.id)
         if match.lobby_type is None or match.game_mode is None:
             content = "No lobby data yet."
@@ -89,9 +90,9 @@ class LiveMatch(MMRBotBase):
 
     @commands.command(aliases=["lifetime"])
     async def smurfs(self, ctx: Context) -> None:
-        """Show amount of total games each player has on their accounts.
+        """Show how many games in total each player in the match has played.
 
-        Not really a "smurf detector", but it's quite good initial metric.
+        Not really a smurf detector, but a decent first hint.
         """
         match = await self.get_live_match(ctx.broadcaster.id)
         if not match.players:
@@ -106,7 +107,10 @@ class LiveMatch(MMRBotBase):
 
     @commands.command(name="notable", aliases=["np"])
     async def notable_players(self, ctx: Context) -> None:
-        """List notable players for the current match."""
+        """Show the notable players in the match: streamers, chatters, pro players and other known people.
+
+        Everybody is welcome to be added as a notable player, just ask.
+        """
         match = await self.get_live_match(ctx.broadcaster.id)
         if not match.players:
             content = "No player data yet."
@@ -136,7 +140,7 @@ class LiveMatch(MMRBotBase):
     async def profile(
         self, ctx: Context, *, player_slot_color_or_hero_name: Annotated[MatchPlayer, PlayerConverter] | None = None
     ) -> None:
-        """Get a link to player stats profile, the streamer's by default.
+        """Show a link to a player's stats profile, the streamer's by default.
 
         Parameters
         ----------
@@ -178,7 +182,7 @@ class LiveMatch(MMRBotBase):
     async def stats(
         self, ctx: Context, *, player_slot_color_or_hero_name: Annotated[MatchPlayer, PlayerConverter] | None = None
     ) -> None:
-        """Fetch items and some profile data about a player in the game, the streamer by default.
+        """Show live stats and items of a player in the match (2 minutes delay), the streamer's by default.
 
         Parameters
         ----------
@@ -210,7 +214,7 @@ class LiveMatch(MMRBotBase):
     async def gpm(
         self, ctx: Context, *, player_slot_color_or_hero_name: Annotated[MatchPlayer, PlayerConverter] | None = None
     ) -> None:
-        """Show a player's gold per minute, the streamer's by default.
+        """Show a player's gold per minute (2 minutes delay), the streamer's by default.
 
         Steam only tells the net worth, so it's the net worth per minute: it leaves out the gold spent on consumables
         and buybacks and lost on deaths, which makes it a bit lower than the real GPM from the end screen.
@@ -256,7 +260,10 @@ class LiveMatch(MMRBotBase):
 
     @commands.command(name="d2pt")
     async def dota2protracker_hero_page(self, ctx: Context) -> None:
-        """Show Dota 2 Pro Tracker page for the currently played hero."""
+        """Show the Dota 2 ProTracker page of the hero the streamer is playing.
+
+        It knows the hero once the draft comes through the 2 minutes of spectator delay.
+        """
         friend = await self.get_friend(ctx.broadcaster.id)
         match = friend.live_match
         player = None if match is None else next((p for p in match.players if p.id == friend.id), None)
