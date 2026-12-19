@@ -133,9 +133,8 @@ class Account(MMRBotBase):
         Parameters
         ----------
         friend_id
-            Your steam account friend id.
-            Please send it in steam_32ID format (e.g. for my bot it's 1807243552).
-            steam_64ID format (e.g. 76561199767509280) should also work.
+            Your Steam account's friend ID (Steam ID32), e.g. 1807243552 for the bot's account.
+            A Steam ID64, e.g. 76561199767509280, works too.
 
         Examples
         --------

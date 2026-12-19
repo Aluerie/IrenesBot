@@ -53,9 +53,7 @@ class Blacklist(SevenTVBase):
     async def stv_blacklist(self, ctx: Context) -> None:
         """🧩 Commands for the "Blacklist/Remove Emote" reward.
 
-        These commands manage 7tv blacklist channel points reward and related emotes.
-
-        Without a subcommand this lists subcommands.
+        Without a subcommand, it lists them.
         """
         await ctx.group_default_response()
 
@@ -64,13 +62,12 @@ class Blacklist(SevenTVBase):
     async def stv_blacklist_create(self, ctx: Context, *, flags: RewardCreateFlags) -> None:
         """🚫 Create the "Blacklist/Remove Emote" channel points reward, so chatters can remove 7TV emotes.
 
-        A few notes:
+        How the reward works:
 
-        * Emotes are blocked by emote id. This does mean that bad actors can keep adding emote duplicates.
-        * You can read some tips about how bot's channel point rewards related features work here:
-          :ref:`channel_points_reward_tips`.
-        * The created channel points reward accepts emote links, emote ids and emote names in its user input.
-          If emote name was provided then the bot will search for a match within the broadcaster's cycling emotes.
+        * Chatters type the emote: its name in the channel, a link to it, or its ID.
+        * It only removes emotes that the "Add Cycle Emote" reward added.
+        * It blacklists the emote by its ID, so a copy of the emote uploaded under another ID can still be added.
+        * More tips on the bot's channel points rewards: :ref:`channel_points_reward_tips`.
 
         Parameters
         ----------
@@ -137,20 +134,13 @@ class Blacklist(SevenTVBase):
         Parameters
         ----------
         --days
-            Amount of days the emotes will be blacklisted.
+            How many days an emote stays blacklisted.
         --hours
-            Additionally, amount of hours the emotes will be blacklisted.
+            How many hours an emote stays blacklisted, on top of the days.
 
-            A few notes:
-
-            * The bot removes blacklisted status from emotes every hour at X:00. This means, for example,
-              if current blacklist duration is set to 7 days, it's been 5 days since a certain emote was blacklisted and
-              now the broadcaster sets new duration to 3 days then
-              that emote (and other emotes) will be released at next X:00.
-            * I guess, it's pedantic to point out that the emotes are not being blacklisted `precisely` for the inputted
-              duration, since the bot does the blacklist-expiry task every hour at X:00. So an emote "AAA" that was
-              blacklisted at 2:01AM will
-              have its status lifted at the same time as an emote "BBB" that got blacklisted at 2:59AM.
+            The bot lifts expired blacklists every hour at X:00, so the time is rounded up to the next full hour.
+            A shorter duration applies to emotes already on the blacklist too: say an emote was blacklisted
+            5 days ago, and the duration goes from 7 days to 3, then it's released at the next X:00.
 
         --remove-only
             Optional switch. If enabled, the reward only removes emotes and does not blacklist them.

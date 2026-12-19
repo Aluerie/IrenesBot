@@ -65,7 +65,7 @@ class EmoteCommands(SevenTVBase):
     ) -> None:
         """✨ Add a 7TV emote to the channel, by link, ID or name.
 
-        PS. This command also has a short version ``!add`` (so no need to type ``!7tv``).
+        Also works without the ``!7tv``, as ``!add``.
 
         An emote name adds the most popular 7TV emote with that name, which might not be the one you mean:
         a link or an ID adds exactly that emote.
@@ -73,13 +73,9 @@ class EmoteCommands(SevenTVBase):
         Parameters
         ----------
         emote_id_link_or_name
-            is supposed to be an emote identifier:
-
-            * emote link (any link containing its ID, e.g. emote link or its CDN-link),
-            * emote ID (characters sequence after the last "/" in the emote link)
-            * or emote name that the bot will use to search the desired emote globally across 7TV.
+            The emote: a link to it, its ID, or its name.
         alias
-            Optional, if provided then the emote will be added under this alias.
+            Optional, the name to add the emote under.
 
         Examples
         --------
@@ -102,7 +98,7 @@ class EmoteCommands(SevenTVBase):
     ) -> None:
         """✨ Add a 7TV emote to the channel, by link, ID or name.
 
-        Shortcut for ``!7tv add``. Consult the documentation for that command.
+        Shortcut for ``!7tv add``, see that command.
         """
         await self.add_helper(ctx, emote_id_link_or_name, alias)
 
@@ -156,18 +152,14 @@ class EmoteCommands(SevenTVBase):
     ) -> None:
         """✏️ Rename a 7TV emote in the channel.
 
-        PS. This command also has a short version ``!rename`` (so no need to type ``!7tv``).
+        Also works without the ``!7tv``, as ``!rename``.
 
         Parameters
         ----------
         emote_id_link_or_name
-            is supposed to be an emote identifier:
-
-            * emote link (any link containing its ID, e.g. emote link or its CDN-link),
-            * emote ID (characters sequence after the last "/" in the emote link)
-            * or emote name that the bot will use to search the desired emote globally across 7TV.
+            The emote: its name in the channel, a link to it, or its ID.
         new_alias
-            New emote alias with which the emote will be renamed.
+            The emote's new name.
 
         Examples
         --------
@@ -188,7 +180,7 @@ class EmoteCommands(SevenTVBase):
     ) -> None:
         """✏️ Rename a 7TV emote in the channel.
 
-        Shortcut for ``!7tv rename``. Consult the documentation for that command.
+        Shortcut for ``!7tv rename``, see that command.
         """
         await self.rename_emote_worker(ctx, emote_id_link_or_name, new_alias)
 
@@ -210,16 +202,12 @@ class EmoteCommands(SevenTVBase):
     ) -> None:
         """🗑️ Remove a 7TV emote from the channel.
 
-        PS. This command also has a short version ``!remove`` (so no need to type ``!7tv``).
+        Also works without the ``!7tv``, as ``!remove``.
 
         Parameters
         ----------
         emote_id_link_or_name
-            is supposed to be an emote identifier:
-
-            * emote link (any link containing its ID, e.g. emote link or its CDN-link),
-            * emote ID (characters sequence after the last "/" in the emote link)
-            * or emote name that the bot will use to search the desired emote globally across 7TV.
+            The emote: its name in the channel, a link to it, or its ID.
 
         Examples
         --------
@@ -239,7 +227,7 @@ class EmoteCommands(SevenTVBase):
     ) -> None:
         """🗑️ Remove a 7TV emote from the channel.
 
-        Shortcut for ``!7tv remove``. Consult the documentation for that command.
+        Shortcut for ``!7tv remove``, see that command.
         """
         await self.remove_emote_worker(ctx, emote_id_link_or_name)
 
@@ -283,27 +271,21 @@ class EmoteCommands(SevenTVBase):
     ) -> None:
         """🔁 Swap the emote you added with a reward in the last 10 minutes for another one, for free.
 
-        If a user who added the emote decides that they want to add a different emote -
-        they can replace it with this command.
-        For example, if in their redemption they typed "smh", but the bot added some uninteresting version of "smh" -
-        they can use ``!replace <some-cool-emote-id>`` without spending any points.
-        To prevent abuse, this command only allows replacing your most recent emote request if it was done within
-        10 minutes of it. You don't name the emote to replace: the bot knows your most recent one.
+        Say you redeemed "smh", but the bot added a different "smh" than the one you meant:
+        ``!replace <link to the right one>`` swaps it, without spending points again.
+        It works on your most recent emote request within 10 minutes of it, so you don't name the emote to replace.
         Give the new emote as a link or an ID: a name searches 7TV again and finds the same most popular emote,
-        so ``!replace smh`` after the redemption added the wrong "smh" changes nothing.
+        so ``!replace smh`` changes nothing.
 
-        PS. This command also has a short version ``!replace`` (so no need to type ``!7tv``).
+        Also works without the ``!7tv``, as ``!replace``.
 
         Parameters
         ----------
         emote_id_link_or_name
-            is supposed to be an emote identifier:
-
-            * emote link (any link containing its ID, e.g. emote link or its CDN-link),
-            * emote ID (characters sequence after the last "/" in the emote link)
-            * or emote name that the bot will use to search the desired emote globally across 7TV.
+            The emote: a link to it, its ID, or its name.
+            A name picks the most popular 7TV emote with that name.
         alias
-            Optional, if provided then the emote will be added under this alias.
+            Optional, the name to add the emote under.
 
         Examples
         --------
@@ -327,7 +309,7 @@ class EmoteCommands(SevenTVBase):
     ) -> None:
         """🔁 Swap the emote you added with a reward in the last 10 minutes for another one, for free.
 
-        Shortcut for ``!7tv replace``. Consult the documentation for that command.
+        Shortcut for ``!7tv replace``, see that command.
         """
         await self.replace_emote_worker(ctx, emote_id_link_or_name, alias)
 
@@ -356,16 +338,12 @@ class EmoteCommands(SevenTVBase):
     ) -> None:
         """🕵️ Show who added an emote with a channel points reward.
 
-        PS. This command also has a short version ``!who-added`` (so no need to type ``!7tv``).
+        Also works without the ``!7tv``, as ``!who-added``.
 
         Parameters
         ----------
         emote_id_link_or_name
-            is supposed to be an emote identifier:
-
-            * emote link (any link containing its ID, e.g. emote link or its CDN-link),
-            * emote ID (characters sequence after the last "/" in the emote link)
-            * or emote name that the bot will use to search the desired emote globally across 7TV.
+            The emote: its name in the channel, a link to it, or its ID.
 
         Examples
         --------
@@ -382,6 +360,6 @@ class EmoteCommands(SevenTVBase):
     async def who_added(self, ctx: Context, emote_id_link_or_name: Annotated[PartialEmote, UserEmoteConverter]) -> None:
         """🕵️ Show who added an emote with a channel points reward.
 
-        Shortcut for ``!7tv who-added``. Consult the documentation for that command.
+        Shortcut for ``!7tv who-added``, see that command.
         """
         await self.get_who_added(ctx, emote_id_link_or_name)

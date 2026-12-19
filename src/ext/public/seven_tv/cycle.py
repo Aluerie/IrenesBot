@@ -75,9 +75,7 @@ class CycleEmotes(SevenTVBase):
     async def stv_cycle(self, ctx: Context) -> None:
         """🧩 Commands for the "Add Cycle Emote" reward.
 
-        These commands manage 7tv cycle channel points reward and related emotes.
-
-        Without a subcommand this lists subcommands.
+        Without a subcommand, it lists them.
         """
         await ctx.group_default_response()
 
@@ -86,14 +84,11 @@ class CycleEmotes(SevenTVBase):
     async def stv_cycle_create(self, ctx: Context, *, flags: RewardCreateFlags) -> None:
         """🔄 Create the "Add Cycle Emote" channel points reward: chatters add 7TV emotes, the oldest ones cycle out.
 
-        A few notes about the created channel points reward:
+        How the reward works:
 
-        * It accepts user input in a format ``<emote_id_link_or_name> <emote_alias>``.
-        * If emote name is provided (instead of emote id or emote link within ``<emote_id_link_or_name>``) then
-          the bot will search for the most popular emote in 7tv matching it.
-        * If ``<emote_alias>`` is also provided then the specified emote will be added with an alias.
-
-          Example: "https://7tv.app/emotes/01FP8TR8G8000EJT2EVEY3JQTF smh" will add the "MinaSmh" emote as "smh".
+        * Chatters type the emote, and optionally a name to add it under: ``<emote> <name>``.
+        * The emote can be a link, an ID or a name. A name picks the most popular 7TV emote with that name.
+        * For example, "https://7tv.app/emotes/01FP8TR8G8000EJT2EVEY3JQTF smh" adds the "MinaSmh" emote as "smh".
 
         Parameters
         ----------
@@ -179,11 +174,8 @@ class CycleEmotes(SevenTVBase):
         Parameters
         ----------
         --limit
-            Integer, emote limit setting. When total amount of cycle emote becomes more than this number,
-            the bot will have to start deleting the oldest cycle emotes.
-            When reward is initially created - this equals 10).
-            Lowering the limit doesn't trim current "Add Cycle Emote" emotes pool until the next redemption due
-            implementation specifics.
+            How many emotes the reward keeps; a new one past the limit removes the oldest. 10 at first.
+            Lowering it doesn't remove anything right away: the extra emotes go on the next redemption.
 
         Examples
         --------
@@ -221,18 +213,13 @@ class CycleEmotes(SevenTVBase):
     ) -> None:
         """📌 Keep an emote from the "Add Cycle Emote" reward for good, so it never cycles out.
 
-        This drops the emote from the bot's database essentially making it "permanent", leaving it
-        up to other 7TV editors (or a broadcaster) to manage it.
-        In other words, this command stops the emote from being eventually cycled out.
+        The bot forgets that the reward added the emote, so it stays in the set like any other emote,
+        for the streamer and 7TV editors to manage.
 
         Parameters
         ----------
         emote_id_link_or_name
-            is supposed to be an emote identifier:
-
-            * emote link (any link containing its ID, e.g. emote link or its CDN-link),
-            * emote ID (characters sequence after the last "/" in the emote link)
-            * or emote name that the bot will use to search the desired emote globally across 7TV.
+            The emote: its name in the channel, a link to it, or its ID.
 
         Examples
         --------

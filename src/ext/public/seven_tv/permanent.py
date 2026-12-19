@@ -37,9 +37,7 @@ class PermanentEmotes(SevenTVBase):
     async def stv_permanent(self, ctx: Context) -> None:
         """🧩 Commands for the "Add Permanent Emote" reward.
 
-        These commands manage "Add Permanent Emote" channel points reward.
-
-        Without a subcommand this lists subcommands.
+        Without a subcommand, it lists them.
         """
         await ctx.group_default_response()
 
@@ -48,16 +46,11 @@ class PermanentEmotes(SevenTVBase):
     async def stv_permanent_create(self, ctx: Context, *, flags: RewardCreateFlags) -> None:
         """🎁 Create the "Add Permanent Emote" channel points reward, so chatters can add 7TV emotes.
 
-        The bot will listen to the redemptions of this reward and process them to add permanent 7tv emotes.
+        How the reward works:
 
-        A few notes about the created channel points reward:
-
-        * It accepts user input in a format ``<emote_id_link_or_name> <emote_alias>``.
-        * If emote name is provided (instead of emote id or emote link within ``<emote_id_link_or_name>``) then
-          the bot will search for the most popular emote in 7tv matching it.
-        * If ``<emote_alias>`` is also provided then the specified emote will be added with an alias.
-
-          Example: "https://7tv.app/emotes/01FP8TR8G8000EJT2EVEY3JQTF smh" will add the "MinaSmh" emote as "smh".
+        * Chatters type the emote, and optionally a name to add it under: ``<emote> <name>``.
+        * The emote can be a link, an ID or a name. A name picks the most popular 7TV emote with that name.
+        * For example, "https://7tv.app/emotes/01FP8TR8G8000EJT2EVEY3JQTF smh" adds the "MinaSmh" emote as "smh".
 
         Parameters
         ----------

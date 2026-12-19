@@ -82,8 +82,7 @@ class ChannelSetup(SevenTVBase):
     async def stv_editor_accept(self, ctx: Context) -> None:
         """🤝 Make the bot accept your pending 7TV editor request.
 
-        Invoking this command also makes the bot attach to your currently active 7tv emote set.
-        Which is identical to performing ``!7tv emoteset attach`` with no arguments.
+        It also attaches the bot to your active 7TV emote set, like ``!7tv emoteset attach`` does.
 
         Examples
         --------
@@ -114,9 +113,8 @@ class ChannelSetup(SevenTVBase):
         Parameters
         ----------
         emote_set_id
-            Optional, 7TV emote set id for the bot to attach to.
-            If not provided - the bot will attach to streamer's currently active emote set. Due to my laziness
-            this doesn't accept emote set links, so please, copy only ID part form the emote set's URL.
+            Optional, the ID of the 7TV emote set to attach to: the last part of the emote set's link,
+            not the whole link. If left out, the bot attaches to your active emote set.
 
         Examples
         --------
@@ -179,13 +177,9 @@ class ChannelSetup(SevenTVBase):
     async def stv_editors(self, ctx: Context) -> None:
         """👥 Show your channel's 7TV editors, and refresh the bot's list of them.
 
-        The bot refreshes this list every hour, so editors added or removed on 7TV get or lose access to the
-        elevated 7tv commands (such as ``!7tv add``) within an hour. This command refreshes it right away.
-
-        This is lazy and it does not check 7tv editor permissions
-        (e.g. it's possible to be a 7tv editor without having add/remove emote permissions),
-        but I guess, it's safe to assume that 7tv editors are always allowed to add/remove emotes -
-        so the bot will allow them to proxy-manage emotes.
+        Your 7TV editors can use the bot's editor commands, such as ``!7tv add``.
+        The bot refreshes its list of them every hour, and this command refreshes it right away.
+        The bot doesn't check the editors' 7TV permissions: every editor can manage emotes through it.
 
         Examples
         --------
@@ -204,9 +198,7 @@ class ChannelSetup(SevenTVBase):
     async def stv_settings(self, ctx: Context) -> None:
         """🧩 Commands for the bot's 7TV settings in this channel.
 
-        These commands manage 7tv settings channel points reward and related emotes.
-
-        Without a subcommand this lists subcommands.
+        Without a subcommand, it lists them.
         """
         await ctx.group_default_response()
 
@@ -218,8 +210,7 @@ class ChannelSetup(SevenTVBase):
         Parameters
         ----------
         new_state
-            Optional, boolean-like value, e.g. "yes", "no", "true", "false".
-            If omitted, then the command will show current state of ``allow-common-words`` setting in the stream.
+            Optional, "yes" or "no" (or "true" / "false"). If left out, shows the current setting.
 
         Examples
         --------

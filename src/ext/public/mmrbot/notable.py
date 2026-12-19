@@ -51,7 +51,7 @@ class NotablePlayers(MMRBotBase):
     async def npm_add(self, ctx: Context, friend_id: int, *, name: str) -> None:
         """📝 Add a notable player by their Steam friend ID, or rename one.
 
-        As aliases show - this command is identical to ``!npm rename``.
+        ``!npm rename`` and ``!npm edit`` are the same command.
 
         Examples
         --------
