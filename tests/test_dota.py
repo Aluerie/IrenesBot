@@ -3,7 +3,7 @@
 """Test Dota 2 features."""
 
 import pytest
-from src.ext.public.mmrbot import extract_player_slot
+from src.ext.public.mmrbot import extract_player_slot, fmt_game_time, fmt_lead
 from steam.ext import dota2
 
 from shared import errors
@@ -63,3 +63,19 @@ def test_fuzzy_extract_hero_not_in_match(argument: str, error: str) -> None:
     """Test that a hero outside of the match gets named in the error."""
     with pytest.raises(errors.RespondWithError, match=error):
         extract_player_slot(argument, [h.name for h in MATCH_1_HEROES])
+
+
+@pytest.mark.parametrize(
+    ("lead", "expected"),
+    [(8100, "Radiant +8.1k"), (-1234, "Dire +1.2k"), (0, "even")],
+)
+def test_fmt_lead(lead: int, expected: str) -> None:
+    assert fmt_lead(lead) == expected
+
+
+@pytest.mark.parametrize(
+    ("seconds", "expected"),
+    [(0, "0:00"), (65, "1:05"), (3725, "62:05"), (-30, "-0:30")],
+)
+def test_fmt_game_time(seconds: int, expected: str) -> None:
+    assert fmt_game_time(seconds) == expected

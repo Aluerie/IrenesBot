@@ -370,6 +370,24 @@ def is_allowed_to_add_notable() -> Any:
 SEPARATOR = " \N{BULLET} "
 
 
+LEAD_LOOKBACK = 5 * 60
+"""Seconds back in the match that ``!lead`` compares the gold lead with."""
+
+
+def fmt_lead(lead: int) -> str:
+    """Format Radiant's net worth lead, i.e. "Dire +1.2k" for -1200."""
+    if lead == 0:
+        return "even"
+    return f"{'Radiant' if lead > 0 else 'Dire'} +{abs(lead) / 1000:.1f}k"
+
+
+def fmt_game_time(seconds: int) -> str:
+    """Format the in-game clock, i.e. "23:07"."""
+    sign = "-" if seconds < 0 else ""
+    minutes, seconds = divmod(abs(seconds), 60)
+    return f"{sign}{minutes}:{seconds:02}"
+
+
 def _ago(n: int) -> str:
     """Format a number of matches back as text.
 
@@ -558,6 +576,17 @@ class MMRBot(Component):
             raise errors.RespondWithError(msg)
         return await self.steam_web.get_real_time_stats(match.server_steam_id)
 
+    @staticmethod
+    def find_stats_player(
+        stats: steam_web.RealTimeStats, player: local.FriendLiveMatchPlayer
+    ) -> steam_web.RealTimeStatsPlayer:
+        """Find the match player in the real time stats, by their hero: hidden profiles all share the same id."""
+        api_player = next((p for p in stats.players if p.hero.id == player.hero.id), None)
+        if api_player is None:
+            msg = f"Somehow couldn't find the player {player.identifier} in the game."
+            raise errors.SomethingWentWrongError(msg)
+        return api_player
+
     @commands.command(aliases=["items", "kda"])
     async def stats(self, ctx: Context, *, player_slot_color_or_hero_name: str) -> None:
         """Fetch items and some profile data about a certain player in the game.
@@ -572,13 +601,9 @@ class MMRBot(Component):
             await ctx.send("No player data yet.")
             return
 
-        player_slot, player = pick_player(match, player_slot_color_or_hero_name)
+        _, player = pick_player(match, player_slot_color_or_hero_name)
         stats = await self.get_real_time_stats(match)
-
-        api_player = next((p for p in stats.players if p.hero.id == player.hero.id), None)
-        if api_player is None:
-            msg = f"Somehow couldn't find the player {player_slot=} with {player.hero.name} in the game."
-            raise errors.SomethingWentWrongError(msg)
+        api_player = self.find_stats_player(stats, player)
 
         item_ids = [item for item in api_player.items if item > 0]
         if not item_ids:
@@ -609,8 +634,46 @@ class MMRBot(Component):
             raise payload.exception
 
     @commands.command()
+    async def gpm(self, ctx: Context, *, player_slot_color_or_hero_name: str | None = None) -> None:
+        """Show a player's gold per minute, the streamer's by default.
+
+        Steam only tells the net worth, so it's the net worth per minute: it leaves out the gold spent on consumables
+        and buybacks and lost on deaths, which makes it a bit lower than the real GPM from the end screen.
+
+        Parameters
+        ----------
+        player_slot_color_or_hero_name
+            A hero name, hero alias, player slot or colour. The streamer's hero if left out.
+        """
+        match = await self.get_live_match(ctx.broadcaster.id)
+        if not match.players:
+            await ctx.send("No player data yet.")
+            return
+
+        if player_slot_color_or_hero_name is None:
+            friend_id = await self.get_friend_id(ctx.broadcaster.id)
+            player = next((p for p in match.players if p.id == friend_id), None)
+            if player is None:
+                msg = 'The streamer is spectating: say whose GPM, i.e. "!gpm PA".'
+                raise errors.RespondWithError(msg)
+        else:
+            _, player = pick_player(match, player_slot_color_or_hero_name)
+
+        stats = await self.get_real_time_stats(match)
+        if stats.game_time <= 0:
+            await self.send_with_tag(ctx, match, "The game hasn't started yet: no GPM before the horn.", delayed=True)
+            return
+        api_player = self.find_stats_player(stats, player)
+        gpm = round(api_player.networth / (stats.game_time / 60))
+        content = (
+            f"{player.identifier} ~{gpm} GPM "
+            f"(net worth {api_player.networth / 1000:.1f}k at {fmt_game_time(stats.game_time)})"
+        )
+        await self.send_with_tag(ctx, match, content, delayed=True)
+
+    @commands.command()
     async def lead(self, ctx: Context) -> None:
-        """Show which team has a gold lead and by how much."""
+        """Show which team has a gold lead and by how much, and what the lead was 5 minutes earlier."""
         match = await self.get_live_match(ctx.broadcaster.id)
         stats = await self.get_real_time_stats(match)
         if stats.radiant_nw is None or stats.dire_nw is None:
@@ -623,6 +686,9 @@ class MMRBot(Component):
         else:
             summary = f"{'Radiant' if lead > 0 else 'Dire'} is leading by {abs(lead) / 1000:.1f}k"
         content = f"Radiant {stats.radiant_score} - Dire {stats.dire_score}: {summary}"
+        earlier = stats.gold_lead_at(stats.game_time - LEAD_LOOKBACK)
+        if earlier is not None:
+            content += f" ({LEAD_LOOKBACK // 60} min ago: {fmt_lead(earlier)})"
         await self.send_with_tag(ctx, match, content, delayed=True)
 
     # --- LAST GAME(-S) ------------------------------------------------------------------------------------------------
@@ -825,6 +891,15 @@ class MMRBot(Component):
 
     # --- WIN / LOSS ---------------------------------------------------------------------------------------------------
 
+    @staticmethod
+    def offline_prefix(matches: list[local.SessionMatch], stream_started_at: dt.datetime | None) -> str:
+        """Prefix for a response about the whole gaming session, while the streamer is offline: "[Offline, 2h ago] "."""
+        if stream_started_at is not None or not matches:
+            return ""
+        # the matches are ordered newest first, so matches[-1] is the first match of the session
+        ago = clock.human_timedelta(clock.utcnow() - matches[-1].start_dt, mode="short")
+        return f"[Offline, {ago} ago] "
+
     async def score_response_helper(self, broadcaster_id: str, stream_started_at: dt.datetime | None = None) -> str:
         """Get !wl commands response."""
         matches = await self.local_api.get_session_matches(broadcaster_id, since=stream_started_at)
@@ -849,11 +924,7 @@ class MMRBot(Component):
             f"{user.name}: {summary}" for user, summary in zip(users, summaries.values(), strict=True)
         )
 
-        if stream_started_at is None:
-            # the matches are ordered newest first, so matches[-1] is the first match of the session
-            ago = clock.human_timedelta(clock.utcnow() - matches[-1].start_dt, mode="short")
-            response = f"[Offline, {ago} ago] {response}"
-        return response
+        return self.offline_prefix(matches, stream_started_at) + response
 
     @commands.group(aliases=["wl", "winloss"], invoke_fallback=True)
     async def score(self, ctx: Context) -> None:
@@ -874,6 +945,26 @@ class MMRBot(Component):
         """
         response = await self.score_response_helper(ctx.broadcaster.id)
         await ctx.send(content=response)
+
+    @commands.command()
+    async def today(self, ctx: Context) -> None:
+        """Show the heroes the streamer has played during the stream, with the score on each of them.
+
+        Offline, it shows the last gaming session instead, like ``!wl offline``.
+        """
+        streamer = self.bot.get_streamer(ctx.broadcaster.id)
+        stream_started_at = streamer.started_dt if streamer.online else None
+        matches = await self.local_api.get_session_matches(ctx.broadcaster.id, since=stream_started_at)
+        if not matches:
+            await ctx.send("No games played yet.")
+            return
+
+        # oldest first, so the heroes come in the order they were played
+        by_hero: defaultdict[Hero, Score] = defaultdict(Score)
+        for match in reversed(matches):
+            by_hero[match.hero].record(outcome=match.outcome, player_slot=match.player_slot, abandon=match.abandon)
+        response = SEPARATOR.join(f"{hero.display_name} {score}" for hero, score in by_hero.items())
+        await ctx.chunk_send(self.offline_prefix(matches, stream_started_at) + response)
 
     # --- MISC ---------------------------------------------------------------------------------------------------------
 

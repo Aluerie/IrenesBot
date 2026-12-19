@@ -98,11 +98,24 @@ The commands below work exactly in the same fashion as :iconify:`logos:twitch` `
 
         Lead
       - !lead
-      - Show which team has a gold lead and by how much.
+      - Show which team has a gold lead and by how much, and what the lead was 5 minutes earlier.
       - .. twitch-chat::
 
            Irene_Adler__: !lead
-           IrenesBot: [Spectating] [2m delay] Radiant 24 - Dire 17: Radiant is leading by 8.1k
+           IrenesBot: [Spectating] [2m delay] Radiant 24 - Dire 17: Radiant is leading by 8.1k (5 min ago: Dire +1.2k)
+    * - .. _command-gpm:
+
+        Gold per Minute
+      - !gpm
+      - Show a player's gold per minute (2 minutes delay), the streamer's by default.
+        Add a hero name, alias, player slot or color for somebody else, e.g. "!gpm pa".
+
+        It's counted from the net worth, so it's a bit lower than the GPM on the end screen:
+        gold spent on consumables and lost on deaths doesn't show in the net worth.
+      - .. twitch-chat::
+
+           Irene_Adler__: !gpm ta
+           IrenesBot: [Spectating] [2m delay] TemplarAssassin ~612 GPM (net worth 12.3k at 20:07)
     * - .. _command-profile:
 
         Player Stats Profiles
@@ -189,6 +202,16 @@ The commands below work exactly in the same fashion as :iconify:`logos:twitch` `
 
            Irene_Adler__: !wl offline
            IrenesBot: [Offline, 2h ago] Irene_Adler__: Ranked 4 W - 1 L • Turbo 3 W - 2 L
+    * - .. _command-today:
+
+        Heroes Played Today
+      - !today
+      - Show the heroes the streamer has played during the stream, with the score on each.
+        While offline, it shows the last gaming session, like "!wl offline".
+      - .. twitch-chat::
+
+           Irene_Adler__: !today
+           IrenesBot: Pudge 2 W - 1 L • Lina 1 W - 0 L • Invoker 0 W - 0 L, Pending: 1
     * - .. _command-mmr:
 
         MMR
