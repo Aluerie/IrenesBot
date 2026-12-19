@@ -108,9 +108,16 @@ class CycleEmotes(SevenTVBase):
 
         Examples
         --------
-        * ``!7tv cycle create``
-        * ``!7tv cycle create --recreate``
-        * ``!7tv cycle create --cost 5000 --title Add a temporary emote``
+        .. twitch-chat::
+
+           Irene_Adler__: !7tv cycle create
+           IrenesBot: Created Add Cycle Emote channel points reward; PS. if you want to edit it (e.g. text or
+              color) - visit your creator dashboard
+              (dashboard.twitch.tv/u/irene_adler__/viewer-rewards/channel-points/rewards). Just don't remove
+              `Require Viewer to Enter Text`, please FeelsDankMan
+           @reward Add 7TV emote (limited slots, old cycle out) (10)
+           Tina: DinoDance
+           IrenesBot: Added DinoDance, cycled out catJAM FeelsDankMan
         """
         await self.create_custom_reward_helper(
             ctx,
@@ -125,7 +132,18 @@ class CycleEmotes(SevenTVBase):
 
     @stv_cycle.command(name="status")
     async def stv_cycle_status(self, ctx: Context) -> None:
-        """Get some information about 'Add Cycle Emote' channel points reward's status."""
+        """Get some information about 'Add Cycle Emote' channel points reward's status.
+
+        Examples
+        --------
+        .. twitch-chat::
+
+           Tina: !7tv cycle status
+           IrenesBot: title=Add 7TV emote (limited slots, old cycle out) • cost=10 •
+              reward_id=3c1b8a2f-6d4e-4a9b-8c7f-1e2d3f4a5b6c • emote_limit=10 • emote_count=10 •
+              emote_set_id=01HKQ8X3Z8000A6WZ1V6Y0DZCE •
+              page=https://parrot-thankful-trivially.ngrok-free.app/7tv/irene_adler__ FeelsDankMan
+        """
         custom_reward = await self.get_custom_reward(self.cycle, ctx.broadcaster)
         query = """
             SELECT r.reward_id,
@@ -170,7 +188,10 @@ class CycleEmotes(SevenTVBase):
 
         Examples
         --------
-        * ``!7tv cycle settings --limit 15``
+        .. twitch-chat::
+
+           Irene_Adler__: !7tv cycle settings --limit 15
+           IrenesBot: The Add Cycle Emote reward now keeps up to 15 emotes FeelsDankMan
         """
         emote_limit = flags.emote_limit
         if all(arg is None for arg in (emote_limit,)):
@@ -216,11 +237,10 @@ class CycleEmotes(SevenTVBase):
 
         Examples
         --------
-        All these examples below drop same "smh" emote
+        .. twitch-chat::
 
-        * ``!7tv cycle drop 01FP8TR8G8000EJT2EVEY3JQTF``
-        * ``!7tv cycle drop smh``
-        * ``!7tv cycle drop https://7tv.app/emotes/01FP8TR8G8000EJT2EVEY3JQTF``
+           Irene_Adler__: !7tv cycle drop DinoDance
+           IrenesBot: DinoDance won't be cycled out anymore, it stays for good FeelsDankMan
         """
         query = "DELETE FROM stv_cycle_emotes WHERE emote_id = $1 AND broadcaster_id = $2 RETURNING emote_id"
         emote_id: str | None = await self.bot.pool.fetchval(query, emote_id_link_or_name.id, ctx.broadcaster.id)
@@ -232,7 +252,17 @@ class CycleEmotes(SevenTVBase):
 
     @stv_cycle.command(name="show-emotes", aliases=["all-emotes"])
     async def stv_cycle_showemotes(self, ctx: Context) -> None:
-        """Show all emotes that were added with 'Add Cycle Emote' channel points reward redemptions."""
+        """Show all emotes that were added with 'Add Cycle Emote' channel points reward redemptions.
+
+        Examples
+        --------
+        .. twitch-chat::
+
+           Tina: !7tv cycle show-emotes
+           IrenesBot: Who added them and when:
+              https://parrot-thankful-trivially.ngrok-free.app/7tv/irene_adler__ • Total: 10; DinoDance smh Erm
+              catJAM peepoHey BOOBA Clueless Aware Okayge xdd
+        """
         query = "SELECT emote_id FROM stv_cycle_emotes WHERE broadcaster_id = $1;"
         emote_ids = [e for (e,) in await self.bot.pool.fetch(query, ctx.broadcaster.id)]
         emote_set = await self.select_emote_set(ctx.broadcaster.id)

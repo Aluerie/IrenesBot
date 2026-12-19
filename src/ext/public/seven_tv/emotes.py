@@ -67,6 +67,9 @@ class EmoteCommands(SevenTVBase):
 
         PS. This command also has a short version ``!add`` (so no need to type ``!7tv``).
 
+        An emote name adds the most popular 7TV emote with that name, which might not be the one you mean:
+        a link or an ID adds exactly that emote.
+
         Parameters
         ----------
         emote_id_link_or_name
@@ -80,11 +83,12 @@ class EmoteCommands(SevenTVBase):
 
         Examples
         --------
-        All these examples below add same "smh" emote
+        .. twitch-chat::
 
-        * ``!7tv add 01FP8TR8G8000EJT2EVEY3JQTF``
-        * ``!7tv add https://7tv.app/emotes/01FP8TR8G8000EJT2EVEY3JQTF SMH`` - adds it under "SMH" emote alias.
-        * ``!7tv add smh`` - but it might add some other "smh" emote, if it's more popular.
+           Irene_Adler__: !7tv add https://7tv.app/emotes/01FP8TR8G8000EJT2EVEY3JQTF SMH
+           IrenesBot: Added SMH FeelsDankMan
+           Xas: !add DinoDance
+           IrenesBot: Added DinoDance FeelsDankMan
         """
         await self.add_helper(ctx, emote_id_link_or_name, alias)
 
@@ -167,11 +171,10 @@ class EmoteCommands(SevenTVBase):
 
         Examples
         --------
-        All these examples below rename "smh" emote into "SMH"
+        .. twitch-chat::
 
-        * ``!7tv rename 01FP8TR8G8000EJT2EVEY3JQTF SMH``
-        * ``!7tv rename https://7tv.app/emotes/01FP8TR8G8000EJT2EVEY3JQTF SMH``
-        * ``!7tv rename smh SMH``
+           Irene_Adler__: !7tv rename smh SMH
+           IrenesBot: Renamed smh to SMH FeelsDankMan
         """
         await self.rename_emote_worker(ctx, emote_id_link_or_name, new_alias)
 
@@ -217,6 +220,13 @@ class EmoteCommands(SevenTVBase):
             * emote link (any link containing its ID, e.g. emote link or its CDN-link),
             * emote ID (characters sequence after the last "/" in the emote link)
             * or emote name that the bot will use to search the desired emote globally across 7TV.
+
+        Examples
+        --------
+        .. twitch-chat::
+
+           Irene_Adler__: !7tv remove DinoDance
+           IrenesBot: Removed DinoDance FeelsDankMan
         """
         await self.remove_emote_worker(ctx, emote_id_link_or_name)
 
@@ -278,7 +288,9 @@ class EmoteCommands(SevenTVBase):
         For example, if in their redemption they typed "smh", but the bot added some uninteresting version of "smh" -
         they can use ``!replace <some-cool-emote-id>`` without spending any points.
         To prevent abuse, this command only allows replacing your most recent emote request if it was done within
-        10 minutes of it.
+        10 minutes of it. You don't name the emote to replace: the bot knows your most recent one.
+        Give the new emote as a link or an ID: a name searches 7TV again and finds the same most popular emote,
+        so ``!replace smh`` after the redemption added the wrong "smh" changes nothing.
 
         PS. This command also has a short version ``!replace`` (so no need to type ``!7tv``).
 
@@ -295,14 +307,13 @@ class EmoteCommands(SevenTVBase):
 
         Examples
         --------
-        All these examples below replace the most recent requested emote with a new one. Note that the user does not
-        need to type an identifier for the emote that they want to replace - the bot fetches their most recent
-        emote addition redemption.
+        .. twitch-chat::
 
-        * ``!7tv replace 01F6R50PYR0004V0XPDH2CKXCH``
-        * ``!7tv replace https://7tv.app/emotes/01F6R50PYR0004V0XPDH2CKXCH``
-        * ``!7tv replace smh DuckSmh`` - the bot will search 7tv for "smh", note that the bot will still add the most
-          popular one, so doing ``!replace smh`` after adding ``smh`` via redemption is pointless.
+           @reward Add 7TV emote (limited slots, old cycle out) (10)
+           Tina: smh
+           IrenesBot: Added smh, cycled out catJAM FeelsDankMan
+           Tina: !replace 01F6R50PYR0004V0XPDH2CKXCH
+           IrenesBot: Replaced your last emote with DuckSmh FeelsDankMan
         """
         await self.replace_emote_worker(ctx, emote_id_link_or_name, alias)
 
@@ -355,6 +366,15 @@ class EmoteCommands(SevenTVBase):
             * emote link (any link containing its ID, e.g. emote link or its CDN-link),
             * emote ID (characters sequence after the last "/" in the emote link)
             * or emote name that the bot will use to search the desired emote globally across 7TV.
+
+        Examples
+        --------
+        .. twitch-chat::
+
+           Tina: !who-added DinoDance
+           IrenesBot: Temp emote: it was added by Tina FeelsDankMan
+           Xas: !who-added Erm
+           IrenesBot: Permanent emote: it was added by Irene_Adler__ FeelsDankMan
         """
         await self.get_who_added(ctx, emote_id_link_or_name)
 

@@ -41,7 +41,15 @@ class ChannelSetup(SevenTVBase):
 
     @stv_editor.command(name="status", aliases=["check"])
     async def stv_editor_status(self, ctx: Context) -> None:
-        """Show some debug information about state of 7TV editor request for the streamer."""
+        """Show some debug information about state of 7TV editor request for the streamer.
+
+        Examples
+        --------
+        .. twitch-chat::
+
+           Irene_Adler__: !7tv editor status
+           IrenesBot: 7tv editor invite is accepted and permissions are good FeelsDankMan
+        """
         await self.validate_editor_status(ctx)
         content = f"7tv editor invite is accepted and permissions are good {self.EMOTE}"
         await ctx.send(content)
@@ -51,6 +59,15 @@ class ChannelSetup(SevenTVBase):
         """Send a small guide on how to make the bot your 7TV editor.
 
         Practically a TL;DR of the "Attention" admonition from above.
+
+        Examples
+        --------
+        .. twitch-chat::
+
+           Irene_Adler__: !7tv editor guide
+           IrenesBot: 1️⃣ Go to 7tv.app/settings/editors 2️⃣ Add Editor > @IrenesBot, make sure 'Emote Sets >
+              Manage' permission is given 3️⃣ Use '!7tv editor accept' command to make the bot accept the editor
+              role FeelsDankMan
         """
         content = (
             f"{globs.DIGITS[1]} Go to 7tv.app/settings/editors "
@@ -67,11 +84,19 @@ class ChannelSetup(SevenTVBase):
 
         Invoking this command also makes the bot attach to your currently active 7tv emote set.
         Which is identical to performing ``!7tv emoteset attach`` with no arguments.
+
+        Examples
+        --------
+        .. twitch-chat::
+
+           Irene_Adler__: !7tv editor accept
+           IrenesBot: Just accepted your 7TV editor request; also linked bot's 7tv features to your 'Irene's
+              emotes' emote set (01HKQ8X3Z8000A6WZ1V6Y0DZCE) FeelsDankMan
         """
         partial_user = ctx.bot.stv.create_partial_user(ctx.broadcaster.id)
         res = await partial_user.accept_editor()
         insert_response = await self.insert_into_stv_users(ctx.broadcaster.id)
-        content = f"Just {res.lower()} your 7TV editor request; also {insert_response} {self.EMOTE}"
+        content = f"Just {res.lower()} your 7TV editor request; also {insert_response}"
         await ctx.send(content)
 
     # --- 7TV EMOTESET -------------------------------------------------------------------------------------------------
@@ -92,13 +117,30 @@ class ChannelSetup(SevenTVBase):
             Optional, 7TV emote set id for the bot to attach to.
             If not provided - the bot will attach to streamer's currently active emote set. Due to my laziness
             this doesn't accept emote set links, so please, copy only ID part form the emote set's URL.
+
+        Examples
+        --------
+        .. twitch-chat::
+
+           Irene_Adler__: !7tv emoteset attach
+           IrenesBot: Successfully linked bot's 7tv features to your 'Irene's emotes' emote set
+              (01HKQ8X3Z8000A6WZ1V6Y0DZCE) FeelsDankMan
         """
         insert_response = await self.insert_into_stv_users(ctx.broadcaster.id, emote_set_id=emote_set_id)
         await ctx.send(f"Successfully {insert_response}")
 
     @stv_emoteset.command(name="status")
     async def stv_emoteset_status(self, ctx: Context) -> None:
-        """Show which 7TV emote set the bot's 7TV features are attached to."""
+        """Show which 7TV emote set the bot's 7TV features are attached to.
+
+        Examples
+        --------
+        .. twitch-chat::
+
+           Tina: !7tv emoteset status
+           IrenesBot: Attached to the 'Irene's emotes' emote set: 7tv.app/emote-sets/01HKQ8X3Z8000A6WZ1V6Y0DZCE
+              FeelsDankMan
+        """
         emote_set = await self.select_emote_set(ctx.broadcaster.id)
         info = await emote_set.fetch_info()
         await ctx.send(f"Attached to the '{info.name}' emote set: 7tv.app/emote-sets/{emote_set.id} {self.EMOTE}")
@@ -144,6 +186,13 @@ class ChannelSetup(SevenTVBase):
         (e.g. it's possible to be a 7tv editor without having add/remove emote permissions),
         but I guess, it's safe to assume that 7tv editors are always allowed to add/remove emotes -
         so the bot will allow them to proxy-manage emotes.
+
+        Examples
+        --------
+        .. twitch-chat::
+
+           Tina: !7tv editors
+           IrenesBot: Irene_Adler__ • Xas • Tina FeelsDankMan
         """
         editors = await self.refresh_stv_editors(ctx.broadcaster.id)
         content = " \N{BULLET} ".join(editor.name for editor in editors)
@@ -171,6 +220,15 @@ class ChannelSetup(SevenTVBase):
         new_state
             Optional, boolean-like value, e.g. "yes", "no", "true", "false".
             If omitted, then the command will show current state of ``allow-common-words`` setting in the stream.
+
+        Examples
+        --------
+        .. twitch-chat::
+
+           Tina: !7tv settings allow-common-words
+           IrenesBot: Common words are not allowed for 7tv emote aliases in this stream FeelsDankMan
+           Irene_Adler__: !7tv settings allow-common-words yes
+           IrenesBot: Changed allow-common-words setting to 'True' FeelsDankMan
         """
         if new_state is None:
             # show status
