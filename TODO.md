@@ -2,6 +2,7 @@
 
 - [ ] Web pages for the Dota commands (`!np` list, `!mmr` history), like the 7TV one at `/7tv/<channel>` (`src/ext/public/seven_tv/page.py`).
 - [ ] Maybe rewrite utils.fuzzy to be more performant
+- [ ] For fun, very low priority: `!towers` / `!rax` from the `buildings` of GetRealtimeStats (`team`, `type`, `lane`, `tier`, `destroyed`; the first entry is an all-zero placeholder). Nobody would really use it.
 
 ## 📥 From Super Productivity (outdated, either finish or prune me, but it might be really outdated)
 
