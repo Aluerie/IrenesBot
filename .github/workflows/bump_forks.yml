@@ -1,0 +1,64 @@
+# Dependabot skips git dependencies that follow a branch (`rev = "main"` in `[tool.uv.sources]`),
+# so this moves the forks in uv.lock to their latest commits instead.
+# A PR opened with the workflow's token doesn't trigger CI, and merging it by hand is what deploys,
+# so it's left for a human to merge rather than merged here.
+
+name: Bump fork dependencies
+
+on:
+  schedule:
+    - cron: "0 7 * * *" # daily, after the steamio fork's daily hero/item updates
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: write
+
+concurrency:
+  group: bump-forks
+
+jobs:
+  bump:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v6
+
+      # `shared-bot-utilities` is a path dependency on a checkout next to the bot's folder, and `uv lock` needs it
+      - name: Clone Shared-Bot-Utilities
+        run: git clone --depth 1 https://github.com/Aluerie/Shared-Bot-Utilities.git ../Shared-Bot-Utilities
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@20cfd1bf945f4377ade1205e4dbc17946fc9a30d # v10.0.1
+
+      - name: Lock the latest fork commits
+        id: bump
+        run: |
+          uv lock --upgrade-package steamio --upgrade-package twitchio --upgrade-package seven-tv-events
+          # one "- owner/repo: compare link" line per fork that moved, from the old and new `source` lines of uv.lock
+          git diff -U0 uv.lock \
+            | sed -nE 's|^([-+])source = \{ git = "([^?]+)\?rev=[^#]+#([0-9a-f]+)" \}$|\1 \2 \3|p' > moved.txt
+          {
+            echo "changes<<EOF"
+            paste -d' ' <(grep '^-' moved.txt) <(grep '^+' moved.txt) | while read -r _ url old _ _ new; do
+              repo="${url%.git}"
+              echo "- [${repo#https://github.com/}](${repo}/compare/${old:0:7}...${new:0:7})"
+            done
+            echo "EOF"
+          } >> "$GITHUB_OUTPUT"
+          rm moved.txt
+
+      - name: Open pull request
+        if: steps.bump.outputs.changes != ''
+        uses: peter-evans/create-pull-request@v8
+        with:
+          branch: auto/bump-forks
+          delete-branch: true
+          commit-message: "⬆️ Bump fork dependencies"
+          title: "⬆️ Bump fork dependencies"
+          body: |
+            New commits in the forks this bot installs from git:
+
+            ${{ steps.bump.outputs.changes }}
+
+            Merging deploys them. CI doesn't run on this PR (it's opened with the workflow's token), but the deploy runs the checks first and stops if they fail.
