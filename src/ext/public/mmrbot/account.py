@@ -26,14 +26,30 @@ class Account(MMRBotBase):
 
     @commands.command(aliases=["rank", "medal"])
     async def mmr(self, ctx: Context) -> None:
-        """Show the streamer's rank medal on their current account."""
+        """Show the streamer's rank medal on their current account.
+
+        Examples
+        --------
+        .. twitch-chat::
+
+           Irene_Adler__: !mmr
+           IrenesBot: Ancient 3
+        """
         friend_id = await self.get_friend_id(ctx.broadcaster.id)
         profile_card = await self.local_api.get_profile_card(friend_id)
         await ctx.send(profile_card.rank_display_name)
 
     @commands.command(aliases=["stratz", "opendota"])
     async def dotabuff(self, ctx: Context) -> None:
-        """Show a link to the streamer's stats profile on the site the alias names: Dotabuff, Stratz or OpenDota."""
+        """Show a link to the streamer's stats profile on the site the alias names: Dotabuff, Stratz or OpenDota.
+
+        Examples
+        --------
+        .. twitch-chat::
+
+           Irene_Adler__: !dotabuff
+           IrenesBot: dotabuff.com/players/123456789
+        """
         friend_id = await self.get_friend_id(ctx.broadcaster.id)
         invoked = (ctx.invoked_with or "stratz").lower()
         await ctx.send(content=f"{invoked}.com/players/{friend_id}")
@@ -43,6 +59,13 @@ class Account(MMRBotBase):
         """Show the Steam account the bot last spotted the streamer in a match on.
 
         The bot treats that account as the "active" one for the other Dota 2 commands.
+
+        Examples
+        --------
+        .. twitch-chat::
+
+           Irene_Adler__: !lastseen
+           IrenesBot: Xasthur id=198649370 status=Offline/Invisible - last seen in a match 33m40s ago
         """
         account = await self.local_api.get_streamer(ctx.broadcaster.id)
         streamer = await self.local_api.get_friend(account.friend_id)
@@ -59,6 +82,13 @@ class Account(MMRBotBase):
         """Show who is in the streamer's party. Notable players get their nicknames.
 
         Only while the streamer appears online in Steam: Steam doesn't show the party of people who appear offline.
+
+        Examples
+        --------
+        .. twitch-chat::
+
+           Irene_Adler__: !party
+           IrenesBot: Irene • Xasthurize (Xas) • Tina
         """
         friend = await self.get_friend(ctx.broadcaster.id)
 

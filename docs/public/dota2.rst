@@ -62,149 +62,49 @@ The commands below work exactly in the same fashion as :iconify:`logos:twitch` `
 
 .. autochatcommand:: ext.public.mmrbot.MMRBot.game_medals
 
-   .. twitch-chat::
-
-      Irene_Adler__: !gm
-      IrenesBot: [Spectating] Zeus Immortal • Morphling Immortal #2096 • Tusk Divine • Pangolier Ancient • QueenOfPain Legend • Tidehunter Archon • Earthshaker Crusader • ChaosKnight Guardian • Clockwerk Herald • Io Immortal #1
-
 .. autochatcommand:: ext.public.mmrbot.MMRBot.smurfs
-
-   .. twitch-chat::
-
-      Irene_Adler__: !smurfs
-      IrenesBot: Lifetime Games: Largo 9546 • Morphling 6580 • Zeus 9526 • Lina 5094 • Broodmother 5423 • Timbersaw 2455 • Warlock 6712 • EarthSpirit 926 • TemplarAssassin 994 • MonkeyKing 6056
 
 .. autochatcommand:: ext.public.mmrbot.MMRBot.stats
 
-   .. twitch-chat::
-
-      Irene_Adler__: !stats ta
-      IrenesBot: [Spectating] [2m delay] CHLOE • TemplarAssassin lvl 12 • NW 6.8k (gold 0.4k) • KDA 0/3/3 • CS 104/12 • Mithril Hammer, Magic Wand, Power Treads, Orb of Blight, Falcon Blade
-
 .. autochatcommand:: ext.public.mmrbot.MMRBot.lead
-
-   .. twitch-chat::
-
-      Irene_Adler__: !lead
-      IrenesBot: [Spectating] [2m delay] Radiant 24 - Dire 17: Radiant is leading by 8.1k (5 min ago: Dire +1.2k)
 
 .. autochatcommand:: ext.public.mmrbot.MMRBot.gpm
 
-   .. twitch-chat::
-
-      Irene_Adler__: !gpm ta
-      IrenesBot: [Spectating] [2m delay] TemplarAssassin ~612 GPM (net worth 12.3k at 20:07)
-
 .. autochatcommand:: ext.public.mmrbot.MMRBot.profile
-
-   .. twitch-chat::
-
-      Irene_Adler__: !profile ta
-      IrenesBot: [Spectating] TemplarAssassin stratz.com/players/113609656
 
 .. autochatcommand:: ext.public.mmrbot.MMRBot.notable_players
 
-   .. twitch-chat::
-
-      Irene_Adler__: !np
-      IrenesBot: AbyssalAurora as AncientApparition • Xas as Ringmaster • Maez as Spectre
-
 .. autochatcommand:: ext.public.mmrbot.MMRBot.ranked
-
-   .. twitch-chat::
-
-      Irene_Adler__: !ranked
-      IrenesBot: Yes, it's Ranked (All Draft)
 
 .. autochatcommand:: ext.public.mmrbot.MMRBot.match_id
 
-   .. twitch-chat::
-
-      Irene_Adler__: !matchid
-      IrenesBot: 8123456789
-
 .. autochatcommand:: ext.public.mmrbot.MMRBot.server_steam_id
 
-   .. twitch-chat::
-
-      Irene_Adler__: !server_steam_id
-      IrenesBot: 90295464167395331
-
 .. autochatcommand:: ext.public.mmrbot.MMRBot.dota2protracker_hero_page
-
-   .. twitch-chat::
-
-      Irene_Adler__: !d2pt
-      IrenesBot: dota2protracker.com/hero/Templar%20Assassin
 
 📜 Match history
 ################
 
 .. autochatcommand:: ext.public.mmrbot.MMRBot.played_with
 
-   .. twitch-chat::
-
-      Irene_Adler__: !played
-      IrenesBot: Pugna played as CrystalMaiden last game • Lycan played as QueenOfPain 3 matches ago
-
 .. autochatcommand:: ext.public.mmrbot.MMRBot.previous_match
-
-   .. twitch-chat::
-
-      Irene_Adler__: !pm
-      IrenesBot: Previous Match - Ranked: Win as DrowRanger 21/5/21 • ended 1d14h ago • stratz.com/matches/8648472385
 
 .. autochatcommand:: ext.public.mmrbot.MMRBot.score
 
-   .. twitch-chat::
-
-      Irene_Adler__: !wl
-      IrenesBot: Irene_Adler__: Turbo 3 W - 2 L • Unranked 1 W - 1 L
-
 .. autochatcommand:: ext.public.mmrbot.MMRBot.offline
 
-   .. twitch-chat::
-
-      Irene_Adler__: !wl offline
-      IrenesBot: [Offline, 2h ago] Irene_Adler__: Ranked 4 W - 1 L • Turbo 3 W - 2 L
-
 .. autochatcommand:: ext.public.mmrbot.MMRBot.today
-
-   .. twitch-chat::
-
-      Irene_Adler__: !today
-      IrenesBot: Pudge 2 W - 1 L • Lina 1 W - 0 L • Invoker 0 W - 0 L, Pending: 1
 
 👤 Streamer's account
 #####################
 
 .. autochatcommand:: ext.public.mmrbot.MMRBot.mmr
 
-   .. twitch-chat::
-
-      Irene_Adler__: !mmr
-      IrenesBot: Ancient 3
-
 .. autochatcommand:: ext.public.mmrbot.MMRBot.dotabuff
-
-   .. twitch-chat::
-
-      Irene_Adler__: !dotabuff
-      IrenesBot: dotabuff.com/players/123456789
 
 .. autochatcommand:: ext.public.mmrbot.MMRBot.status
 
-   .. twitch-chat::
-
-      Irene_Adler__: !lastseen
-      IrenesBot: Xasthur id=198649370 status=Offline/Invisible - last seen in a match 33m40s ago
-
 .. autochatcommand:: ext.public.mmrbot.MMRBot.party
-
-   .. twitch-chat::
-
-      Irene_Adler__: !party
-      IrenesBot: Irene • Xasthurize (Xas) • Tina
 
 🖖 Tip for merging 7tv emote sets
 #################################

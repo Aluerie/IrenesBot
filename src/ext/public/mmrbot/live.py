@@ -49,7 +49,15 @@ class LiveMatch(MMRBotBase):
 
     @commands.command()
     async def server_steam_id(self, ctx: Context) -> None:
-        """Show the server Steam ID of the current match."""
+        """Show the server Steam ID of the current match.
+
+        Examples
+        --------
+        .. twitch-chat::
+
+           Irene_Adler__: !server_steam_id
+           IrenesBot: 90295464167395331
+        """
         # Useful to request `GetRealTimeStats` by hand.
         match = await self.get_live_match(ctx.broadcaster.id)
         content = "No server data yet." if match.server_steam_id is None else str(match.server_steam_id)
@@ -57,7 +65,15 @@ class LiveMatch(MMRBotBase):
 
     @commands.command(aliases=["matchid"])
     async def match_id(self, ctx: Context) -> None:
-        """Show the match ID of the current match."""
+        """Show the match ID of the current match.
+
+        Examples
+        --------
+        .. twitch-chat::
+
+           Irene_Adler__: !matchid
+           IrenesBot: 8123456789
+        """
         match = await self.get_live_match(ctx.broadcaster.id)
         content = "No match data yet." if match.id is None else str(match.id)
         await self.send_with_tag(ctx, match, content)
@@ -67,6 +83,15 @@ class LiveMatch(MMRBotBase):
         """Show the rank medal of each player in the match.
 
         While the streamer appears online in Steam, it starts with the match's average MMR.
+
+        Examples
+        --------
+        .. twitch-chat::
+
+           Irene_Adler__: !gm
+           IrenesBot: [Spectating] Zeus Immortal • Morphling Immortal #2096 • Tusk Divine • Pangolier Ancient •
+              QueenOfPain Legend • Tidehunter Archon • Earthshaker Crusader • ChaosKnight Guardian • Clockwerk Herald •
+              Io Immortal #1
         """
         match = await self.get_live_match(ctx.broadcaster.id)
         if not match.players:
@@ -79,7 +104,15 @@ class LiveMatch(MMRBotBase):
 
     @commands.command()
     async def ranked(self, ctx: Context) -> None:
-        """Show whether the current match is ranked or not."""
+        """Show whether the current match is ranked or not.
+
+        Examples
+        --------
+        .. twitch-chat::
+
+           Irene_Adler__: !ranked
+           IrenesBot: Yes, it's Ranked (All Draft)
+        """
         match = await self.get_live_match(ctx.broadcaster.id)
         if match.lobby_type is None or match.game_mode is None:
             content = "No lobby data yet."
@@ -93,6 +126,14 @@ class LiveMatch(MMRBotBase):
         """Show how many games in total each player in the match has played.
 
         Not really a smurf detector, but a decent first hint.
+
+        Examples
+        --------
+        .. twitch-chat::
+
+           Irene_Adler__: !smurfs
+           IrenesBot: Lifetime Games: Largo 9546 • Morphling 6580 • Zeus 9526 • Lina 5094 • Broodmother 5423 • Timbersaw
+              2455 • Warlock 6712 • EarthSpirit 926 • TemplarAssassin 994 • MonkeyKing 6056
         """
         match = await self.get_live_match(ctx.broadcaster.id)
         if not match.players:
@@ -110,6 +151,13 @@ class LiveMatch(MMRBotBase):
         """Show the notable players in the match: streamers, chatters, pro players and other known people.
 
         Everybody is welcome to be added as a notable player, just ask.
+
+        Examples
+        --------
+        .. twitch-chat::
+
+           Irene_Adler__: !np
+           IrenesBot: AbyssalAurora as AncientApparition • Xas as Ringmaster • Maez as Spectre
         """
         match = await self.get_live_match(ctx.broadcaster.id)
         if not match.players:
@@ -146,6 +194,13 @@ class LiveMatch(MMRBotBase):
         ----------
         player_slot_color_or_hero_name
             A hero name, hero alias, player slot or colour. The streamer if left out.
+
+        Examples
+        --------
+        .. twitch-chat::
+
+           Irene_Adler__: !profile ta
+           IrenesBot: [Spectating] TemplarAssassin stratz.com/players/113609656
         """
         target = await self.player_or_streamer(ctx, player_slot_color_or_hero_name)
         match, player = target.match, target.player
@@ -188,6 +243,14 @@ class LiveMatch(MMRBotBase):
         ----------
         player_slot_color_or_hero_name
             A hero name, hero alias, player slot or colour. The streamer if left out.
+
+        Examples
+        --------
+        .. twitch-chat::
+
+           Irene_Adler__: !stats ta
+           IrenesBot: [Spectating] [2m delay] CHLOE • TemplarAssassin lvl 12 • NW 6.8k (gold 0.4k) • KDA 0/3/3 • CS
+              104/12 • Mithril Hammer, Magic Wand, Power Treads, Orb of Blight, Falcon Blade
         """
         target = await self.player_or_streamer(ctx, player_slot_color_or_hero_name)
         match, player = target.match, target.player
@@ -223,6 +286,13 @@ class LiveMatch(MMRBotBase):
         ----------
         player_slot_color_or_hero_name
             A hero name, hero alias, player slot or colour. The streamer if left out.
+
+        Examples
+        --------
+        .. twitch-chat::
+
+           Irene_Adler__: !gpm ta
+           IrenesBot: [Spectating] [2m delay] TemplarAssassin ~612 GPM (net worth 12.3k at 20:07)
         """
         target = await self.player_or_streamer(ctx, player_slot_color_or_hero_name)
         match, player = target.match, target.player
@@ -240,7 +310,15 @@ class LiveMatch(MMRBotBase):
 
     @commands.command()
     async def lead(self, ctx: Context) -> None:
-        """Show which team has a gold lead and by how much, and what the lead was 5 minutes earlier."""
+        """Show which team has a gold lead and by how much, and what the lead was 5 minutes earlier.
+
+        Examples
+        --------
+        .. twitch-chat::
+
+           Irene_Adler__: !lead
+           IrenesBot: [Spectating] [2m delay] Radiant 24 - Dire 17: Radiant is leading by 8.1k (5 min ago: Dire +1.2k)
+        """
         match = await self.get_live_match(ctx.broadcaster.id)
         stats = await self.get_real_time_stats(match)
         if stats.radiant_nw is None or stats.dire_nw is None:
@@ -263,6 +341,13 @@ class LiveMatch(MMRBotBase):
         """Show the Dota 2 ProTracker page of the hero the streamer is playing.
 
         It knows the hero once the draft comes through the 2 minutes of spectator delay.
+
+        Examples
+        --------
+        .. twitch-chat::
+
+           Irene_Adler__: !d2pt
+           IrenesBot: dota2protracker.com/hero/Templar%20Assassin
         """
         friend = await self.get_friend(ctx.broadcaster.id)
         match = friend.live_match

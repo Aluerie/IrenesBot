@@ -5,8 +5,10 @@ But I don't have a good place to put them.
 ## 💬 Chat examples
 
 The bot's answers in the docs (e.g. the "Example" boxes on the Dota 2 page) are drawn by the `twitch-chat` directive
-from [_extensions/twitch_chat.py](_extensions/twitch_chat.py), so edit the text in the `.rst` files instead of taking screenshots.
-Put them in the body of an `.. autochatcommand::` directive: they show up as the command's "Example" box.
+from [_extensions/twitch_chat.py](_extensions/twitch_chat.py), so write the text instead of taking screenshots.
+A command's example goes in the `Examples` section of its docstring, next to the code that builds the answer,
+and `.. autochatcommand::` shows it as the command's "Examples" box.
+Indent a line deeper to continue the message above it, to keep long answers under ruff's 120 characters.
 
 Words that are emote names become emotes. The emotes are saved in `_extensions/chat_emotes.json`;
 when the channel's emotes change, fetch them again with `make chat-emotes`.

@@ -88,6 +88,13 @@ class History(MMRBotBase):
         """Show the players in the current match whom the streamer has played with in recent matches.
 
         Only for the matches the streamer plays, not the ones they spectate.
+
+        Examples
+        --------
+        .. twitch-chat::
+
+           Irene_Adler__: !played
+           IrenesBot: Pugna played as CrystalMaiden last game • Lycan played as QueenOfPain 3 matches ago
         """
         match = await self.get_live_match(ctx.broadcaster.id)
         if not match.players:
@@ -125,6 +132,14 @@ class History(MMRBotBase):
         ----------
         index
             How far to look back: 0 is the latest match, 1 is the one before it, and so on.
+
+        Examples
+        --------
+        .. twitch-chat::
+
+           Irene_Adler__: !pm
+           IrenesBot: Previous Match - Ranked: Win as DrowRanger 21/5/21 • ended 1d14h ago •
+              stratz.com/matches/8648472385
         """
         if not 0 <= index < 20:
             msg = "'index' argument should be an integer and 0 <= index < 20"
@@ -186,7 +201,15 @@ class History(MMRBotBase):
 
     @commands.group(aliases=["wl", "winloss"], invoke_fallback=True)
     async def score(self, ctx: Context) -> None:
-        """Show the streamer's win-loss score during the stream."""
+        """Show the streamer's win-loss score during the stream.
+
+        Examples
+        --------
+        .. twitch-chat::
+
+           Irene_Adler__: !wl
+           IrenesBot: Irene_Adler__: Turbo 3 W - 2 L • Unranked 1 W - 1 L
+        """
         streamer = self.bot.get_streamer(ctx.broadcaster.id)
         response = await self.score_response_helper(
             ctx.broadcaster.id, streamer.started_dt if streamer.online else None
@@ -198,6 +221,13 @@ class History(MMRBotBase):
         """Show the streamer's win-loss score for their last gaming session, off-stream matches included.
 
         A gaming session ends when there's a 6 hour break between matches.
+
+        Examples
+        --------
+        .. twitch-chat::
+
+           Irene_Adler__: !wl offline
+           IrenesBot: [Offline, 2h ago] Irene_Adler__: Ranked 4 W - 1 L • Turbo 3 W - 2 L
         """
         response = await self.score_response_helper(ctx.broadcaster.id)
         await ctx.send(content=response)
@@ -207,6 +237,13 @@ class History(MMRBotBase):
         """Show the heroes the streamer has played during the stream, with the score on each of them.
 
         Offline, it shows the last gaming session instead, like ``!wl offline``.
+
+        Examples
+        --------
+        .. twitch-chat::
+
+           Irene_Adler__: !today
+           IrenesBot: Pudge 2 W - 1 L • Lina 1 W - 0 L • Invoker 0 W - 0 L, Pending: 1
         """
         streamer = self.bot.get_streamer(ctx.broadcaster.id)
         stream_started_at = streamer.started_dt if streamer.online else None

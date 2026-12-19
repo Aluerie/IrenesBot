@@ -114,6 +114,7 @@ class TwitchChat(SphinxDirective):
     Lines are ``Name: message``, ``@reward Title (cost)`` for a channel points redemption with text
     (the message with the text goes on the next line), ``@reward Name: Title (cost)`` for one without text,
     or ``@system text`` for a grey notice. Words that are emote names become emotes.
+    A line indented deeper than the one before it continues that line, to keep long messages under the line length.
 
     Examples
     --------
@@ -122,7 +123,8 @@ class TwitchChat(SphinxDirective):
         .. twitch-chat::
 
            Irene_Adler__: !gm
-           IrenesBot: [Spectating] Zeus Immortal • Morphling Immortal #2096
+           IrenesBot: [Spectating] Zeus Immortal • Morphling Immortal #2096 • Tusk Divine
+              • Pangolier Ancient • QueenOfPain Legend
     """
 
     has_content = True
@@ -130,7 +132,14 @@ class TwitchChat(SphinxDirective):
     @override
     def run(self) -> list[nodes.Node]:
         """Build the chat node."""
-        lines = [line.strip() for line in self.content if line.strip()]
+        lines: list[str] = []
+        for line in self.content:
+            if not line.strip():
+                continue
+            if line[0].isspace() and lines:  # a continuation of the message above
+                lines[-1] += " " + line.strip()
+            else:
+                lines.append(line.strip())
         try:
             body = "".join(render_line(line) for line in lines)
         except ValueError as error:
