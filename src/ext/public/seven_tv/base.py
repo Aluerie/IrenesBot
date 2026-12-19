@@ -747,7 +747,7 @@ class SevenTVBase(Component):
         await ctx.send(
             f"Created {reward.name} channel points reward; "
             "PS. if you want to edit it (e.g. text or color) - visit your creator dashboard "
-            f"({rewards.dashboard_url(ctx.broadcaster.name)}). "
+            f"({rewards.DASHBOARD_URL}). "
             f"Just don't remove `Require Viewer to Enter Text`, please {self.EMOTE}",
         )
         return custom_reward.id

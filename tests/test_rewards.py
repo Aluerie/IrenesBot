@@ -44,8 +44,3 @@ async def test_redemptions_no_longer_waiting_are_left_alone(status: str) -> None
     await rewards.fulfill(cast("Any", redemption))
     assert not await rewards.refund(cast("Any", redemption))
     assert redemption.done == []
-
-
-def test_dashboard_url() -> None:
-    assert rewards.dashboard_url("irene") == "dashboard.twitch.tv/u/irene/viewer-rewards/channel-points/rewards"
-    assert rewards.dashboard_url(None) == "dashboard.twitch.tv/viewer-rewards/channel-points/rewards"

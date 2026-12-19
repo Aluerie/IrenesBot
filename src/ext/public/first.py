@@ -79,7 +79,7 @@ class FirstChatterChannelRewardManagement(Component):
 
            IreneStreamer: !setup_first_reward
            IrenesBot: Successfully created channel reward 'First'! If you want to edit it (e.g. text or color) - visit
-              your creator dashboard (dashboard.twitch.tv/u/irene_adler__/viewer-rewards/channel-points/rewards)
+              your creator dashboard (dashboard.twitch.tv/viewer-rewards/channel-points/rewards)
         """
         query = """--sql
             SELECT COUNT(1)
@@ -112,7 +112,7 @@ class FirstChatterChannelRewardManagement(Component):
         await ctx.send(
             "Successfully created channel reward 'First'! If you want to edit it (e.g. text or color) - "
             "visit your creator dashboard "
-            f"({rewards.dashboard_url(ctx.broadcaster.name)})",
+            f"({rewards.DASHBOARD_URL})",
         )
 
     @guards.is_broadcaster_or_dev()

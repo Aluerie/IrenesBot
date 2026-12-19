@@ -86,7 +86,7 @@ class Blacklist(SevenTVBase):
            IreneStreamer: !7tv blacklist create
            IrenesBot: Created Blacklist/Remove Emote channel points reward; PS. if you want to edit it (e.g. text or
               color) - visit your creator dashboard
-              (dashboard.twitch.tv/u/irene_adler__/viewer-rewards/channel-points/rewards). Just don't remove `Require
+              (dashboard.twitch.tv/viewer-rewards/channel-points/rewards). Just don't remove `Require
               Viewer to Enter Text`, please FeelsDankMan
            @reward Remove and blacklist 7TV emote (10)
            CharlotteChatter: FurinaDance

@@ -69,7 +69,7 @@ class PermanentEmotes(SevenTVBase):
            IreneStreamer: !7tv permanent create
            IrenesBot: Created Add Permanent Emote channel points reward; PS. if you want to edit it (e.g. text or color)
               - visit your creator dashboard
-              (dashboard.twitch.tv/u/irene_adler__/viewer-rewards/channel-points/rewards). Just don't remove `Require
+              (dashboard.twitch.tv/viewer-rewards/channel-points/rewards). Just don't remove `Require
               Viewer to Enter Text`, please FeelsDankMan
            @reward Add 7TV emote (10)
            CharlotteChatter: https://7tv.app/emotes/01FP8TR8G8000EJT2EVEY3JQTF smh

@@ -9,26 +9,20 @@ queue (``CustomRewardRedemption``) are the same thing with slightly different me
 from __future__ import annotations
 
 import contextlib
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, Final
 
 import twitchio
 
 if TYPE_CHECKING:
     from twitchio import CustomReward, PartialUser
 
-__all__ = ("Redemption", "dashboard_url", "fetch_reward", "fulfill", "is_waiting", "refund", "respond")
+__all__ = ("DASHBOARD_URL", "Redemption", "fetch_reward", "fulfill", "is_waiting", "refund", "respond")
 
 type Redemption = twitchio.ChannelPointsRedemptionAdd | twitchio.CustomRewardRedemption
 """A redemption from an EventSub event or from a reward's queue."""
 
-
-def dashboard_url(broadcaster_name: str | None) -> str:
-    """Get the broadcaster's channel points rewards page on the creator dashboard, where they can edit the rewards.
-
-    Without the name, it's the page of whoever opens it: the broadcaster themselves.
-    """
-    user = f"u/{broadcaster_name}/" if broadcaster_name is not None else ""
-    return f"dashboard.twitch.tv/{user}viewer-rewards/channel-points/rewards"
+DASHBOARD_URL: Final = "dashboard.twitch.tv/viewer-rewards/channel-points/rewards"
+"""The channel points rewards page on the creator dashboard: Twitch opens it for whoever is logged in, the streamer."""
 
 
 async def fetch_reward(broadcaster: PartialUser, reward_id: str, *, manageable: bool = False) -> CustomReward | None:

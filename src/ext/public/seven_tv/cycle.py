@@ -107,7 +107,7 @@ class CycleEmotes(SevenTVBase):
 
            IreneStreamer: !7tv cycle create
            IrenesBot: Created Add Cycle Emote channel points reward; PS. if you want to edit it (e.g. text or color) -
-              visit your creator dashboard (dashboard.twitch.tv/u/irene_adler__/viewer-rewards/channel-points/rewards).
+              visit your creator dashboard (dashboard.twitch.tv/viewer-rewards/channel-points/rewards).
               Just don't remove `Require Viewer to Enter Text`, please FeelsDankMan
            @reward Add 7TV emote (limited slots, old cycle out) (10)
            AliceChatter: FurinaDance
