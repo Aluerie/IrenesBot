@@ -11,7 +11,7 @@ from typing import TYPE_CHECKING
 from twitchio.ext import commands
 
 from shared import clock, errors, fmt
-from shared.apis import local
+from shared.apis import dota2bot
 
 from .base import SEPARATOR, MMRBotBase, NotablePlayersRow
 
@@ -36,7 +36,7 @@ class Account(MMRBotBase):
            IrenesBot: Ancient 3
         """
         friend_id = await self.get_friend_id(ctx.broadcaster.id)
-        profile_card = await self.local_api.get_profile_card(friend_id)
+        profile_card = await self.dota2bot_api.get_profile_card(friend_id)
         await ctx.send(profile_card.rank_display_name)
 
     @commands.command(aliases=["stratz", "opendota"])
@@ -67,8 +67,8 @@ class Account(MMRBotBase):
            IreneStreamer: !lastseen
            IrenesBot: Xasthur id=198649370 status=Offline/Invisible - last seen in a match 33m40s ago
         """
-        account = await self.local_api.get_streamer(ctx.broadcaster.id)
-        streamer = await self.local_api.get_friend(account.friend_id)
+        account = await self.dota2bot_api.get_streamer(ctx.broadcaster.id)
+        streamer = await self.dota2bot_api.get_friend(account.friend_id)
         if account.last_seen is None:
             seen = "never seen in a match yet"
         else:
@@ -106,7 +106,7 @@ class Account(MMRBotBase):
         notables = {row.friend_id: row.nickname for row in rows}
 
         # `gather` instead of `TaskGroup`, so `RespondWithError` is raised as is, not wrapped into an ExceptionGroup
-        users = await asyncio.gather(*(self.local_api.get_steam_user(member_id) for member_id in member_ids))
+        users = await asyncio.gather(*(self.dota2bot_api.get_steam_user(member_id) for member_id in member_ids))
         party_members = [
             f"{user.name} ({notables[member_id]})" if member_id in notables else user.name
             for member_id, user in zip(member_ids, users, strict=True)
@@ -144,16 +144,16 @@ class Account(MMRBotBase):
            IrenesBot: Waiting an hour for a friend request from Irene (123456789): add me
               steamcommunity.com/id/irenesbot
         """
-        link = await self.local_api.post_accept_invite(friend_id, ctx.broadcaster.id)
+        link = await self.dota2bot_api.post_accept_invite(friend_id, ctx.broadcaster.id)
         account = f"{link.name} ({link.id})"
         match link.status:
-            case local.LinkStatus.Waiting:
+            case dota2bot.LinkStatus.Waiting:
                 bot_profile_link = f"steamcommunity.com/id/{'irenestest' if self.bot.test else 'irenesbot'}"
                 content = f"Waiting an hour for a friend request from {account}: add me {bot_profile_link}"
-            case local.LinkStatus.Accepted:
+            case dota2bot.LinkStatus.Accepted:
                 content = f"Accepted the friend request from {account}, you're all set!"
-            case local.LinkStatus.MessageMe:
+            case dota2bot.LinkStatus.MessageMe:
                 content = f"We're Steam friends already: send me any Steam chat message from {account} within an hour"
-            case local.LinkStatus.Linked:
+            case dota2bot.LinkStatus.Linked:
                 content = f"{account} is linked to this channel already, you're all set!"
         await ctx.send(content)

@@ -18,7 +18,7 @@ if TYPE_CHECKING:
     from collections.abc import Sequence
 
     from core import Context
-    from shared.apis import local
+    from shared.apis import dota2bot
 
     from .base import MMRBotBase
 
@@ -281,9 +281,9 @@ def extract_player_slot(argument: str, heroes: Sequence[Hero]) -> int:
 class MatchPlayer:
     """A player of the streamer's live match, together with the match."""
 
-    match: local.FriendLiveMatch
+    match: dota2bot.FriendLiveMatch
     slot: int
-    player: local.FriendLiveMatchPlayer
+    player: dota2bot.FriendLiveMatchPlayer
 
 
 class PlayerConverter(commands.Converter[MatchPlayer]):

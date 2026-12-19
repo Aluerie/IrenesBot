@@ -18,7 +18,7 @@ from .converter import MatchPlayer, PlayerConverter
 
 if TYPE_CHECKING:
     from core import Context
-    from shared.apis import local, steam_web
+    from shared.apis import dota2bot, steam_web
 
 __all__ = ("LiveMatch",)
 
@@ -212,7 +212,7 @@ class LiveMatch(MMRBotBase):
 
     # --- LIVE GAME THAT REQUIRE REAL TIME STATS -----------------------------------------------------------------------
 
-    async def get_real_time_stats(self, match: local.FriendLiveMatch) -> steam_web.RealTimeStats:
+    async def get_real_time_stats(self, match: dota2bot.FriendLiveMatch) -> steam_web.RealTimeStats:
         """Get real time stats of the match from Steam Web API."""
         if match.lobby_type == LobbyType.NewPlayerMode:
             msg = "New Player Mode matches do not support real time stats."
@@ -224,7 +224,7 @@ class LiveMatch(MMRBotBase):
 
     @staticmethod
     def find_stats_player(
-        stats: steam_web.RealTimeStats, player: local.FriendLiveMatchPlayer
+        stats: steam_web.RealTimeStats, player: dota2bot.FriendLiveMatchPlayer
     ) -> steam_web.RealTimeStatsPlayer:
         """Find the match player in the real time stats, by their hero: hidden profiles all share the same id."""
         api_player = next((p for p in stats.players if p.hero.id == player.hero.id), None)

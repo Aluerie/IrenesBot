@@ -72,4 +72,4 @@ jobs:
           WEBHOOK_ERRORS: str
           WEBHOOK_STREAM_NOTIF: str
           WEBHOOK_SPAM: str
-          LOCAL_API_KEY: str
+          DOTA2BOT_API_KEY: str

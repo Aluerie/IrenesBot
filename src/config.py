@@ -36,7 +36,7 @@ class Env(EnvConfig):
     WEBHOOK_SPAM: str
     WEBHOOK_STREAM_NOTIF: str
     HEALTHCHECK_URL: str = ""
-    LOCAL_API_KEY: str
+    DOTA2BOT_API_KEY: str
 
 
 env = Env()

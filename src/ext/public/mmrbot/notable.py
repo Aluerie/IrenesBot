@@ -60,7 +60,7 @@ class NotablePlayers(MMRBotBase):
            IreneStreamer: !npm add 86745912 Arteezy
            IrenesBot: Saved notable player Arteezy (friend_id 86745912)
         """
-        steam_user = await self.local_api.get_steam_user(friend_id)
+        steam_user = await self.dota2bot_api.get_steam_user(friend_id)
         query = """
             INSERT INTO dota_notable_players
             (friend_id, nickname)

@@ -20,7 +20,7 @@ if TYPE_CHECKING:
     import datetime as dt
 
     from core import Context
-    from shared.apis import local
+    from shared.apis import dota2bot
 
 __all__ = ("History",)
 
@@ -109,7 +109,7 @@ class History(MMRBotBase):
             await ctx.send("No match data yet.")
             return
 
-        played_with = await self.local_api.get_played_with(ctx.broadcaster.id, match.id)
+        played_with = await self.dota2bot_api.get_played_with(ctx.broadcaster.id, match.id)
         previous = {entry.friend_id: entry for entry in played_with}
 
         response_parts = [
@@ -146,9 +146,9 @@ class History(MMRBotBase):
             raise errors.RespondWithError(msg)
 
         friend_id = await self.get_friend_id(ctx.broadcaster.id)
-        match = await self.local_api.get_previous_match(friend_id, index=index)
+        match = await self.dota2bot_api.get_previous_match(friend_id, index=index)
 
-        minimal = await self.local_api.get_minimal_match(match.id)
+        minimal = await self.dota2bot_api.get_minimal_match(match.id)
         player = next((p for p in minimal.players if p.hero.id == match.hero.id), None)
         if player is None:
             msg = "Somehow can't find streamer's account in their previous match uuh weird"
@@ -165,7 +165,7 @@ class History(MMRBotBase):
     # --- WIN / LOSS ---------------------------------------------------------------------------------------------------
 
     @staticmethod
-    def offline_prefix(matches: list[local.SessionMatch], stream_started_at: dt.datetime | None) -> str:
+    def offline_prefix(matches: list[dota2bot.SessionMatch], stream_started_at: dt.datetime | None) -> str:
         """Prefix for a response about the whole gaming session, while the streamer is offline: "[Offline, 2h ago] "."""
         if stream_started_at is not None or not matches:
             return ""
@@ -175,12 +175,12 @@ class History(MMRBotBase):
 
     async def score_response_helper(self, broadcaster_id: str, stream_started_at: dt.datetime | None = None) -> str:
         """Get !wl commands response."""
-        matches = await self.local_api.get_session_matches(broadcaster_id, since=stream_started_at)
+        matches = await self.dota2bot_api.get_session_matches(broadcaster_id, since=stream_started_at)
         if not matches:
             return "0 W - 0 L"
 
         # friend_id -> category -> score
-        scores: defaultdict[int, defaultdict[local.Category, Score]] = defaultdict(lambda: defaultdict(Score))
+        scores: defaultdict[int, defaultdict[dota2bot.Category, Score]] = defaultdict(lambda: defaultdict(Score))
         for match in matches:
             scores[match.friend_id][match.category].record(
                 outcome=match.outcome,
@@ -192,7 +192,7 @@ class History(MMRBotBase):
             friend_id: SEPARATOR.join(f"{category.name} {score}" for category, score in by_category.items())
             for friend_id, by_category in scores.items()
         }
-        users = await asyncio.gather(*(self.local_api.get_steam_user(friend_id) for friend_id in summaries))
+        users = await asyncio.gather(*(self.dota2bot_api.get_steam_user(friend_id) for friend_id in summaries))
         response = " \N{LARGE PURPLE CIRCLE} ".join(
             f"{user.name}: {summary}" for user, summary in zip(users, summaries.values(), strict=True)
         )
@@ -247,7 +247,7 @@ class History(MMRBotBase):
         """
         streamer = self.bot.get_streamer(ctx.broadcaster.id)
         stream_started_at = streamer.started_dt if streamer.online else None
-        matches = await self.local_api.get_session_matches(ctx.broadcaster.id, since=stream_started_at)
+        matches = await self.dota2bot_api.get_session_matches(ctx.broadcaster.id, since=stream_started_at)
         if not matches:
             await ctx.send("No games played yet.")
             return
