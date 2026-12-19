@@ -8,49 +8,130 @@
     background-image: linear-gradient(120deg, #155799, #790069);
 }
 
-h3 {
-    background-image: linear-gradient(120deg, #5e5f0d, #790069);
-}
-
-.hello {
-    background-image: linear-gradient(120deg, #606110, #69ad4a);
-}
-
-#auto-chat-command>dl>dd>dl>dd>ul>li>p>strong {
-    font-family: var(--sy-f-mono);
-    /* erm, yes, I'm making <strong> into normal */
-    font-weight: normal;
-    /* background: #2a284f; */
-}
-
-/* #auto-chat-command>dl>dt {
+/* A command's name: a bar in the header's gradient. Only on commands, the sections that hold a usage syntax block,
+   not on every h3 (FAQ questions, the "On this page" sidebar). */
+section:has(> .literal-block-wrapper .command-syntax)> :is(h2, h3, h4) {
     background-image: linear-gradient(120deg, #155799, #790069);
-    background-size: auto;
-    height: 80%;
-    font-size: larger;
-    /* margin-bottom: 10px */
-/* } 
-*/
-
-#auto-chat-command>dl>dt>span>span {
-    color: white;
+    padding: 0.25rem 0.75rem;
+    border-radius: 6px;
 }
 
-/* #tv-editor-accept > div.hint.admonition > p:nth-child(2) {
+/* No "#" link on the usage syntax's caption: it points to a meaningless "#id1", and the command's name has one. */
+.literal-block-wrapper:has(.command-syntax) .code-block-caption .headerlink {
     display: none;
-} */
+}
 
-/* div.hint.admonition > p.admonition-title {
+/* Who can use the command, its cooldown and aliases: a labelled block, one per line, set apart from the description. */
+.yue dl.command-meta {
+    display: grid;
+    grid-template-columns: max-content minmax(0, 1fr);
+    gap: 0.3rem 1rem;
+    align-items: baseline;
+    margin: 0 0 1rem;
+    padding: 0.6rem 0.9rem;
+    border-left: 3px solid var(--purple-9);
+    border-radius: 0 6px 6px 0;
+    background: var(--purple-a2);
+    font-size: 0.9em;
+}
+
+.yue dl.command-meta>dt,
+.yue dl.command-meta>dd {
+    margin: 0;
+    padding: 0;
+}
+
+.yue dl.command-meta>dt {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    opacity: 0.7;
+}
+
+.yue dl.command-meta>dt .colon {
     display: none;
-} */
-
-div.sd-container-fluid.sd-sphinx-override.sd-mb-4.sd-p-0.surface.docutils>div>div:nth-child(1)>div>div {
-    background: #0f3543;
 }
 
-div.sd-container-fluid.sd-sphinx-override.sd-mb-4.sd-p-0.surface.docutils>div>div:nth-child(2)>div>div {
-    background: #442310;
+.yue dl.command-meta>dd>p {
+    margin: 0;
 }
+
+/* A command's text on the left and its Twitch chat example on the right, both starting at the top.
+   On narrow screens the example drops below the text. */
+.command-body {
+    display: grid;
+    /* The same width for every chat example, a bit narrower than the 420px of a chat elsewhere. */
+    grid-template-columns: minmax(0, 1fr) 380px;
+    gap: 1.5rem;
+    align-items: start;
+}
+
+.command-body .command-text> :first-child {
+    margin-top: 0;
+}
+
+.command-body .twitch-chat {
+    max-width: none;
+    margin: 0;
+}
+
+@media (max-width: 900px) {
+    .command-body {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}
+
+/* A small grey label instead of a box, e.g. "Arguments", with a line above that closes off the description. */
+.yue p.rubric.command-label {
+    margin: 1.25rem 0 0.5rem;
+    padding-top: 0.75rem;
+    border-top: 1px solid var(--sy-c-divider);
+    font-size: 0.75em;
+    font-weight: 600;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    opacity: 0.6;
+}
+
+/* A command's arguments in two columns: the names as purple chips on the left, what they are on the right. */
+.yue dl.command-args {
+    display: grid;
+    grid-template-columns: max-content minmax(0, 1fr);
+    gap: 0.4rem 1rem;
+    align-items: baseline;
+    margin: 0;
+}
+
+.yue dl.command-args>dt,
+.yue dl.command-args>dd {
+    margin: 0;
+    padding: 0;
+}
+
+.yue dl.command-args>dt code {
+    color: var(--purple-a11);
+    background: var(--purple-a3);
+}
+
+.yue dl.command-args>dd>p {
+    margin: 0;
+}
+
+.yue dl.command-args>dd>p+p {
+    margin-top: 0.4rem;
+}
+
+/* What an argument takes, under its description, e.g. "number · optional, default 1 · also -n". */
+.yue dl.command-args>dd>p.command-arg-facts {
+    margin-top: 0.15rem;
+    font-size: 0.8em;
+    opacity: 0.6;
+}
+
 /* Restriction icons in the "All commands" tables: the tooltip says who can use the command. */
 .command-table abbr {
     cursor: help;
@@ -80,4 +161,78 @@ div.sd-container-fluid.sd-sphinx-override.sd-mb-4.sd-p-0.surface.docutils>div>di
    in every other row. The row borders still separate the commands. */
 .yue .command-table tbody tr.row-odd {
     background-color: transparent;
+}
+
+/* Icons on a command's labels, drawn in the site's purple: Lucide icons, like the theme's own. */
+:root {
+    --command-lock-url: url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' fill='none' stroke='currentColor' stroke-linecap='round' stroke-linejoin='round' stroke-width='2'%3E%3Crect width='18' height='11' x='3' y='11' rx='2' ry='2'/%3E%3Cpath d='M7 11V7a5 5 0 0 1 10 0v4'/%3E%3C/svg%3E");
+    --command-clock-url: url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' fill='none' stroke='currentColor' stroke-linecap='round' stroke-linejoin='round' stroke-width='2'%3E%3Ccircle cx='12' cy='12' r='10'/%3E%3Cpolyline points='12 6 12 12 16 14'/%3E%3C/svg%3E");
+    --command-terminal-url: url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' fill='none' stroke='currentColor' stroke-linecap='round' stroke-linejoin='round' stroke-width='2'%3E%3Cpolyline points='4 17 10 11 4 5'/%3E%3Cline x1='12' x2='20' y1='19' y2='19'/%3E%3C/svg%3E");
+}
+
+.yue dl.command-meta>dt::before,
+.yue p.rubric.command-label::before,
+.literal-block-wrapper:has(.command-syntax) .code-block-caption .caption-text::before {
+    content: "";
+    display: inline-block;
+    flex: none;
+    width: 1.15em;
+    height: 1.15em;
+    background-color: var(--purple-a11);
+    mask: var(--command-icon) center / contain no-repeat;
+}
+
+/* The order of the lines is fixed in `_meta_lines`: who can use, cooldown, then aliases if there are any. */
+.yue dl.command-meta>dt:nth-of-type(1) {
+    --command-icon: var(--command-lock-url);
+}
+
+.yue dl.command-meta>dt:nth-of-type(2) {
+    --command-icon: var(--command-clock-url);
+}
+
+.yue dl.command-meta>dt:nth-of-type(3) {
+    --command-icon: var(--lucide-link-url);
+}
+
+.yue p.rubric.command-label {
+    --command-icon: var(--lucide-rocket-url);
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+}
+
+.literal-block-wrapper:has(.command-syntax) .code-block-caption .caption-text::before {
+    --command-icon: var(--command-terminal-url);
+    margin-right: 0.4rem;
+    vertical-align: -0.2em;
+}
+
+/* Who can use a command: Twitch's own badges, a live dot and the 7TV logo in front of the groups. */
+.yue dl.command-meta img.who-badge {
+    width: 18px;
+    height: 18px;
+    margin: 0 0.3rem 0 0;
+    vertical-align: -4px;
+    border-radius: 3px;
+    display: inline;
+}
+
+.yue dl.command-meta .who-live {
+    display: inline-block;
+    width: 0.6em;
+    height: 0.6em;
+    margin-right: 0.35rem;
+    border-radius: 50%;
+    background: #eb0400;
+}
+
+.yue dl.command-meta .who-7tv {
+    display: inline-block;
+    width: 1.1em;
+    height: 1.1em;
+    margin-right: 0.3rem;
+    vertical-align: -0.2em;
+    background-color: currentColor;
+    mask: url("images/7tv.svg") center / contain no-repeat;
 }
