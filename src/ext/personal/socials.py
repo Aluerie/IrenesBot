@@ -28,7 +28,7 @@ class Socials(PersonalComponent):
 
     @commands.command()
     async def controller(self, ctx: Context) -> None:
-        """Get Irene's current controller model.
+        """🎮 Show Irene's controller.
 
         Examples
         --------
@@ -41,7 +41,7 @@ class Socials(PersonalComponent):
 
     @commands.command()
     async def discord(self, ctx: Context) -> None:
-        """Link to my discord community server.
+        """💬 Show the link to Irene's Discord server.
 
         Examples
         --------
@@ -54,7 +54,7 @@ class Socials(PersonalComponent):
 
     @commands.command()
     async def donate(self, ctx: Context) -> None:
-        """Link to my Donation page.
+        """💸 Show the link to Irene's donation page.
 
         Examples
         --------
@@ -67,7 +67,7 @@ class Socials(PersonalComponent):
 
     @commands.command()
     async def followage(self, ctx: Context) -> None:  # cSpell: ignore followage
-        """Get your follow age.
+        """📆 Show how long you've followed the channel.
 
         Examples
         --------
@@ -81,7 +81,7 @@ class Socials(PersonalComponent):
 
     @commands.command()
     async def lurk(self, ctx: Context) -> None:
-        """Make it clear to the chat that you are lurking.
+        """👀 Tell chat that you're lurking.
 
         Examples
         --------
@@ -94,7 +94,7 @@ class Socials(PersonalComponent):
 
     @commands.command()
     async def nomic(self, ctx: Context) -> None:
-        """No mic.
+        """🔇 Point chat to the FAQ about why there's no mic.
 
         Examples
         --------
@@ -107,7 +107,7 @@ class Socials(PersonalComponent):
 
     @commands.command(aliases=["pcparts", "specs"])  # cSpell: ignore pcparts
     async def pc(self, ctx: Context) -> None:
-        """Get Irene's current PC setup.
+        """🖥️ Show Irene's PC parts.
 
         Examples
         --------
@@ -120,7 +120,7 @@ class Socials(PersonalComponent):
 
     @commands.command()
     async def playlist(self, ctx: Context) -> None:
-        """Get the link to my Spotify playlist.
+        """🎵 Show the link to Irene's Spotify playlist.
 
         Examples
         --------
@@ -133,7 +133,7 @@ class Socials(PersonalComponent):
 
     @commands.command()
     async def vods(self, ctx: Context) -> None:
-        """Get the link to youtube vods archive.
+        """📼 Show the link to the YouTube archive of Irene's VODs.
 
         Examples
         --------

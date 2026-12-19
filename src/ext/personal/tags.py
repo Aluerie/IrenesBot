@@ -131,9 +131,7 @@ class Tags(PersonalComponent):
 
     @commands.group(invoke_fallback=True, name="tag", aliases=["tags", "t"])
     async def tag_group(self, ctx: Context, tag_name: str) -> None:
-        """Group command for `!tag`.
-
-        Without a subcommand this fetches a tag.
+        """🏷️ Show a tag: a saved message for chat.
 
         Parameters
         ----------
@@ -160,7 +158,7 @@ class Tags(PersonalComponent):
     @commands.is_moderator()
     @tag_group.command(name="add", aliases=["a", "create"])
     async def tag_add(self, ctx: Context, tag_name: str, *, tag_content: str) -> None:
-        """Add a new tag.
+        """📝 Add a new tag.
 
         Parameters
         ----------
@@ -195,7 +193,7 @@ class Tags(PersonalComponent):
     @commands.is_moderator()
     @tag_group.command(name="delete", aliases=["del", "remove", "d"])
     async def tag_delete(self, ctx: Context, tag_name: str) -> None:
-        """Delete tag by name.
+        """🗑️ Delete a tag.
 
         Parameters
         ----------
@@ -223,7 +221,7 @@ class Tags(PersonalComponent):
     @commands.is_moderator()
     @tag_group.command(name="edit", aliases=["e"])
     async def tag_edit(self, ctx: Context, tag_name: str, *, tag_content: str) -> None:
-        """Edit tag content.
+        """✏️ Change a tag's text.
 
         Parameters
         ----------
@@ -254,7 +252,7 @@ class Tags(PersonalComponent):
     @commands.is_moderator()
     @tag_group.command(name="rename", aliases=["r"])
     async def tag_rename(self, ctx: Context, tag_name: str, new_tag_name: str) -> None:
-        """Rename tag.
+        """🔤 Rename a tag.
 
         Parameters
         ----------
@@ -292,7 +290,7 @@ class Tags(PersonalComponent):
 
     @tag_group.command(name="names", aliases=["n"])
     async def tag_names(self, ctx: Context) -> None:
-        """Tag names list.
+        """📋 Show the names of all tags.
 
         Examples
         --------
@@ -313,7 +311,7 @@ class Tags(PersonalComponent):
 
     @tag_group.command(name="list", aliases=["l", "all"])
     async def tag_list(self, ctx: Context) -> None:
-        """Tag list with contents.
+        """📜 Show all tags with their text.
 
         Examples
         --------

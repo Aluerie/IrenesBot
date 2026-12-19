@@ -159,7 +159,7 @@ class EmoteChecker(PersonalComponent):
 
     @commands.command(aliases=["potatbotat"])
     async def potat(self, ctx: Context) -> None:
-        """Get a note on what command to use when merging 7tv sets using @PotatBotat tool.
+        """🥔 Show the @PotatBotat command that merges Irene's 7TV emote set with the Dota 2 hero emotes.
 
         Link to the tool: https://potat.app/help/mergeset.
         Using this command will trigger @PotatBotat automatically as it listens to other bots messages too.

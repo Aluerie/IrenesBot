@@ -29,7 +29,7 @@ class TemporaryCommands(PersonalComponent):
 
     @commands.command(name="is")
     async def immortal_severance(self, ctx: Context) -> None:
-        """Print a proper speed-run order for IS dialog.
+        """🗡️ Show the speedrun order of the dialogs for the Immortal Severance ending.
 
         Examples
         --------
@@ -57,7 +57,7 @@ class TemporaryCommands(PersonalComponent):
 
     @commands.command(name="iss")
     async def immortal_severance_short(self, ctx: Context) -> None:
-        """Print a proper speed-run order for IS dialog.
+        """🗡️ Show the same dialog order as ``!is``, in emojis.
 
         Examples
         --------
@@ -71,7 +71,7 @@ class TemporaryCommands(PersonalComponent):
 
     @commands.command()
     async def abc(self, ctx: Context) -> None:
-        """Send all possible ``*uh`` emotes to the chat.
+        """🔤 Send every ``*uh`` emote, from auh to zuh.
 
         Examples
         --------
@@ -92,7 +92,7 @@ class TemporaryCommands(PersonalComponent):
 
     @commands.command()
     async def based(self, ctx: Context) -> None:
-        """Sword based.
+        """⚔️ Explain Irene's "Sword BASED" rules for the run.
 
         Examples
         --------
@@ -115,7 +115,7 @@ class TemporaryCommands(PersonalComponent):
 
     @commands.command()
     async def run(self, ctx: Context) -> None:
-        """My run.
+        """🏃 Explain the run Irene is doing.
 
         Examples
         --------
@@ -137,7 +137,7 @@ class TemporaryCommands(PersonalComponent):
     @commands.cooldown(rate=1, per=dt.timedelta(seconds=60), key=commands.BucketType.channel)
     @commands.command()
     async def chat(self, ctx: Context, *, argument: str) -> None:
-        """Repeat chatter's request.
+        """💬 Repeat your ``!chat`` message, so cyan-chat shows it.
 
         This is useful to bypass mod-only restriction of cyan-chat.
 

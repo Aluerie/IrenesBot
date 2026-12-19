@@ -32,7 +32,7 @@ class ChannelFun(PersonalComponent):
     @commands.cooldown(rate=1, per=60, key=commands.BucketType.channel)
     @commands.command()
     async def boink(self, ctx: Context) -> None:
-        """Send an announcement for an obligatory boink.
+        """📣 Announce that it's time for the obligatory boink.
 
         Examples
         --------
@@ -45,7 +45,7 @@ class ChannelFun(PersonalComponent):
 
     @commands.command(aliases=["lorem", "ipsum"])
     async def loremipsum(self, ctx: Context) -> None:
-        """Lorem ipsum.
+        """📜 Send a chat message's worth of lorem ipsum.
 
         Examples
         --------
@@ -69,9 +69,7 @@ class ChannelFun(PersonalComponent):
 
     @commands.command()
     async def love(self, ctx: Context, *, arg: str) -> None:
-        """Measure love between chatter and `arg`.
-
-        arg can be a user or anything else.
+        """💘 Measure the love between you and a chatter, or anything else.
 
         Examples
         --------
@@ -112,7 +110,7 @@ class ChannelFun(PersonalComponent):
 
     @commands.command(name="decide", aliases=["ball", "8ball", "answer", "question", "yesno"])
     async def magic_ball(self, ctx: Context, *, text: str | None = None) -> None:
-        """Get a random answer from a Magic Ball.
+        """🎱 Ask the Magic Ball a yes-or-no question.
 
         Better than ChatGPT.
 
@@ -173,7 +171,7 @@ class ChannelFun(PersonalComponent):
 
     @commands.command()
     async def oversight(self, ctx: Context) -> None:
-        """Give me the famous Oversight Dark Willow copypaste.
+        """🌳 Send the famous Oversight Dark Willow copypasta.
 
         Examples
         --------
@@ -197,7 +195,7 @@ class ChannelFun(PersonalComponent):
     @commands.cooldown(rate=1, per=60, key=commands.BucketType.channel)
     @commands.command(aliases=["rr", "russianroulette"])  # cSpell: ignore russianroulette
     async def roulette(self, ctx: Context) -> None:
-        """Play russian roulette.
+        """🔫 Play Russian roulette: lose, and you're timed out.
 
         Examples
         --------
@@ -236,7 +234,7 @@ class ChannelFun(PersonalComponent):
 
     @commands.command(aliases=["seppuku"])
     async def vanish(self, ctx: Context) -> None:
-        """Vanish from the chat by time-outing yourself.
+        """💨 Vanish from chat by timing yourself out.
 
         Examples
         --------

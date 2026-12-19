@@ -121,7 +121,7 @@ class Quotes(PersonalComponent):
     @commands.is_moderator()
     @quote_group.command(name="add", aliases=["a", "new"])
     async def quote_add(self, ctx: Context, *, text: str) -> None:
-        """Save a new quote. The bot remembers the stream's game and the date.
+        """📝 Save a new quote. The bot remembers the stream's game and the date.
 
         Parameters
         ----------
@@ -145,7 +145,7 @@ class Quotes(PersonalComponent):
     @commands.is_moderator()
     @quote_group.command(name="edit", aliases=["e"])
     async def quote_edit(self, ctx: Context, number: int, *, text: str) -> None:
-        """Change the text of a quote.
+        """✏️ Change the text of a quote.
 
         Parameters
         ----------
@@ -169,7 +169,7 @@ class Quotes(PersonalComponent):
     @commands.is_moderator()
     @quote_group.command(name="delete", aliases=["del", "remove"])
     async def quote_delete(self, ctx: Context, number: int) -> None:
-        """Delete a quote. Its number isn't reused.
+        """🗑️ Delete a quote. Its number isn't reused.
 
         Parameters
         ----------

@@ -79,7 +79,7 @@ class StreamInformation(PersonalComponent):
 
     @commands.command(name="game", aliases=["category"])
     async def game_command(self, ctx: Context, *, game_name: str | None = None) -> None:
-        """Either get current channel game or update it.
+        """🎮 Show the stream's game, or change it.
 
         Examples
         --------
@@ -132,10 +132,10 @@ class StreamInformation(PersonalComponent):
 
     @commands.group(name="title", invoke_fallback=True)
     async def title_group(self, ctx: Context, *, title: str = "") -> None:
-        """Title group commands.
+        """🏷️ Show the stream's title, or change it.
 
-        Can be used with subcommands. But when used on its - it either shows the title or updates it,
-        whether the title argument was provided and user has moderator permissions.
+        Everybody can see the title. Moderators change it by adding the new one after the command,
+        like ``!title set``.
 
         Examples
         --------
@@ -163,7 +163,7 @@ class StreamInformation(PersonalComponent):
     @commands.is_moderator()
     @title_group.command(name="set")
     async def title_set(self, ctx: Context, *, title: str) -> None:
-        """Set the title for the stream.
+        """✏️ Change the stream's title.
 
         Examples
         --------
@@ -207,7 +207,7 @@ class StreamInformation(PersonalComponent):
     @commands.cooldown(rate=1, per=60, key=commands.BucketType.channel)
     @commands.command()
     async def marker(self, ctx: Context, description: str) -> None:
-        """Create a stream marker.
+        """📍 Mark this moment of the stream, to find it in the VOD later.
 
         Stream marker is a just a timestamp to mark in Twitch.tv Video Highlighter.
 
@@ -223,11 +223,11 @@ class StreamInformation(PersonalComponent):
 
     @commands.group(name="ads", aliases=["ad", "commercial"])
     async def ads_group(self, ctx: Context) -> None:
-        """Ads group command."""
+        """🧩 Commands for the stream's ads."""
 
     @ads_group.command(name="start", aliases=["run"])
     async def ads_start(self, ctx: Context, length: int = 180) -> None:
-        """Run ads.
+        """📺 Run ads now.
 
         Examples
         --------
@@ -241,7 +241,7 @@ class StreamInformation(PersonalComponent):
 
     @ads_group.command(name="snooze")
     async def ads_snooze(self, ctx: Context) -> None:
-        """Snooze next ad.
+        """😴 Snooze the next ad.
 
         Examples
         --------
@@ -257,7 +257,7 @@ class StreamInformation(PersonalComponent):
     @commands.is_moderator()
     @commands.command(aliases=["so"])
     async def shoutout(self, ctx: Context, user: twitchio.User) -> None:
-        """Do /shoutout to a user.
+        """📢 Give a Twitch shoutout to a streamer.
 
         Examples
         --------
@@ -331,7 +331,7 @@ class StreamInformation(PersonalComponent):
     # @commands.cooldown(rate=1, per=10, key=commands.BucketType.channel)
     @commands.command()
     async def song(self, ctx: Context) -> None:
-        """Get currently played song on Spotify.
+        """🎶 Show the song playing on Spotify.
 
         Examples
         --------
@@ -348,7 +348,7 @@ class StreamInformation(PersonalComponent):
 
     @commands.command()
     async def uptime(self, ctx: Context) -> None:
-        """Get stream uptime.
+        """⏱️ Show how long the stream has been live.
 
         Examples
         --------
