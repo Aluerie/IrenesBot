@@ -3,16 +3,20 @@
 :iconify:`thesvg-color:dota-2` Dota 2 features
 ==============================================
 
-⚠️ Functionality restrictions reminder
-#############################################
+📋 Requirements
+###############
 
 For the :iconify:`thesvg-color:dota-2` Dota 2 features to work, you need to add the bot to your Steam friends
 (read next section to learn how). That's it: you can appear Invisible or Offline in Steam, the bot still finds your match.
 
-A few notes:
+A few things to know:
 
-* The bot checks your match every 30 seconds, and the match data comes with the usual 2 minutes of spectator delay.
+* The bot checks for your match every 30 seconds, and the match data comes with the usual 2 minutes of spectator delay.
   So the players show up a minute or two after you accept the match, and their heroes about 2 minutes after the draft.
+* Until the heroes show up, chatters can pick players by slot number or color, e.g. ``!stats 3`` or ``!stats blue``.
+  Hero names like ``!stats pa`` work once the heroes are there.
+* The live match commands work for the matches you play and the ones you spectate (they get a ``[Spectating]`` tag).
+  Replays aren't live matches, so the bot doesn't see them.
 * ``!party`` only works while you appear online in Steam: Steam doesn't show the party of people who appear offline.
 
 
@@ -29,8 +33,9 @@ A few notes:
 
 .. caution::
 
-   Valve™️ moment: the bot won't be able to see you online or your match history for about 24 hours from the moment of accepting the friend request.
-   This is normal, for some reason, human accounts also suffer from this restriction.
+   Valve™️ moment: Valve hides a new friend's match history for a few hours after the friend request is accepted,
+   so ``!pm`` won't work right away. This is normal, for some reason, human accounts also suffer from this restriction.
+   If the live match commands don't pick up your match at first either, give it the same few hours.
 
 The commands are in the table below and after it.
 
@@ -143,6 +148,7 @@ The commands below work exactly in the same fashion as :iconify:`logos:twitch` `
         Played with in Last Game
       - !played !last_game !lg !lm !lgs
       - Show recurring players from the last game present in the current game.
+        Only for the matches you play, not the ones you spectate.
       - .. twitch-chat::
 
            Irene_Adler__: !played
@@ -207,7 +213,8 @@ The commands below work exactly in the same fashion as :iconify:`logos:twitch` `
 
         D2PT Hero Builds
       - !d2pt
-      - Show Dota 2 ProTracker page for the currently selected hero.
+      - Show Dota 2 ProTracker page for the hero you're playing.
+        It knows your hero once it comes through the 2 minutes of spectator delay.
       - .. twitch-chat::
 
            Irene_Adler__: !d2pt
@@ -217,6 +224,7 @@ The commands below work exactly in the same fashion as :iconify:`logos:twitch` `
         Party Members
       - !party
       - Show known members from the current party.
+        Only while you appear online in Steam.
       - .. twitch-chat::
 
            Irene_Adler__: !party
