@@ -89,3 +89,8 @@ body:has(.command-table) .sy-main .max-w-6xl {
     max-width: none;
     margin: 0;
 }
+
+/* Those wide pages reach the screen's edge, so the right sidebar can't stick out past its column as it does above. */
+body:has(.command-table) .sy-rside-inner {
+    width: auto;
+}
