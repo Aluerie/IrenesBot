@@ -196,3 +196,5 @@ class StvID(StrEnum):
     IRENE_EMOTE_SET = "01FAQVCS500002EV4FV330P46A"
     IRENE = "01FAQVCS500002EV4FV330P46A"
     BOT = "01KFF67D46PJPD1S6DPFFT06E3"
+    DOTA_HEROES_EMOTE_SET = "01JS1XW1PAAKP34984FDYZVDR7"
+    """Dota 2 hero icons named after `Hero` enum names, plus rank medals and player slot colours."""

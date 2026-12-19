@@ -6,12 +6,14 @@ from __future__ import annotations
 
 import datetime as dt
 from types import SimpleNamespace
-from typing import TYPE_CHECKING, Any, Literal, cast
+from typing import TYPE_CHECKING, Any, Literal, Self, cast
 
 import aiohttp
 import pytest
 import seven_tv_events
+from steam.ext.dota2 import Hero
 
+from ext.dev.hero_emotes import HeroEmotes
 from ext.public.seven_tv import SevenTVPublic
 from ext.public.seven_tv.base import Reward, swap_emotes
 from ext.public.seven_tv.live import EmoteSetWatcher
@@ -23,6 +25,7 @@ from utils import const, docs
 if TYPE_CHECKING:
     from collections.abc import AsyncIterator
 
+    from core import Bot
     from shared.apis.stv import PartialEmoteSet
 
 pytest_plugins = ("pytest_asyncio",)
@@ -248,3 +251,86 @@ def test_channel_page_escapes_emote_aliases_and_chatter_names() -> None:
     assert "<script>" not in section
     assert "&lt;script&gt;" in section
     assert "&lt;b&gt;name&lt;/b&gt;" in section
+
+
+class FakeIconResponse:
+    """A response from Valve's CDN with a hero icon."""
+
+    def __init__(self, slug: str, *, status: int) -> None:
+        self.slug = slug
+        self.status = status
+        self.ok = status == 200
+
+    async def read(self) -> bytes:
+        return f"icon-{self.slug}".encode()
+
+    async def __aenter__(self) -> Self:
+        return self
+
+    async def __aexit__(self, *_: object) -> None:
+        pass
+
+
+class FakeHeroEmotesBot:
+    """Just enough of the bot for `HeroEmotes`: 7TV client and HTTP session in memory, notifications collected."""
+
+    def __init__(self, emote_set: FakeEmoteSet, *, missing_icons: frozenset[str] = frozenset()) -> None:
+        self.emote_set = emote_set
+        self.missing_icons = missing_icons
+        self.uploads: list[tuple[str, bytes]] = []
+        self.notifications: list[str] = []
+        self.stv = SimpleNamespace(create_partial_emote_set=lambda _: emote_set, upload_emote=self.upload_emote)
+        self.session = SimpleNamespace(get=self.get)
+
+    async def upload_emote(self, name: str, image: bytes, **_: Any) -> SimpleNamespace:
+        self.uploads.append((name, image))
+        emote_id = f"id-{name}"
+        return SimpleNamespace(id=emote_id, url=lambda **_: f"https://7tv.app/emotes/{emote_id}")
+
+    def get(self, url: str) -> FakeIconResponse:
+        slug = url.rsplit("/", 1)[-1].removesuffix(".png")
+        return FakeIconResponse(slug, status=404 if slug in self.missing_icons else 200)
+
+    async def notify_developers(self, content: str = "", **_: Any) -> None:
+        self.notifications.append(content)
+
+
+def hero_emote_set(*missing: Hero) -> FakeEmoteSet:
+    """The hero emote set with every hero except ``missing``, plus a non-hero emote."""
+    emotes = {f"id-{hero.name}": hero.name for hero in Hero if hero and hero not in missing}
+    return FakeEmoteSet(emotes | {"id-Herald": "Herald"}, capacity=1000)
+
+
+async def test_hero_emotes_adds_only_missing_heroes() -> None:
+    """A missing hero's icon is uploaded and added under the enum name; nothing else in the set changes."""
+    emote_set = hero_emote_set(Hero.BexBogg)
+    before = dict(emote_set.emotes)
+    bot = FakeHeroEmotesBot(emote_set)
+
+    result = await HeroEmotes(cast("Bot", bot)).sync()
+
+    assert bot.uploads == [("BexBogg", b"icon-bex")]
+    assert emote_set.emotes == before | {"id-BexBogg": "BexBogg"}
+    assert result == "Added BexBogg: https://7tv.app/emotes/id-BexBogg"
+    assert bot.notifications == [f"Dota 2 hero emote set:\n{result}"]
+
+
+async def test_hero_emotes_with_a_complete_set_does_nothing() -> None:
+    """No uploads and no notification when every hero has an emote."""
+    bot = FakeHeroEmotesBot(hero_emote_set())
+    assert await HeroEmotes(cast("Bot", bot)).sync() == "Dota 2 hero emote set has every hero."
+    assert bot.uploads == []
+    assert bot.notifications == []
+
+
+async def test_hero_emotes_reports_a_failed_hero_and_adds_the_rest() -> None:
+    """A hero whose icon isn't on the CDN yet is reported, the other missing heroes are still added."""
+    emote_set = hero_emote_set(Hero.BexBogg, Hero.Largo)
+    bot = FakeHeroEmotesBot(emote_set, missing_icons=frozenset({"bex"}))
+
+    result = await HeroEmotes(cast("Bot", bot)).sync()
+
+    assert bot.uploads == [("Largo", b"icon-largo")]
+    assert "id-BexBogg" not in emote_set.emotes
+    assert result.splitlines()[0].startswith("Failed to add BexBogg: Valve's CDN answered 404")
+    assert result.splitlines()[1] == "Added Largo: https://7tv.app/emotes/id-Largo"
