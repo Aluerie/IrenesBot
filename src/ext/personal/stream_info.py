@@ -85,7 +85,7 @@ class StreamInformation(PersonalComponent):
         --------
         .. twitch-chat::
 
-           Alice: !game
+           Amara: !game
            IrenesBot: Sekiro DankDolmes
            Irene_Adler__: !game er
            IrenesBot: Changed game to "Elden Ring" DankMods
@@ -141,7 +141,7 @@ class StreamInformation(PersonalComponent):
         --------
         .. twitch-chat::
 
-           Alice: !title
+           Felix: !title
            IrenesBot: Sekiro All Unique Bosses, sword based ✨
            Irene_Adler__: !title Elden Ring blind first playthrough
            IrenesBot: donkHappy Changed title to "Elden Ring blind first playthrough"
@@ -263,8 +263,8 @@ class StreamInformation(PersonalComponent):
         --------
         .. twitch-chat::
 
-           Irene_Adler__: !so @Bob
-           @system Irene_Adler__ gave a shoutout to Bob
+           Irene_Adler__: !so @Nadia
+           @system Irene_Adler__ gave a shoutout to Nadia
         """
         await ctx.broadcaster.send_shoutout(to_broadcaster=user.id, moderator=const.UserID.Bot)
 
@@ -337,7 +337,7 @@ class StreamInformation(PersonalComponent):
         --------
         .. twitch-chat::
 
-           Alice: !song
+           Hugo: !song
            IrenesBot: Spotify Daft Punk - Something About Us donkJam
         """
         self.yt_music_on.clear()

@@ -184,13 +184,13 @@ class Lookup(Component):
         --------
         .. twitch-chat::
 
-           Alice: !wr Celeste
+           Ingrid: !wr Celeste
            IrenesBot: 🏃 Celeste - Any%: 24:44.083 by secureaccount (WR, PC, 2 months ago)
               www.speedrun.com/celeste/runs/z54n5v5m
-           Bob: !wr sm64 -c 16 star
+           Rafael: !wr sm64 -c 16 star
            IrenesBot: 🏃 Super Mario 64 - 16 Star (N64): 14:32.870 by Suigi (WR, Nintendo 64, 5 months ago)
               www.speedrun.com/sm64/runs/y243465z
-           Alice: !wr Celeste --runner secureaccount
+           Ingrid: !wr Celeste --runner secureaccount
            IrenesBot: 🏃 Celeste - Any%: 24:44.083 by secureaccount (PB, 1st place, 2 months ago)
               www.speedrun.com/celeste/runs/z54n5v5m
         """
@@ -259,7 +259,7 @@ class Lookup(Component):
         --------
         .. twitch-chat::
 
-           Alice: !urban copium
+           Mei: !urban copium
            IrenesBot: 📕 Copium (1/10): Lying to yourself in order to cope with something. Example: ""My hairline is
               totally fine" "You're high on copium dude...""
         """
@@ -308,7 +308,7 @@ class Lookup(Component):
         --------
         .. twitch-chat::
 
-           Alice: !weather London
+           Tobias: !weather London
            IrenesBot: ☀️ London, United Kingdom: 9°C (48°F), feels like 7°C, clear sky, wind 3 m/s, humidity 89%, local
               time 09:09.
            Maria: !weather Saint Petersburg tomorrow
@@ -378,7 +378,7 @@ class Lookup(Component):
         --------
         .. twitch-chat::
 
-           Alice: !wiki Dota 2
+           Amara: !wiki Dota 2
            IrenesBot: 📚 Dota 2 is a 2013 multiplayer online battle arena (MOBA) video game by Valve. The game is a
               sequel to Defense of the Ancients (DotA), a community-created mod for Blizzard Entertainment's Warcraft
               III: Reign of Chaos. en.wikipedia.org/wiki/Dota_2
@@ -433,7 +433,7 @@ class Lookup(Component):
         --------
         .. twitch-chat::
 
-           Alice: !define serendipity
+           Felix: !define serendipity
            IrenesBot: 📖 serendipity /ˌsɛ.ɹən.ˈdɪ.pɪ.ti/: (noun) A combination of events which have come together by
               chance to make a surprisingly good or wonderful outcome.
         """  # ruff: ignore[ambiguous-unicode-character-docstring], the IPA is the dictionary's own
@@ -475,9 +475,9 @@ class Lookup(Component):
         --------
         .. twitch-chat::
 
-           Alice: !languages french
+           Nadia: !languages french
            IrenesBot: ApuBritish fr = French
-           Bob: !languages de
+           Hugo: !languages de
            IrenesBot: ApuBritish de = German
         """
         query = language.strip().lower()

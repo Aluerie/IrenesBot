@@ -44,8 +44,6 @@ Use ``!steam-invite`` and then send the bot any Steam chat message from that acc
    so ``!pm`` won't work right away. This is normal, for some reason, human accounts also suffer from this restriction.
    If the live match commands don't pick up your match at first either, give it the same few hours.
 
-The commands are in the table below and after it.
-
 .. autochatcommand:: ext.public.mmrbot.MMRBot.steam_invite
 
 
@@ -54,8 +52,7 @@ The commands are in the table below and after it.
 
 The command list is pretty much a homage to :iconify:`logos:twitch` `@9kmmrbot <https://twitch.tv/9kmmrbot>`_.
 The commands below work exactly in the same fashion as :iconify:`logos:twitch` `@9kmmrbot <https://twitch.tv/9kmmrbot>`_ worked long ago.
-
-.. command-table:: ext.public.mmrbot
+For all of them at a glance, see the Dota 2 table in :doc:`/starting/commands`.
 
 🔴 Live match
 #############

@@ -11,9 +11,9 @@ The reminder arrives as a reply to your message, even if the bot restarted in be
 
 .. twitch-chat::
 
-   Alice: !remind 10m stretch
-   IrenesBot: @Alice okay, reminder #42: Fri 11 Dec 2026, 17:10 UTC (in 10 minutes) DankApprove
-   IrenesBot: @Alice ⏰ stretch
+   Zoe: !remind 10m stretch
+   IrenesBot: @Zoe okay, reminder #42: Fri 11 Dec 2026, 17:10 UTC (in 10 minutes) DankApprove
+   IrenesBot: @Zoe ⏰ stretch
 
 🔁 Repeating reminders
 ######################
@@ -50,8 +50,8 @@ Answering in time (any message) counts as seen.
 
 .. twitch-chat::
 
-   Alice: hi chat, I'm back
-   IrenesBot: @Alice ⏰ stretch (you missed it 3 days ago)
+   Omar: hi chat, I'm back
+   IrenesBot: @Omar ⏰ stretch (you missed it 3 days ago)
 
 🌍 Timezones
 ############

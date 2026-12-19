@@ -70,9 +70,9 @@ class Meta(Component):
         --------
         .. twitch-chat::
 
-           Alice: !help
+           Charlie: !help
            IrenesBot: irenesbot.readthedocs.io
-           Bob: !help remind list
+           Yuki: !help remind list
            IrenesBot: irenesbot.readthedocs.io/public/reminders.html#command-remind-list
         """
         if not command.strip():
@@ -93,8 +93,8 @@ class Meta(Component):
         --------
         .. twitch-chat::
 
-           Alice: !hi
-           IrenesBot: hello Hello, @Alice!
+           Dmitri: !hi
+           IrenesBot: hello Hello, @Dmitri!
         """
         await ctx.send(f"{const.Stv.hello} Hello, {ctx.chatter.mention}!")
 
@@ -106,7 +106,7 @@ class Meta(Component):
         --------
         .. twitch-chat::
 
-           Alice: !irene
+           Priya: !irene
            IrenesBot: FeelsDankMan
         """
         await ctx.send(globs.TwitchEmote.FeelsDankMan)
@@ -122,7 +122,7 @@ class Meta(Component):
         --------
         .. twitch-chat::
 
-           Alice: !ping
+           Lucas: !ping
            IrenesBot: 🏓 Pong! chat: 112 ms, Twitch API: 87 ms, database: 2 ms
         """
         received = clock.utcnow()
@@ -154,9 +154,9 @@ class Meta(Component):
         --------
         .. twitch-chat::
 
-           Alice: !source
+           Fatima: !source
            IrenesBot: github.com/Aluerie/IreBot
-           Bob: !source remind list
+           Sven: !source remind list
            IrenesBot: github.com/Aluerie/IreBot/blob/main/src/ext/public/reminders.py#L207-L229
         """
         if not command.strip():
@@ -179,7 +179,7 @@ class Meta(Component):
         --------
         .. twitch-chat::
 
-           Alice: !id @Irene_Adler__
+           Olga: !id @Irene_Adler__
            IrenesBot: Twitch ID for @Irene_Adler__: 180499648 donkDetective
         """
         who = user or ctx.chatter
@@ -193,8 +193,8 @@ class Meta(Component):
         --------
         .. twitch-chat::
 
-           Alice: !accountage
-           IrenesBot: @Alice's account was created 4 years 2 months ago, on 03 October 2022.
+           Mateo: !accountage
+           IrenesBot: @Mateo's account was created 4 years 2 months ago, on 03 October 2022.
         """
         who = user or await ctx.chatter.user()
         age = clock.human_datetime_diff(who.created_at)

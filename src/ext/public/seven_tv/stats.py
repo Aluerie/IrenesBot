@@ -280,7 +280,7 @@ class EmoteStats(SevenTVBase):
         --------
         .. twitch-chat::
 
-           Alice: !7tv unused 7
+           Charlie: !7tv unused 7
            IrenesBot: 🪦 8 emotes unused in the last 7 days (https://parrot-thankful-trivially.ngrok-free.app/7tv/irene_adler__):
               AINTNOWAY Bedge COPIUM D: DankG monkaW PepeLaugh Sadge
         """
