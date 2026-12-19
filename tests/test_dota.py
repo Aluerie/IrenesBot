@@ -38,15 +38,28 @@ MATCH_1_HEROES = [
         ("beast", 4),  # prefix of a word in "primal beast"
         ("templar", 6),
         ("phantom", 10),
+        ("Queen of Pain", 5),
+        ("qeen of pain", 5),  # typo
+        ("spirit", 7),  # the only "... spirit" hero in the match
+        ("vs", 7),  # Void Spirit shares the alias but isn't in the match
+        ("blue", 0),
+        ("7", 6),
     ],
 )
 def test_fuzzy_extract_hero_index(argument: str, expected_index: int) -> None:
-    """Test whether `extract_hero_index` function returns expected values."""
+    """Test whether `extract_player_slot` function returns expected values."""
     assert extract_player_slot(argument, [h.name for h in MATCH_1_HEROES]) == expected_index
 
 
-@pytest.mark.parametrize("argument", ["Xasthurize", "asdfgh", "kekw", "lol"])
+@pytest.mark.parametrize("argument", ["Xasthurize", "asdfgh", "kekw", "lol", "hello"])
 def test_fuzzy_extract_rejects_gibberish(argument: str) -> None:
     """Test that words resembling no hero, i.e. a chatter's nickname, don't match some random hero."""
     with pytest.raises(errors.RespondWithError, match="didn't understand"):
+        extract_player_slot(argument, [h.name for h in MATCH_1_HEROES])
+
+
+@pytest.mark.parametrize(("argument", "error"), [("puge", "Pudge is not in this match"), ("bex", "Bex & Bogg is not")])
+def test_fuzzy_extract_hero_not_in_match(argument: str, error: str) -> None:
+    """Test that a hero outside of the match gets named in the error."""
+    with pytest.raises(errors.RespondWithError, match=error):
         extract_player_slot(argument, [h.name for h in MATCH_1_HEROES])

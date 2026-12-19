@@ -16,10 +16,11 @@ import json
 import operator
 from collections import defaultdict
 from dataclasses import dataclass
+from enum import IntEnum
 from typing import TYPE_CHECKING, Any, override
 from urllib import parse as url_parse
 
-from steam.ext.dota2 import Item, LobbyType, MatchOutcome
+from steam.ext.dota2 import Hero, Item, LobbyType, MatchOutcome
 from twitchio.ext import commands
 
 from config import env
@@ -75,6 +76,7 @@ HERO_ALIASES: dict[str, list[str]] = {
     "Bane": ["bane"],
     "Batrider": ["bat", "batrider"],
     "Beastmaster": ["bm", "beastmaster"],
+    "BexBogg": ["bex"],
     "Bloodseeker": ["bs", "strygwyr", "seeker", "blood", "bloodseeker"],
     "BountyHunter": ["bh", "gondar", "bounty hunter"],
     "Brewmaster": ["brew", "brewmaster"],
@@ -96,7 +98,7 @@ HERO_ALIASES: dict[str, list[str]] = {
     "DragonKnight": ["dk", "davion", "dragon knight"],
     "DrowRanger": ["traxex", "drow", "drow ranger"],
     "EarthSpirit": ["es", "kaolin", "earth", "earth spirit"],
-    "Earthshaker": ["es", "earthshaker"],
+    "Earthshaker": ["es", "shaker", "earthshaker"],
     "ElderTitan": ["et", "elder titan"],
     "EmberSpirit": ["xin", "ember", "es", "ember spirit"],
     "Enchantress": ["ench", "enchantress"],
@@ -211,35 +213,81 @@ COLOR_ALIASES: dict[int, list[str]] = {
 }
 
 
-ALIAS_SCORE_CUTOFF = 60
-"""Minimum score for an alias to count as a match. Gibberish scores about 50-57 against the closest alias."""
-
-PREFIX_SCORE = 90
-"""Score for an argument that starts a word of an alias, i.e. "beast" for "primal beast"."""
+def normalize_alias(text: str) -> str:
+    """Lowercase and drop everything but letters and digits, so "Anti-Mage", "anti mage" and "antimage" are equal."""
+    return "".join(char for char in text.lower() if char.isalnum())
 
 
-def alias_score(argument: str, alias: str) -> int:
-    """Score how well the chatter's argument matches a hero or color alias, from 0 to 100.
+@dataclass(frozen=True, slots=True)
+class Alias:
+    """A name chatters can use for a player in a match: a hero alias or a player color."""
 
-    It uses the real `SequenceMatcher.ratio()`: `quick_ratio()` only compares the letters as a bag,
-    ignoring their order, so i.e. "xasthurize" scored 67 against "earth".
-    """
-    score = fuzzy.token_sort_ratio(argument, alias)
-    query = argument.lower().strip()
-    if len(query) >= 3 and (alias.startswith(query) or any(word.startswith(query) for word in alias.split())):
-        score = max(score, PREFIX_SCORE)
-    return score
+    target: str | int
+    """Hero name (i.e. "EarthSpirit") for a hero alias, player slot for a color."""
+    name: str
+    """Normalized alias, i.e. "earthspirit"."""
+    words: tuple[str, ...]
+    """Normalized words of the alias, i.e. ("earth", "spirit"), to match prefixes of any of them."""
+
+    @classmethod
+    def make(cls, target: str | int, alias: str) -> Alias:
+        """Make an alias out of a human-written one, i.e. "earth spirit"."""
+        words = tuple(word for word in map(normalize_alias, alias.split()) if word)
+        return cls(target, "".join(words), words)
+
+
+def build_aliases() -> list[Alias]:
+    """Gather colors, hand-written hero aliases and official hero names (so new heroes work without any work)."""
+    aliases = [Alias.make(slot, alias) for slot, color_aliases in COLOR_ALIASES.items() for alias in color_aliases]
+    for hero in Hero:
+        if hero is not Hero.NONE:
+            hero_aliases = [hero.display_name, *HERO_ALIASES.get(hero.name, [])]
+            aliases.extend(Alias.make(hero.name, alias) for alias in hero_aliases)
+    return list(dict.fromkeys(aliases))  # drop duplicates, i.e. "anti-mage" and "antimage"
+
+
+ALIASES = build_aliases()
+
+FUZZY_CUTOFF = 75
+"""Minimum `fuzzy.ratio` for a typo to count as a match, i.e. "puge" scores 89 against "pudge".
+Words that resemble no alias, like a chatter's nickname "Xasthurize", score about 50-60."""
+
+
+class MatchTier(IntEnum):
+    """How an argument matches an alias: a better tier always wins, whatever the fuzzy ratio says."""
+
+    FUZZY = 1
+    """Close enough to the alias, i.e. "puge" for "pudge"."""
+    PREFIX = 2
+    """The argument starts the alias or any of its words, i.e. "beast" for "primal beast"."""
+    EXACT = 3
+
+
+def match_tier(query: str, alias: Alias) -> MatchTier | None:
+    """Return how the normalized query matches the alias, if it does."""
+    if query == alias.name:
+        return MatchTier.EXACT
+    if len(query) < 3:
+        # too short to guess: "pa" should not mean "pango" or "pangolier"
+        return None
+    if alias.name.startswith(query) or any(word.startswith(query) for word in alias.words):
+        return MatchTier.PREFIX
+    if fuzzy.ratio(query, alias.name) >= FUZZY_CUTOFF:
+        return MatchTier.FUZZY
+    return None
 
 
 def extract_player_slot(argument: str, hero_names: list[str]) -> int:
     """Convert command argument provided by user (twitch chatter) into a player index in the match.
 
-    Uses fuzzy match to extract the likely match.
-
     It supports
     * player slot as digits;
     * player colors;
-    * hero aliases (which include hero localized names, abbreviations and some common nicknames);
+    * hero aliases (official hero names, abbreviations and some common nicknames).
+
+    Aliases match exactly, by prefix ("beast" for "primal beast") or with a typo ("puge" for "pudge"):
+    the best of these tiers wins, then players in the match win over the heroes that aren't in it,
+    so "es" or "spirit" picks whichever of those heroes is playing.
 
     Parameters
     ----------
@@ -262,37 +310,32 @@ def extract_player_slot(argument: str, hero_names: list[str]) -> int:
             raise errors.RespondWithError(msg)
         return number - 1
 
-    # Otherwise - we have to use the fuzzy search: the alias with the best score wins, colors win ties.
-    best_score = 0
-    best_match: int | str | None = None  # either a slot (for colors) or a hero name (for hero aliases)
+    def slot_of(target: str | int) -> int | None:
+        if isinstance(target, int):
+            return target if target < len(hero_names) else None
+        return hero_names.index(target) if target in hero_names else None
 
-    for player_slot, color_aliases in COLOR_ALIASES.items():
-        find = fuzzy.extract_one(argument, color_aliases, scorer=alias_score, score_cutoff=ALIAS_SCORE_CUTOFF)
-        if find and find[1] > best_score:
-            best_score, best_match = find[1], player_slot
-
-    # Heroes in the match go first (i.e. so "es" alias triggers on a hero in the match first)
-    heroes_in_match = set(hero_names)
-    for hero, hero_aliases in sorted(HERO_ALIASES.items(), key=lambda item: item[0] in heroes_in_match, reverse=True):
-        find = fuzzy.extract_one(argument, hero_aliases, scorer=alias_score, score_cutoff=ALIAS_SCORE_CUTOFF)
-        if find and find[1] > best_score:
-            best_score, best_match = find[1], hero
-
-    if best_match is None:
+    query = normalize_alias(argument)
+    candidates = [(tier, alias) for alias in ALIASES if (tier := match_tier(query, alias)) is not None]
+    if not candidates:
         msg = 'Sorry, didn\'t understand your query. Try something like "PA / 7 / Phantom Assassin / Blue".'
         raise errors.RespondWithError(msg)
 
-    if isinstance(best_match, int):
-        if best_match >= len(hero_names):
-            msg = f"There is no {COLOR_ALIASES[best_match][0]} player in this match."
-            raise errors.RespondWithError(msg)
-        return best_match
+    def rank(candidate: tuple[MatchTier, Alias]) -> tuple[MatchTier, bool, int, bool]:
+        tier, alias = candidate
+        is_color = isinstance(alias.target, int)
+        return tier, slot_of(alias.target) is not None, fuzzy.ratio(query, alias.name), is_color
 
-    try:
-        return hero_names.index(best_match)
-    except ValueError:
-        msg = f"Hero {best_match} is not present in the match."
-        raise errors.RespondWithError(msg) from None
+    _, best = max(candidates, key=rank)
+    slot = slot_of(best.target)
+    if slot is not None:
+        return slot
+
+    if isinstance(best.target, int):
+        msg = f"There is no {COLOR_ALIASES[best.target][0]} player in this match."
+    else:
+        msg = f"{Hero[best.target].display_name} is not in this match."
+    raise errors.RespondWithError(msg)
 
 
 def pick_player(match: local.FriendLiveMatch, argument: str) -> tuple[int, local.FriendLiveMatchPlayer]:
