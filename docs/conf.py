@@ -5,10 +5,11 @@
 # -- Project information
 
 import os
+import re
 import sys
 import tomllib
 from pathlib import Path
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, Any
 
 from docutils import nodes
 from dotenv import dotenv_values
@@ -143,6 +144,29 @@ def describe_page_with_first_paragraph(app: application.Sphinx, doctree: nodes.d
         metadata["og:description"] = " ".join(paragraph.astext().split())
 
 
+SELF_CLOSED_ICON = re.compile(r"<(iconify-icon\b[^>]*?)\s*/>")
+
+
+def close_icons_in_page_toc(
+    _app: application.Sphinx,
+    _pagename: str,
+    _templatename: str,
+    context: dict[str, Any],
+    _doctree: nodes.document | None,
+) -> None:
+    """Write the "On this page" icons as ``<iconify-icon ...></iconify-icon>``, not ``<iconify-icon ... />``.
+
+    Shibuya re-serializes the page TOC with ``xml.etree``, which self-closes empty elements.
+    HTML has no self-closing custom elements, so the browser would put the heading text inside the icon,
+    and the icon hides it: the "Dota 2" entry showed only the logo.
+    """
+    toc = context.get("toc")
+    if toc:
+        context["toc"] = SELF_CLOSED_ICON.sub(r"<\1></iconify-icon>", toc)
+
+
 def setup(app: application.Sphinx) -> None:
     """Sphinx framework. Adding some handlers."""
     app.connect("doctree-read", describe_page_with_first_paragraph)
+    # After Shibuya's own handler (priority 500), which is the one that self-closes the icons.
+    app.connect("html-page-context", close_icons_in_page_toc, priority=600)
