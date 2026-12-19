@@ -184,13 +184,13 @@ class Lookup(Component):
         --------
         .. twitch-chat::
 
-           Tina: !wr Celeste
+           Alice: !wr Celeste
            IrenesBot: 🏃 Celeste - Any%: 24:44.083 by secureaccount (WR, PC, 2 months ago)
               www.speedrun.com/celeste/runs/z54n5v5m
-           Xas: !wr sm64 -c 16 star
+           Bob: !wr sm64 -c 16 star
            IrenesBot: 🏃 Super Mario 64 - 16 Star (N64): 14:32.870 by Suigi (WR, Nintendo 64, 5 months ago)
               www.speedrun.com/sm64/runs/y243465z
-           Tina: !wr Celeste --runner secureaccount
+           Alice: !wr Celeste --runner secureaccount
            IrenesBot: 🏃 Celeste - Any%: 24:44.083 by secureaccount (PB, 1st place, 2 months ago)
               www.speedrun.com/celeste/runs/z54n5v5m
         """
@@ -259,7 +259,7 @@ class Lookup(Component):
         --------
         .. twitch-chat::
 
-           Tina: !urban copium
+           Alice: !urban copium
            IrenesBot: 📕 Copium (1/10): Lying to yourself in order to cope with something. Example: ""My hairline is
               totally fine" "You're high on copium dude...""
         """
@@ -308,10 +308,10 @@ class Lookup(Component):
         --------
         .. twitch-chat::
 
-           Tina: !weather London
+           Alice: !weather London
            IrenesBot: ☀️ London, United Kingdom: 9°C (48°F), feels like 7°C, clear sky, wind 3 m/s, humidity 89%, local
               time 09:09.
-           Xas: !weather Saint Petersburg tomorrow
+           Maria: !weather Saint Petersburg tomorrow
            IrenesBot: 🌦️ St Petersburg, Russia tomorrow: 1..3°C (34..37°F), drizzle, chance of rain 98%, wind up to 5
               m/s.
         """
@@ -378,7 +378,7 @@ class Lookup(Component):
         --------
         .. twitch-chat::
 
-           Tina: !wiki Dota 2
+           Alice: !wiki Dota 2
            IrenesBot: 📚 Dota 2 is a 2013 multiplayer online battle arena (MOBA) video game by Valve. The game is a
               sequel to Defense of the Ancients (DotA), a community-created mod for Blizzard Entertainment's Warcraft
               III: Reign of Chaos. en.wikipedia.org/wiki/Dota_2
@@ -433,7 +433,7 @@ class Lookup(Component):
         --------
         .. twitch-chat::
 
-           Tina: !define serendipity
+           Alice: !define serendipity
            IrenesBot: 📖 serendipity /ˌsɛ.ɹən.ˈdɪ.pɪ.ti/: (noun) A combination of events which have come together by
               chance to make a surprisingly good or wonderful outcome.
         """  # ruff: ignore[ambiguous-unicode-character-docstring], the IPA is the dictionary's own
@@ -475,9 +475,9 @@ class Lookup(Component):
         --------
         .. twitch-chat::
 
-           Tina: !languages french
+           Alice: !languages french
            IrenesBot: ApuBritish fr = French
-           Xas: !languages de
+           Bob: !languages de
            IrenesBot: ApuBritish de = German
         """
         query = language.strip().lower()
@@ -532,9 +532,9 @@ class Lookup(Component):
         --------
         .. twitch-chat::
 
-           Tina: !translate Je t'aime
+           Alice: !translate Je t'aime
            IrenesBot: ApuBritish [French to English] I love you
-           Xas: !translate i love you -t fr -f en
+           Bob: !translate i love you -t fr -f en
            IrenesBot: ApuBritish [English to French] Je vous aime
         """
         text = flags.text or (ctx.message.reply.parent_message_body if ctx.message.reply else "")

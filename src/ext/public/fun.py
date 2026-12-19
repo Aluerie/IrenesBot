@@ -41,7 +41,7 @@ class Fun(Component):
         --------
         .. twitch-chat::
 
-           Tina: !coin
+           Alice: !coin
            IrenesBot: ⚪ Heads
         """  # ruff: ignore[missing-trailing-period]
         if random.random() < COIN_EDGE_CHANCE:
@@ -63,11 +63,11 @@ class Fun(Component):
         --------
         .. twitch-chat::
 
-           Tina: !roll
+           Alice: !roll
            IrenesBot: 🎲 d6: 4
-           Xas: !roll 2d6+3
+           Bob: !roll 2d6+3
            IrenesBot: 🎲 2d6+3: 5 + 2 + (+3) = 10
-           Irene_Adler__: !roll 100
+           Alex: !roll 100
            IrenesBot: 🎲 d100: 69
         """
         parsed = Dice.parse(dice)
@@ -91,9 +91,9 @@ class Fun(Component):
         --------
         .. twitch-chat::
 
-           Tina: !rps rock
+           Alice: !rps rock
            IrenesBot: 🪨 vs ✂️ — you win! 🎉
-           Xas: !rps s
+           Bob: !rps s
            IrenesBot: ✂️ vs 🪨 — I win! 😎
         """
         mine = RPS_ALIASES.get(move.lower(), move.lower())

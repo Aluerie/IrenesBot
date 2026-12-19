@@ -229,11 +229,11 @@ class EmoteStats(SevenTVBase):
         --------
         .. twitch-chat::
 
-           Tina: !7tv stats
+           Alice: !7tv stats
            IrenesBot: 📊 Top emotes in the last 30 days: Erm 412, xdd 301, Aware 187, Clueless 154, BOOBA 98,
               catJAM 77, Okayge 61, peepoHey 45, smh 33, DinoDance 12 • more:
               https://parrot-thankful-trivially.ngrok-free.app/7tv/irene_adler__
-           Xas: !7tv stats Erm
+           Bob: !7tv stats Erm
            IrenesBot: 📊 Erm: 412 uses in the last 30 days (#1 of 254 emotes), 2318 since 3 Jun 2026
         """
         broadcaster_id = ctx.broadcaster.id
@@ -280,7 +280,7 @@ class EmoteStats(SevenTVBase):
         --------
         .. twitch-chat::
 
-           Tina: !7tv unused 7
+           Alice: !7tv unused 7
            IrenesBot: 🪦 8 emotes unused in the last 7 days (https://parrot-thankful-trivially.ngrok-free.app/7tv/irene_adler__):
               AINTNOWAY Bedge COPIUM D: DankG monkaW PepeLaugh Sadge
         """

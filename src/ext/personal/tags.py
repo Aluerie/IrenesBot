@@ -144,7 +144,7 @@ class Tags(PersonalComponent):
         --------
         .. twitch-chat::
 
-           Tina: !tag info
+           Alice: !tag info
            IrenesBot: Some cool info
         """
         tag_name = tag_name.lower()
@@ -298,7 +298,7 @@ class Tags(PersonalComponent):
         --------
         .. twitch-chat::
 
-           Tina: !tag names
+           Alice: !tag names
            IrenesBot: uuhAcktshucally faq, info, rules
         """
         query = """
@@ -319,7 +319,7 @@ class Tags(PersonalComponent):
         --------
         .. twitch-chat::
 
-           Tina: !tag list
+           Alice: !tag list
            IrenesBot: uuhAcktshucally faq: Some FAQ | info: Some cool info | rules: Be nice
         """
         query = """

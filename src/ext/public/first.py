@@ -366,7 +366,7 @@ class FirstChatterChannelRewardManagement(Component):
         .. twitch-chat::
 
            Irene_Adler__: !firsts
-           IrenesBot: DankG Top5 "First!" redeemers: 🥇 Tina: 12 times; 🥈 Xas: 5 times; 🥉 Irene: 2 times;
+           IrenesBot: DankG Top5 "First!" redeemers: 🥇 Alice: 12 times; 🥈 Bob: 5 times; 🥉 Maria: 2 times;
         """
         query = """--sql
             SELECT user_id, first_times

@@ -89,11 +89,11 @@ class Quotes(PersonalComponent):
         --------
         .. twitch-chat::
 
-           Tina: !quote
+           Alice: !quote
            IrenesBot: 💬 #12: "what a play" (Sekiro, 7 Dec 2026)
-           Xas: !quote 3
+           Bob: !quote 3
            IrenesBot: 💬 #3: "gg" (Dota 2, 14 Mar 2025)
-           Tina: !quote play
+           Alice: !quote play
            IrenesBot: 💬 #12: "what a play" (Sekiro, 7 Dec 2026) [1 of 4 matches]
         """
         query = query.strip().removeprefix("#")

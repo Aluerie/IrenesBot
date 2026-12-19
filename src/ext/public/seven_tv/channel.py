@@ -137,7 +137,7 @@ class ChannelSetup(SevenTVBase):
         --------
         .. twitch-chat::
 
-           Tina: !7tv emoteset status
+           Alice: !7tv emoteset status
            IrenesBot: Attached to the 'Irene's emotes' emote set: 7tv.app/emote-sets/01HKQ8X3Z8000A6WZ1V6Y0DZCE
               FeelsDankMan
         """
@@ -191,8 +191,8 @@ class ChannelSetup(SevenTVBase):
         --------
         .. twitch-chat::
 
-           Tina: !7tv editors
-           IrenesBot: Irene_Adler__ • Xas • Tina FeelsDankMan
+           Alice: !7tv editors
+           IrenesBot: Irene_Adler__ • Maria • Alex FeelsDankMan
         """
         editors = await self.refresh_stv_editors(ctx.broadcaster.id)
         content = " \N{BULLET} ".join(editor.name for editor in editors)
@@ -225,7 +225,7 @@ class ChannelSetup(SevenTVBase):
         --------
         .. twitch-chat::
 
-           Tina: !7tv settings allow-common-words
+           Alice: !7tv settings allow-common-words
            IrenesBot: Common words are not allowed for 7tv emote aliases in this stream FeelsDankMan
            Irene_Adler__: !7tv settings allow-common-words yes
            IrenesBot: Changed allow-common-words setting to 'True' FeelsDankMan

@@ -85,7 +85,7 @@ class StreamInformation(PersonalComponent):
         --------
         .. twitch-chat::
 
-           Tina: !game
+           Alice: !game
            IrenesBot: Sekiro DankDolmes
            Irene_Adler__: !game er
            IrenesBot: Changed game to "Elden Ring" DankMods
@@ -141,7 +141,7 @@ class StreamInformation(PersonalComponent):
         --------
         .. twitch-chat::
 
-           Tina: !title
+           Alice: !title
            IrenesBot: Sekiro All Unique Bosses, sword based ✨
            Irene_Adler__: !title Elden Ring blind first playthrough
            IrenesBot: donkHappy Changed title to "Elden Ring blind first playthrough"
@@ -263,8 +263,8 @@ class StreamInformation(PersonalComponent):
         --------
         .. twitch-chat::
 
-           Irene_Adler__: !so @Xas
-           @system Irene_Adler__ gave a shoutout to Xas
+           Irene_Adler__: !so @Bob
+           @system Irene_Adler__ gave a shoutout to Bob
         """
         await ctx.broadcaster.send_shoutout(to_broadcaster=user.id, moderator=const.UserID.Bot)
 
@@ -337,7 +337,7 @@ class StreamInformation(PersonalComponent):
         --------
         .. twitch-chat::
 
-           Tina: !song
+           Alice: !song
            IrenesBot: Spotify Daft Punk - Something About Us donkJam
         """
         self.yt_music_on.clear()
@@ -354,7 +354,7 @@ class StreamInformation(PersonalComponent):
         --------
         .. twitch-chat::
 
-           Tina: !uptime
+           Alice: !uptime
            IrenesBot: 3 hours 12 minutes peepoDapper
         """
         stream = next(iter(await self.bot.fetch_streams(user_ids=[ctx.broadcaster.id])), None)

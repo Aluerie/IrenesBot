@@ -110,7 +110,7 @@ class Tools(Component):
         --------
         .. twitch-chat::
 
-           Tina: !clip what a play -d 15
+           Alice: !clip what a play -d 15
            IrenesBot: clips.twitch.tv/AwkwardHelplessSalamanderSwiftRage
         """
         if flags.duration is not None and not 5 <= flags.duration <= 60:
@@ -153,11 +153,11 @@ class Tools(Component):
         --------
         .. twitch-chat::
 
-           Tina: !convert 5 km to mi
+           Alice: !convert 5 km to mi
            IrenesBot: 📏 5 km = 3.10686 mi
-           Xas: !convert 20 c to f
+           Bob: !convert 20 c to f
            IrenesBot: 📏 20°C = 68°F
-           Tina: !convert 100 usd to eur
+           Alice: !convert 100 usd to eur
            IrenesBot: 💱 100.00 USD = 95.37 EUR (rates of 2026-12-18)
         """
         parsed = units.parse_conversion(conversion)
@@ -200,9 +200,9 @@ class Tools(Component):
         --------
         .. twitch-chat::
 
-           Tina: !calc 2^10 / 3
+           Alice: !calc 2^10 / 3
            IrenesBot: 🧮 2^10 / 3 = 341.333333333
-           Xas: !calc log(1000, 10)
+           Bob: !calc log(1000, 10)
            IrenesBot: 🧮 log(1000, 10) = 3
         """
         result = calc.evaluate(expression)
@@ -224,12 +224,12 @@ class Tools(Component):
         --------
         .. twitch-chat::
 
-           Tina: !time MSK
+           Alice: !time MSK
            IrenesBot: 🕐 It's 23:37 on Sat 19 Dec in MSK (Europe/Moscow, UTC+3).
-           Xas: !time Tokyo
+           Maria: !time Tokyo
            IrenesBot: 🕐 It's 05:37 on Sun 20 Dec in Tokyo, Japan (Asia/Tokyo, UTC+9).
-           Irene_Adler__: !time @Tina
-           IrenesBot: 🕐 It's 23:37 on Sat 19 Dec for Tina (Europe/Moscow, UTC+3).
+           Irene_Adler__: !time @Alice
+           IrenesBot: 🕐 It's 23:37 on Sat 19 Dec for Alice (Europe/Moscow, UTC+3).
         """
         where = where.strip()
         if not where:
@@ -275,14 +275,14 @@ class Tools(Component):
         --------
         .. twitch-chat::
 
-           Tina: !timezone MSK
-           IrenesBot: @Tina saved your timezone: Europe/Moscow, UTC+3, it's 23:37 there now. !remind and !time use it
+           Alice: !timezone MSK
+           IrenesBot: @Alice saved your timezone: Europe/Moscow, UTC+3, it's 23:37 there now. !remind and !time use it
               from now on DankApprove
-           Xas: !timezone Tbilisi
-           IrenesBot: @Xas saved your timezone: Asia/Tbilisi, UTC+4 (found by Tbilisi, Georgia), it's 00:37 there now.
+           Bob: !timezone Tbilisi
+           IrenesBot: @Bob saved your timezone: Asia/Tbilisi, UTC+4 (found by Tbilisi, Georgia), it's 00:37 there now.
               !remind and !time use it from now on DankApprove
-           Tina: !timezone
-           IrenesBot: @Tina your timezone is Europe/Moscow, UTC+3, it's 23:37 there now.
+           Alice: !timezone
+           IrenesBot: @Alice your timezone is Europe/Moscow, UTC+3, it's 23:37 there now.
         """
         mention, query = ctx.chatter.mention, timezone.strip()
         if not query:

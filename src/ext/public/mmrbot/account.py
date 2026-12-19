@@ -88,7 +88,7 @@ class Account(MMRBotBase):
         .. twitch-chat::
 
            Irene_Adler__: !party
-           IrenesBot: Irene • Xasthurize (Xas) • Tina
+           IrenesBot: Irene • Xasthurize (Xas) • Maria
         """
         friend = await self.get_friend(ctx.broadcaster.id)
 

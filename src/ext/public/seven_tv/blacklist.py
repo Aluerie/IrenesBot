@@ -92,7 +92,7 @@ class Blacklist(SevenTVBase):
               (dashboard.twitch.tv/u/irene_adler__/viewer-rewards/channel-points/rewards). Just don't remove
               `Require Viewer to Enter Text`, please FeelsDankMan
            @reward Remove and blacklist 7TV emote (10)
-           Xas: DinoDance
+           Alex: DinoDance
            IrenesBot: Removed DinoDance and blacklisted it for 7 days FeelsDankMan
         """
         await self.create_custom_reward_helper(
@@ -115,7 +115,7 @@ class Blacklist(SevenTVBase):
         --------
         .. twitch-chat::
 
-           Tina: !7tv blacklist status
+           Alice: !7tv blacklist status
            IrenesBot: title=Remove and blacklist 7TV emote • cost=10 •
               reward_id=6e2a4c8b-1f3d-4b5a-9c7e-8d1f2a3b4c5d FeelsDankMan
         """
@@ -160,7 +160,7 @@ class Blacklist(SevenTVBase):
         --------
         .. twitch-chat::
 
-           Tina: !7tv blacklist settings
+           Alice: !7tv blacklist settings
            IrenesBot: duration=7 days • remove_only=False FeelsDankMan
            Irene_Adler__: !7tv blacklist settings --days 3
            IrenesBot: Changed duration to 3 days FeelsDankMan
