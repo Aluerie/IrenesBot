@@ -485,7 +485,7 @@ class Lookup(Component):
         """
         query = language.strip().lower()
         if query in {"", "link"}:
-            url = docs.command_url(self.translate) or docs.DOCS_URL
+            url = docs.command_url(self.languages) or docs.DOCS_URL
             hint = ' Look one up with "!languages <name or code>".' if not query else ""
             await ctx.send(f"{const.Stv.ApuBritish} Languages for !translate: {url}{hint}")
             return
@@ -526,10 +526,7 @@ class Lookup(Component):
             The languages (for both ``--to`` and ``--from``) can be given as a 2-letter code
             (some languages use 3 letters though), e.g. ``fr`` for French, ``de`` for German,
             or as an English name, e.g. ``french``.
-            You can look them up with the ``!languages`` command or in the table below.
-
-            .. language-table::
-               :columns: 4
+            You can look them up with the ``!languages`` command or in the list of all languages under it.
 
         Examples
         --------

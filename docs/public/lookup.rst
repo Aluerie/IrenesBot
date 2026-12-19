@@ -13,7 +13,6 @@ Translate, and look things up on the internet: dictionaries, Wikipedia, weather,
 .. dropdown:: 🌍 All languages ``!translate`` supports
 
    .. language-table::
-      :columns: 4
 
 .. autochatcommand:: ext.public.lookup.Lookup.define
 
