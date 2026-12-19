@@ -793,10 +793,14 @@ class MMRBot(Component):
 
         # `gather` instead of `TaskGroup`, so `RespondWithError` is raised as is, not wrapped into an ExceptionGroup
         users = await asyncio.gather(*(self.local_api.get_steam_user(member_id) for member_id in member_ids))
-        party_members = [
-            f"{user.name} ({notables[member_id]})" if member_id in notables else user.name
-            for member_id, user in zip(member_ids, users, strict=True)
-        ]
+        party_members = []
+        for member_id, user in zip(member_ids, users, strict=True):
+            nickname = notables.get(member_id)
+            # some put the nickname into the Steam name already, i.e. "モンキー (Monke)"
+            if nickname is None or nickname.casefold() in user.name.casefold():
+                party_members.append(user.name)
+            else:
+                party_members.append(f"{user.name} ({nickname})")
         await ctx.send(" \N{BULLET} ".join(party_members))
 
     # --- WIN / LOSS ---------------------------------------------------------------------------------------------------
