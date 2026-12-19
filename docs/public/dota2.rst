@@ -23,15 +23,18 @@ A few things to know:
 
 
 🫂 How to connect with the bot's Steam account
-###############################################
+##############################################
 
 1. Use ``!steam-invite <your_steam_id>`` command in your stream's channel,
    where ``<your_steam_id>`` can be either steam_id32 (so called friend_id) or steam_id64.
-2. The bot will start waiting for you to send a Steam friend request.
-   So add :iconify:`bi:steam` `bot's steam account <https://steamcommunity.com/id/irenesbot>`_ to friends.
-   If you somehow don't manage to send a friend request within 10 minutes of using ``!steam-invite`` command then
-   you will need to start over. The bot automatically rejects all other friend invites.
-3. Check if the bot accepted your friend request, just in case.
+2. Add :iconify:`bi:steam` `bot's steam account <https://steamcommunity.com/id/irenesbot>`_ to friends.
+   The order doesn't matter: send the friend request before or within an hour after ``!steam-invite``.
+   The bot accepts it only from the account you named, so nobody else can link their account to your channel.
+   If you don't make it within the hour, just use ``!steam-invite`` again.
+3. The bot replies in chat once it has accepted the request.
+
+Already Steam friends with the bot, e.g. to link the account to another channel?
+Use ``!steam-invite`` and then send the bot any Steam chat message from that account within an hour.
 
 .. caution::
 
@@ -45,7 +48,7 @@ The commands are in the table below and after it.
 
 
 📚 Dota 2 Commands table
-##########################
+########################
 
 The command list is pretty much a homage to :iconify:`logos:twitch` `@9kmmrbot <https://twitch.tv/9kmmrbot>`_.
 The commands below work exactly in the same fashion as :iconify:`logos:twitch` `@9kmmrbot <https://twitch.tv/9kmmrbot>`_ worked long ago.

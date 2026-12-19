@@ -879,7 +879,10 @@ class MMRBot(Component):
     @commands.is_broadcaster()
     @commands.command(name="steam-invite")
     async def steam_invite(self, ctx: Context, friend_id: int) -> None:
-        """Accept steam invite.
+        """Link your Steam account to the channel.
+
+        Then send the bot a friend request from that account within an hour, or before: the order doesn't matter.
+        If you're Steam friends already, send the bot any Steam chat message instead.
 
         Parameters
         ----------
@@ -888,12 +891,19 @@ class MMRBot(Component):
             Please send it in steam_32ID format (e.g. for my bot it's 1807243552).
             steam_64ID format (e.g. 76561199767509280) should also work.
         """
-        steam_user = await self.local_api.post_accept_invite(friend_id, ctx.broadcaster.id)
-        bot_profile_link = f"steamcommunity.com/id/{'irenestest' if self.bot.test else 'irenesbot'}"
-        await ctx.send(
-            f"Waiting 10 minutes for a friend request from {steam_user.name} ({steam_user.id}) "
-            f"Please, add me asap {bot_profile_link}"
-        )
+        link = await self.local_api.post_accept_invite(friend_id, ctx.broadcaster.id)
+        account = f"{link.name} ({link.id})"
+        match link.status:
+            case local.LinkStatus.Waiting:
+                bot_profile_link = f"steamcommunity.com/id/{'irenestest' if self.bot.test else 'irenesbot'}"
+                content = f"Waiting an hour for a friend request from {account}: add me {bot_profile_link}"
+            case local.LinkStatus.Accepted:
+                content = f"Accepted the friend request from {account}, you're all set!"
+            case local.LinkStatus.MessageMe:
+                content = f"We're Steam friends already: send me any Steam chat message from {account} within an hour"
+            case local.LinkStatus.Linked:
+                content = f"{account} is linked to this channel already, you're all set!"
+        await ctx.send(content)
 
 
 async def setup(bot: Bot) -> None:
