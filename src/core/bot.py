@@ -612,6 +612,7 @@ class Bot(BotBase, commands.AutoBot):
         """Event that is dispatched when the `Client` is ready and has completed login."""
         logger.info("{} is ready as @{} (id={})", self.__class__.__name__, self.user.display_name, self.bot_id)
         runtime.notify_ready()
+        await self.announce_ready()
 
         if not hasattr(self, "launch_time"):
             # who knows maybe it triggers many times like `discord.py`
