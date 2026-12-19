@@ -13,6 +13,7 @@ from typing import TYPE_CHECKING, Any, override
 import discord
 import twitchio
 from loguru import logger
+from rapidfuzz import fuzz, process
 from starlette.responses import PlainTextResponse
 from twitchio import eventsub
 from twitchio.ext import commands
@@ -20,7 +21,7 @@ from twitchio.web import StarletteAdapter
 
 import ext
 from config import env
-from shared import clock, errors, fmt, fuzzy, globs, runtime
+from shared import clock, errors, fmt, globs, runtime
 from shared.apis import stv
 from shared.concepts import BotBase, LogNotifier
 from shared.models import db_row
@@ -226,9 +227,8 @@ class Bot(BotBase, commands.AutoBot):
         With ``group``, look among its subcommands instead, e.g. ``list`` for ``!remind lsit``.
         """
         choices = list(group.commands if group is not None else self.commands)
-        match = fuzzy.extract_one(
-            name.lower(), choices, scorer=fuzzy.ratio, score_cutoff=self.COMMAND_SUGGESTION_CUTOFF
-        )
+        cutoff = self.COMMAND_SUGGESTION_CUTOFF
+        match = process.extractOne(name.lower(), choices, scorer=fuzz.ratio, score_cutoff=cutoff)
         return match[0] if match else None
 
     SOMETHING_WENT_WRONG_MESSAGE = (

@@ -25,6 +25,7 @@ dependencies = [
     "discord-py[speed]",
     "loguru>=0.8.0",
     "pydantic-settings",
+    "rapidfuzz>=4.0.1",
     "seven-tv-events",
     "shared-bot-utilities",
     "steamio",

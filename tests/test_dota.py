@@ -3,7 +3,8 @@
 """Test Dota 2 features."""
 
 import pytest
-from src.ext.public.mmrbot import extract_player_slot, fmt_game_time, fmt_lead
+from src.ext.public.mmrbot.converter import extract_player_slot
+from src.ext.public.mmrbot.live import fmt_game_time, fmt_lead
 from steam.ext import dota2
 
 from shared import errors
@@ -48,21 +49,27 @@ MATCH_1_HEROES = [
 )
 def test_fuzzy_extract_hero_index(argument: str, expected_index: int) -> None:
     """Test whether `extract_player_slot` function returns expected values."""
-    assert extract_player_slot(argument, [h.name for h in MATCH_1_HEROES]) == expected_index
+    assert extract_player_slot(argument, MATCH_1_HEROES) == expected_index
+
+
+def test_fuzzy_extract_color_not_in_match() -> None:
+    """Test that a color of a slot past the players in the match gets named in the error."""
+    with pytest.raises(errors.RespondWithError, match="There is no brown player"):
+        extract_player_slot("brown", MATCH_1_HEROES[:5])
 
 
 @pytest.mark.parametrize("argument", ["Xasthurize", "asdfgh", "kekw", "lol", "hello"])
 def test_fuzzy_extract_rejects_gibberish(argument: str) -> None:
     """Test that words resembling no hero, i.e. a chatter's nickname, don't match some random hero."""
     with pytest.raises(errors.RespondWithError, match="didn't understand"):
-        extract_player_slot(argument, [h.name for h in MATCH_1_HEROES])
+        extract_player_slot(argument, MATCH_1_HEROES)
 
 
 @pytest.mark.parametrize(("argument", "error"), [("puge", "Pudge is not in this match"), ("bex", "Bex & Bogg is not")])
 def test_fuzzy_extract_hero_not_in_match(argument: str, error: str) -> None:
     """Test that a hero outside of the match gets named in the error."""
     with pytest.raises(errors.RespondWithError, match=error):
-        extract_player_slot(argument, [h.name for h in MATCH_1_HEROES])
+        extract_player_slot(argument, MATCH_1_HEROES)
 
 
 @pytest.mark.parametrize(
