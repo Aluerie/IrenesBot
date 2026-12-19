@@ -1555,7 +1555,7 @@ wheels = [
 [[package]]
 name = "seven-tv-events"
 version = "0.1.0"
-source = { git = "https://github.com/Aluerie/seven-tv-events?rev=main#2f43012de9a23348a6a151c0005581c27949d241" }
+source = { git = "https://github.com/Aluerie/seven-tv-events?rev=main#806e8ed2249ce7a581c9831eb5003a50afea9df1" }
 dependencies = [
     { name = "aiohttp" },
 ]
@@ -1839,7 +1839,7 @@ wheels = [
 [[package]]
 name = "steamio"
 version = "1.3.0+fork.1"
-source = { git = "https://github.com/Aluerie/steam.py?rev=main#86a3b38f4800db162fb38b2f668a90795fa7527e" }
+source = { git = "https://github.com/Aluerie/steam.py?rev=main#670c36292ae7d0e642af3c1d782dbce87528e8c2" }
 dependencies = [
     { name = "aiohttp" },
     { name = "beautifulsoup4" },
