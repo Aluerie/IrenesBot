@@ -165,7 +165,6 @@ class Bot(BotBase, commands.AutoBot):
             dev_ping=dev_ping,
             error_webhook_url=env.WEBHOOK_ERRORS,
             spam_webhook_url=env.WEBHOOK_SPAM,
-            notification_webhook_url=env.WEBHOOK_NOTIFICATIONS,
         )
         super(commands.AutoBot, self).__init__(
             client_id=client_id,
@@ -182,7 +181,7 @@ class Bot(BotBase, commands.AutoBot):
         # the scheduler starts running jobs in `setup_hook`.
         self.scheduler: Scheduler = Scheduler(pool, on_error=self.on_scheduler_error)
         self.log_notifier: LogNotifier = LogNotifier(self)
-        """Sends warnings and logged errors to the notifications channel, once `setup_hook` starts it."""
+        """Sends warnings and logged errors to the errors channel, once `setup_hook` starts it."""
         self.timezones: ChatterTimezones = ChatterTimezones(pool)
         """Timezones that chatters saved with ``!timezone``."""
 
