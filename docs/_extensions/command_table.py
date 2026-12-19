@@ -52,17 +52,30 @@ def _modules(name: str) -> list[ModuleType]:
     return [module, *(importlib.import_module(f"{name}.{submodule}") for submodule in submodules)]
 
 
+def _component_classes(name: str) -> list[type[commands.Component]]:
+    """List the component classes of module ``name`` in the order their commands should be listed.
+
+    A package's main component comes first with its mixins in its MRO order, e.g. ``MMRBot(LiveMatch, History, ...)``:
+    the mixins' modules would only give the alphabetical order. Then the classes in the order they are defined.
+    """
+    modules = _modules(name)
+    defined = [
+        obj
+        for module in modules
+        for obj in vars(module).values()
+        if isinstance(obj, type) and issubclass(obj, commands.Component) and obj.__module__ == module.__name__
+    ]
+    ordered = [cls for main in defined if main.__module__ == name for cls in main.__mro__]
+    return [cls for cls in dict.fromkeys([*ordered, *defined]) if cls in defined and not issubclass(cls, DevComponent)]
+
+
 def collect_commands(name: str) -> list[commands.Command[Any, Any]]:
     """Collect the public chat commands of the components in module ``name``, in the order they are defined."""
     found: dict[str, commands.Command[Any, Any]] = {}
-    for module in _modules(name):
-        for obj in vars(module).values():
-            is_component = isinstance(obj, type) and issubclass(obj, commands.Component)
-            if not is_component or issubclass(obj, DevComponent) or obj.__module__ != module.__name__:
-                continue
-            for attr in vars(obj).values():
-                if isinstance(attr, commands.Command) and not HIDDEN_GUARDS.intersection(guard_names(attr)):
-                    found.setdefault(attr.qualified_name, attr)
+    for cls in _component_classes(name):
+        for attr in vars(cls).values():
+            if isinstance(attr, commands.Command) and not HIDDEN_GUARDS.intersection(guard_names(attr)):
+                found.setdefault(attr.qualified_name, attr)
     return list(found.values())
 
 
