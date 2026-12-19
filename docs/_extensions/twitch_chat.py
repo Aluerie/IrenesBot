@@ -45,7 +45,7 @@ def _badge(title: str, url: str) -> str:
 
 
 KNOWN_CHATTERS: Final = {
-    "irene_adler__": Chatter("Irene_Adler__", "#8a5cf5", _badge(*BROADCASTER)),
+    "irene_adler__": Chatter("Irene_Adler__", "#9678b6", _badge(*BROADCASTER)),
     "irenesbot": Chatter("IrenesBot", "#a970ff", _badge(*MODERATOR) + _badge(*CHAT_BOT)),
 }
 # Twitch's default name colors, for chatters without a color of their own.
