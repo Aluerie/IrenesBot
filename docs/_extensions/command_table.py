@@ -144,7 +144,7 @@ class CommandTable(SphinxDirective):
 
         lines = [
             ".. list-table::",
-            "   :widths: 3 5 6",
+            "   :widths: 2 4 5",
             "   :header-rows: 1",
             "   :class: command-table",
             "",

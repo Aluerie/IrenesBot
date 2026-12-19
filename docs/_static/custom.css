@@ -1,11 +1,6 @@
-.sy-rside-inner {
-    /* overflow-x: visible; */
-    /* overflow-y: scroll; */
-    /* Give more space for autodoc function names 
-    
-    Not sure if it's the best solution, but simply allow overflow-x to be visible didn't work.
-    */
-    width: calc(100% + 10rem);
+/* Every page a bit wider than the theme's 90rem, the same on every page, so the "All commands" tables have room. */
+.sy-container {
+    max-width: 100rem;
 }
 
 
@@ -70,15 +65,6 @@ div.sd-container-fluid.sd-sphinx-override.sd-mb-4.sd-p-0.surface.docutils>div>di
     opacity: 0.75;
 }
 
-/* The "All commands" tables have an examples column, so let pages with them use more of a wide screen. */
-body:has(.command-table) .sy-container {
-    max-width: 120rem;
-}
-
-body:has(.command-table) .sy-main .max-w-6xl {
-    max-width: none;
-}
-
 /* Start every cell at the top, so a short description stays next to the start of a long example. */
 .yue .command-table tbody td {
     vertical-align: top;
@@ -88,9 +74,4 @@ body:has(.command-table) .sy-main .max-w-6xl {
 .yue .command-table .twitch-chat {
     max-width: none;
     margin: 0;
-}
-
-/* Those wide pages reach the screen's edge, so the right sidebar can't stick out past its column as it does above. */
-body:has(.command-table) .sy-rside-inner {
-    width: auto;
 }
