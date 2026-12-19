@@ -15,6 +15,7 @@ if TYPE_CHECKING:
 
 __all__ = (
     "USER_AGENT",
+    "chat_link",
     "find_place",
     "get_json",
     "pick_place",
@@ -26,6 +27,11 @@ TIMEOUT: Final = aiohttp.ClientTimeout(total=15)
 TOO_MANY_REQUESTS: Final = 429
 SERVER_ERRORS: Final = 500
 GEOCODING_URL: Final = "https://geocoding-api.open-meteo.com/v1/search"
+
+
+def chat_link(url: str) -> str:
+    """Shorten a link for a chat message: Twitch chat makes "speedrun.com/..." clickable without "https://www."."""
+    return url.removeprefix("https://").removeprefix("http://").removeprefix("www.")
 
 
 async def get_json(

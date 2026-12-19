@@ -114,6 +114,18 @@ def test_pick_place_finds_nothing() -> None:
     assert web.pick_place([], "") is None
 
 
+@pytest.mark.parametrize(
+    ("url", "link"),
+    [
+        ("https://www.speedrun.com/silksong/runs/zxr5wj5z", "speedrun.com/silksong/runs/zxr5wj5z"),
+        ("https://en.wikipedia.org/wiki/Hornet", "en.wikipedia.org/wiki/Hornet"),
+        ("http://example.com", "example.com"),
+    ],
+)
+def test_chat_link(url: str, link: str) -> None:
+    assert web.chat_link(url) == link
+
+
 def test_sort_by_votes() -> None:
     entries = [
         {"word": "meh", "thumbs_up": 10, "thumbs_down": 9},

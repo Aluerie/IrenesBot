@@ -143,7 +143,7 @@ def describe_run(title: str, category: speedrun.Category, run: speedrun.Run, kin
     runners = fmt.human_join(run.players or ["?"], final="and")
     return (
         f"🏃 {title}: {run.time} by {runners}"
-        f" ({', '.join(detail for detail in details if detail)}) {run.weblink.removeprefix('https://')}"
+        f" ({', '.join(detail for detail in details if detail)}) {web.chat_link(run.weblink)}"
     )
 
 
@@ -184,15 +184,18 @@ class Lookup(Component):
         --------
         .. twitch-chat::
 
-           AliceChatter: !wr Celeste
-           IrenesBot: 🏃 Celeste - Any%: 24:44.083 by secureaccount (WR, PC, 2 months ago)
-              www.speedrun.com/celeste/runs/z54n5v5m
-           ChloeChatter: !wr sm64 -c 16 star
-           IrenesBot: 🏃 Super Mario 64 - 16 Star (N64): 14:32.870 by Suigi (WR, Nintendo 64, 5 months ago)
-              www.speedrun.com/sm64/runs/y243465z
-           AliceChatter: !wr Celeste --runner secureaccount
-           IrenesBot: 🏃 Celeste - Any%: 24:44.083 by secureaccount (PB, 1st place, 2 months ago)
-              www.speedrun.com/celeste/runs/z54n5v5m
+           AliceChatter: !wr Silksong
+           IrenesBot: 🏃 Hollow Knight: Silksong - Any% (No Major Glitches, Cloakless): 47:52 by LoLNebula
+              (WR, PC, 2 months ago) speedrun.com/silksong/runs/zxr5wj5z
+           ChloeChatter: !wr Silksong -c true ending
+           IrenesBot: 🏃 Hollow Knight: Silksong - True Ending (No Major Glitches): 2:38:18 by LaneOrLaine
+              (WR, PC, 1 week ago) speedrun.com/silksong/runs/zg5k1ody
+           AliceChatter: !wr Silksong -c true ending --runner LoLNebula
+           IrenesBot: 🏃 Hollow Knight: Silksong - True Ending (No Major Glitches): 2:55:59 by LoLNebula
+              (PB, 13th place, 11 months ago) speedrun.com/silksong/runs/y2rkkpwm
+           CharlotteChatter: !wr Hollow Knight -c 112 apb
+           IrenesBot: 🏃 Hollow Knight - 112% APB (No Major Glitches): 2:48:27 by ScottyBVB
+              (WR, PC, 1 month ago) speedrun.com/hollowknight/runs/znnwqk8z
         """
         name = flags.game.strip()
         game = await self.speedrun.find_game(name)
@@ -232,7 +235,7 @@ class Lookup(Component):
         if not runs:
             labels = category.labels({**category.default_values(), **named})
             title += f" ({', '.join(labels)})" if labels else ""
-            await ctx.send(f"🏃 {title} has no runs yet. {weblink.removeprefix('https://')}")
+            await ctx.send(f"🏃 {title} has no runs yet. {web.chat_link(weblink)}")
             return
         kind = "WR" if len(runs) == 1 else f"WR, tied with {fmt.plural(len(runs) - 1):other run}"
         await ctx.send(describe_run(title, category, runs[0], kind))
@@ -408,7 +411,7 @@ class Lookup(Component):
 
         page = pages[0]
         # Unquoted, links with accents stay readable and short: "en.wikipedia.org/wiki/Pokémon".
-        link = urllib.parse.unquote(page["fullurl"]).removeprefix("https://")
+        link = web.chat_link(urllib.parse.unquote(page["fullurl"]))
         if "disambiguation" in page.get("pageprops", {}):
             await ctx.send(f'📚 "{page["title"]}" can mean several things, see {link}')
             return

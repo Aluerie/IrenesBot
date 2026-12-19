@@ -1,0 +1,22 @@
+# 🐬 IreBot
+
+Irene's multipurpose Twitch bot (`@IrenesBot`), built on TwitchIO. Code is in `src/`, docs (Sphinx) in `docs/`.
+It installs `Shared-Bot-Utilities` from the sibling folder `../Shared-Bot-Utilities` (the `shared` package).
+
+## 🛠️ Commands
+
+- `make check` runs ruff and ty, `make tests` runs pytest, `make ci` runs all three. Run `make ci` before committing.
+- `make docs` builds the docs, `make chat-emotes` refreshes the emotes that the docs' chat examples draw.
+- `make help` lists the rest (running the bot, VPS status and logs).
+
+## 💬 Chat messages
+
+- Links in chat messages go without `https://` and `www.`: Twitch chat makes `speedrun.com/...` clickable on
+  its own, and the prefixes waste the 500-character limit. Pass every link through `utils.web.chat_link()`
+  before sending it, and write it the same way in docs examples.
+- Command docstring summaries start with an emoji and an imperative verb ("Show ..." for answers, the action itself
+  for changes), and name people as chat does ("you", "the streamer"), not "broadcaster" or "user".
+- A command's chat example lives in the `Examples` section of its docstring, as a `.. twitch-chat::` block.
+  Cast, badges and line wrapping are in [docs/_notes.md](docs/_notes.md).
+- Examples of answers from web APIs (speedrun.com, Wikipedia, weather...) use real output: run the bot's own code
+  to get it instead of making it up.
