@@ -236,3 +236,30 @@ section:has(> .literal-block-wrapper .command-syntax)> :is(h2, h3, h4) {
     background-color: currentColor;
     mask: url("images/7tv.svg") center / contain no-repeat;
 }
+
+/* "Back to top" in the bottom-right corner, where people look for it, instead of the theme's bottom-centre pill
+   floating over the text. */
+.back-to-top {
+    left: auto;
+    right: 1.5rem;
+    bottom: 1.5rem;
+    transform: none;
+}
+
+/* The `!translate` languages (`.. language-table::`): as many columns as fit, so it suits any width. */
+ul.translate-languages {
+    columns: 12rem;
+    column-gap: 2rem;
+    padding-left: 0;
+    list-style: none;
+}
+
+ul.translate-languages > li {
+    break-inside: avoid;
+    margin: 0;
+}
+
+ul.translate-languages code {
+    display: inline-block;
+    min-width: 3.5rem;
+}
