@@ -692,6 +692,7 @@ dev = [
     { name = "prek" },
     { name = "pytest" },
     { name = "pytest-asyncio" },
+    { name = "rstformat" },
     { name = "ruff" },
     { name = "ty" },
 ]
@@ -712,6 +713,7 @@ test = [
 ]
 type-lint = [
     { name = "asyncpg-stubs" },
+    { name = "rstformat" },
     { name = "ruff" },
     { name = "ty" },
 ]
@@ -741,6 +743,7 @@ dev = [
     { name = "prek" },
     { name = "pytest" },
     { name = "pytest-asyncio" },
+    { name = "rstformat" },
     { name = "ruff" },
     { name = "ty" },
 ]
@@ -761,6 +764,7 @@ test = [
 ]
 type-lint = [
     { name = "asyncpg-stubs" },
+    { name = "rstformat" },
     { name = "ruff" },
     { name = "ty" },
 ]
@@ -1463,6 +1467,15 @@ source = { registry = "https://pypi.org/simple" }
 sdist = { url = "https://files.pythonhosted.org/packages/ae/f9/41dc953bbeb056c17d5f7a519f50fdf010bd0553be2d630bc69d1e022703/roman_numerals-4.1.0.tar.gz", hash = "sha256:1af8b147eb1405d5839e78aeb93131690495fe9da5c91856cb33ad55a7f1e5b2", size = 9077, upload-time = "2025-12-17T18:25:34.381Z" }
 wheels = [
     { url = "https://files.pythonhosted.org/packages/04/54/6f679c435d28e0a568d8e8a7c0a93a09010818634c3c3907fc98d8983770/roman_numerals-4.1.0-py3-none-any.whl", hash = "sha256:647ba99caddc2cc1e55a51e4360689115551bf4476d90e8162cf8c345fe233c7", size = 7676, upload-time = "2025-12-17T18:25:33.098Z" },
+]
+
+[[package]]
+name = "rstformat"
+version = "0.1.1"
+source = { registry = "https://pypi.org/simple" }
+sdist = { url = "https://files.pythonhosted.org/packages/2d/ef/727731c0ef1b3fb128402002d36d12e04d7ee0264a5229f03a76a8145258/rstformat-0.1.1.tar.gz", hash = "sha256:b828a48252977da1525139efec7e762cfff6b24b773e80618efb63798f01834e", size = 46274, upload-time = "2026-11-21T21:35:11.255Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/69/15/27876018f5448607bc712bc14b57aabfe193883a619f9ff21175de325b45/rstformat-0.1.1-py3-none-any.whl", hash = "sha256:72e582cf2c8765da4a3e42f7d585174f03d8305d2073b14ac10ce0e67ceec317", size = 10480, upload-time = "2026-11-21T21:35:10.564Z" },
 ]
 
 [[package]]

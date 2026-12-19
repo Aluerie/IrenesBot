@@ -42,7 +42,7 @@ seven-tv-events = { git = "https://github.com/Aluerie/seven-tv-events", rev = "m
 
 [dependency-groups]
 dev = [{ include-group = "type_lint" }, { include-group = "test" }, "prek"]
-type_lint = ["asyncpg-stubs", "ruff", "ty"]
+type_lint = ["asyncpg-stubs", "rstformat", "ruff", "ty"]
 test = ["pytest", "pytest-asyncio"]
 docs = [
     "numpydoc",
