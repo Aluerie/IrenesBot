@@ -86,10 +86,9 @@ The commands below work exactly in the same fashion as :iconify:`logos:twitch` `
 
         Live Match Player Stats
       - !stats !items !kda
-      - Fetch live stats and items for a player in the current match (2 minutes delay).
-
-        Note, you need to provide an argument for the command such as hero name, hero alias, player slot or player color.
-        E.g. "!stats pa", "!stats blue", "!stats mireska", "!stats Templar Assassin".
+      - Fetch live stats and items for a player in the current match (2 minutes delay), the streamer's by default.
+        Add a hero name, hero alias, player slot or player color for somebody else,
+        e.g. "!stats pa", "!stats blue", "!stats mireska", "!stats Templar Assassin".
       - .. twitch-chat::
 
            Irene_Adler__: !stats ta
@@ -120,8 +119,8 @@ The commands below work exactly in the same fashion as :iconify:`logos:twitch` `
 
         Player Stats Profiles
       - !profile !player
-      - Show link to stats profile for a player.
-        Similarly to above, you need to provide an argument for the command such as hero name, alias; player slot or color.
+      - Show link to stats profile for a player, the streamer's by default.
+        Similarly to above, add a hero name, alias, player slot or color for somebody else, e.g. "!profile pa".
       - .. twitch-chat::
 
            Irene_Adler__: !profile ta

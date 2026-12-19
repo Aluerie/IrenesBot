@@ -287,7 +287,11 @@ class MatchPlayer:
 
 
 class PlayerConverter(commands.Converter[MatchPlayer]):
-    """Find the player of the streamer's live match a chatter means: "!stats pa", "!stats 7", "!stats blue"."""
+    """Find the player of the streamer's live match a chatter means: "!stats pa", "!stats 7", "!stats blue".
+
+    twitchio doesn't run converters for a left-out optional argument: commands get the streamer with
+    `MMRBotBase.get_match_player` then.
+    """
 
     @override
     async def convert(self, ctx: Context, argument: str) -> MatchPlayer:  # ty: ignore[invalid-method-override]

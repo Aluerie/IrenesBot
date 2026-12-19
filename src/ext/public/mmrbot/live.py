@@ -128,18 +128,23 @@ class LiveMatch(MMRBotBase):
                 content = SEPARATOR.join(response_parts)
         await self.send_with_tag(ctx, match, content)
 
+    async def player_or_streamer(self, ctx: Context, target: MatchPlayer | None) -> MatchPlayer:
+        """Get the player a chatter named, or the streamer if they left the argument out."""
+        return target or await self.get_match_player(ctx.broadcaster.id, None)
+
     @commands.command(aliases=["player"])
     async def profile(
-        self, ctx: Context, *, player_slot_color_or_hero_name: Annotated[MatchPlayer, PlayerConverter]
+        self, ctx: Context, *, player_slot_color_or_hero_name: Annotated[MatchPlayer, PlayerConverter] | None = None
     ) -> None:
-        """Get a link to player stats profile.
+        """Get a link to player stats profile, the streamer's by default.
 
         Parameters
         ----------
         player_slot_color_or_hero_name
-            A hero name, hero alias, player slot or colour.
+            A hero name, hero alias, player slot or colour. The streamer if left out.
         """
-        match, player = player_slot_color_or_hero_name.match, player_slot_color_or_hero_name.player
+        target = await self.player_or_streamer(ctx, player_slot_color_or_hero_name)
+        match, player = target.match, target.player
         if player.id in ANONYMOUS_ACCOUNT_IDS:
             content = f"{player.identifier} has a hidden profile."
         else:
@@ -171,16 +176,17 @@ class LiveMatch(MMRBotBase):
 
     @commands.command(aliases=["items", "kda"])
     async def stats(
-        self, ctx: Context, *, player_slot_color_or_hero_name: Annotated[MatchPlayer, PlayerConverter]
+        self, ctx: Context, *, player_slot_color_or_hero_name: Annotated[MatchPlayer, PlayerConverter] | None = None
     ) -> None:
-        """Fetch items and some profile data about a certain player in the game.
+        """Fetch items and some profile data about a player in the game, the streamer by default.
 
         Parameters
         ----------
         player_slot_color_or_hero_name
-            A hero name, hero alias, player slot or colour.
+            A hero name, hero alias, player slot or colour. The streamer if left out.
         """
-        match, player = player_slot_color_or_hero_name.match, player_slot_color_or_hero_name.player
+        target = await self.player_or_streamer(ctx, player_slot_color_or_hero_name)
+        match, player = target.match, target.player
         stats = await self.get_real_time_stats(match)
         api_player = self.find_stats_player(stats, player)
 
@@ -200,20 +206,10 @@ class LiveMatch(MMRBotBase):
         ))
         await self.send_with_tag(ctx, match, content, delayed=True)
 
-    @stats.error
-    @profile.error
-    async def stats_error(self, payload: commands.CommandErrorPayload) -> None:
-        """Error for !stats argument."""
-        if isinstance(payload.exception, commands.MissingRequiredArgument):
-            await payload.context.send(
-                "You need to provide a hero name (i.e. VengefulSpirit , PA, Mireska, etc) or "
-                "player slot (i.e. 9, DarkGreen )"
-            )
-        else:
-            raise payload.exception
-
     @commands.command()
-    async def gpm(self, ctx: Context, *, player_slot_color_or_hero_name: str | None = None) -> None:
+    async def gpm(
+        self, ctx: Context, *, player_slot_color_or_hero_name: Annotated[MatchPlayer, PlayerConverter] | None = None
+    ) -> None:
         """Show a player's gold per minute, the streamer's by default.
 
         Steam only tells the net worth, so it's the net worth per minute: it leaves out the gold spent on consumables
@@ -222,24 +218,10 @@ class LiveMatch(MMRBotBase):
         Parameters
         ----------
         player_slot_color_or_hero_name
-            A hero name, hero alias, player slot or colour. The streamer's hero if left out.
+            A hero name, hero alias, player slot or colour. The streamer if left out.
         """
-        # not `PlayerConverter | None`: twitchio swallows the errors of converters in a union
-        if player_slot_color_or_hero_name is not None:
-            target = await self.get_match_player(ctx.broadcaster.id, player_slot_color_or_hero_name)
-            match, player = target.match, target.player
-        else:
-            match = await self.get_live_match(ctx.broadcaster.id)
-            if not match.players:
-                msg = "No player data yet."
-                raise errors.RespondWithError(msg)
-            friend_id = await self.get_friend_id(ctx.broadcaster.id)
-            found = next((p for p in match.players if p.id == friend_id), None)
-            if found is None:
-                msg = 'The streamer is spectating: say whose GPM, i.e. "!gpm PA".'
-                raise errors.RespondWithError(msg)
-            player = found
-
+        target = await self.player_or_streamer(ctx, player_slot_color_or_hero_name)
+        match, player = target.match, target.player
         stats = await self.get_real_time_stats(match)
         if stats.game_time <= 0:
             await self.send_with_tag(ctx, match, "The game hasn't started yet: no GPM before the horn.", delayed=True)

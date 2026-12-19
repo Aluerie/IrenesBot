@@ -72,16 +72,28 @@ class MMRBotBase(Component):
             raise errors.RespondWithError(msg)
         return live_match
 
-    async def get_match_player(self, broadcaster_id: str, argument: str) -> MatchPlayer:
+    async def get_match_player(self, broadcaster_id: str, argument: str | None) -> MatchPlayer:
         """Find the player of broadcaster's active match a chatter means, see `extract_player_slot`.
 
-        `PlayerConverter` does this for command arguments, this is for when the argument is optional.
+        Parameters
+        ----------
+        broadcaster_id
+            The channel the command is used in.
+        argument
+            What the chatter has typed, or ``None`` for the streamer themselves.
         """
         match = await self.get_live_match(broadcaster_id)
         if not match.players:
             msg = "No player data yet."
             raise errors.RespondWithError(msg)
-        slot = extract_player_slot(argument, [player.hero for player in match.players])
+        if argument is not None:
+            slot = extract_player_slot(argument, [player.hero for player in match.players])
+        else:
+            friend_id = await self.get_friend_id(broadcaster_id)
+            slot = next((slot for slot, player in enumerate(match.players) if player.id == friend_id), None)
+            if slot is None:
+                msg = 'The streamer is spectating: name the player, i.e. "PA", "7" or "blue".'
+                raise errors.RespondWithError(msg)
         return MatchPlayer(match, slot, match.players[slot])
 
     async def send_with_tag(
