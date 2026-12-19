@@ -93,8 +93,8 @@ class Meta(Component):
         --------
         .. twitch-chat::
 
-           Dmitri: !hi
-           IrenesBot: hello Hello, @Dmitri!
+           Theo: !hi
+           IrenesBot: hello Hello, @Theo!
         """
         await ctx.send(f"{const.Stv.hello} Hello, {ctx.chatter.mention}!")
 
@@ -156,7 +156,7 @@ class Meta(Component):
 
            Fatima: !source
            IrenesBot: github.com/Aluerie/IreBot
-           Sven: !source remind list
+           Jasper: !source remind list
            IrenesBot: github.com/Aluerie/IreBot/blob/main/src/ext/public/reminders.py#L207-L229
         """
         if not command.strip():
@@ -179,7 +179,7 @@ class Meta(Component):
         --------
         .. twitch-chat::
 
-           Olga: !id @Irene_Adler__
+           Rosa: !id @Irene_Adler__
            IrenesBot: Twitch ID for @Irene_Adler__: 180499648 donkDetective
         """
         who = user or ctx.chatter

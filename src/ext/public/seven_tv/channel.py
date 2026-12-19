@@ -225,7 +225,7 @@ class ChannelSetup(SevenTVBase):
         --------
         .. twitch-chat::
 
-           Lena: !7tv settings allow-common-words
+           Iris: !7tv settings allow-common-words
            IrenesBot: Common words are not allowed for 7tv emote aliases in this stream FeelsDankMan
            Irene_Adler__: !7tv settings allow-common-words yes
            IrenesBot: Changed allow-common-words setting to 'True' FeelsDankMan

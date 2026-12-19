@@ -91,7 +91,7 @@ class Fun(Component):
         --------
         .. twitch-chat::
 
-           Lena: !rps rock
+           Iris: !rps rock
            IrenesBot: 🪨 vs ✂️ — you win! 🎉
            Noah: !rps s
            IrenesBot: ✂️ vs 🪨 — I win! 😎

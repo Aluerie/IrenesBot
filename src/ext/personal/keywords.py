@@ -104,7 +104,7 @@ class Keywords(PersonalComponent):
         --------
         .. twitch-chat::
 
-           Olga: !erms
+           Rosa: !erms
            IrenesBot: 1337 Erm in chat.
         """
         await ctx.send(f"{await self.fetch_erm_count()} {const.Stv.Erm} in chat.")

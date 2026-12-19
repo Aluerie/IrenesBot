@@ -73,7 +73,7 @@ class Socials(PersonalComponent):
         --------
         .. twitch-chat::
 
-           Lena: !followage
+           Iris: !followage
            IrenesBot: Just click your name 4Head
         """
         # just a small joke to teach people

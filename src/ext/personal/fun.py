@@ -78,8 +78,8 @@ class ChannelFun(PersonalComponent):
         --------
         .. twitch-chat::
 
-           Dmitri: !love @Priya
-           IrenesBot: 73% love between @Dmitri and @Priya widepeepoHappyRightHeart
+           Theo: !love @Priya
+           IrenesBot: 73% love between @Theo and @Priya widepeepoHappyRightHeart
            Priya: !love @Irene_Adler__
            IrenesBot: The @Priya's love for our beloved Irene transcends all
         """
@@ -243,8 +243,8 @@ class ChannelFun(PersonalComponent):
         --------
         .. twitch-chat::
 
-           Sven: !vanish
-           @system Sven has been timed out for 1 second.
+           Jasper: !vanish
+           @system Jasper has been timed out for 1 second.
         """
         if ctx.chatter.moderator:
             if "seppuku" in ctx.message.text:
