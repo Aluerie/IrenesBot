@@ -108,10 +108,10 @@ class Tools(Component):
 
         Examples
         --------
-        * ``!clip``
-        * ``!clip what a play``
-        * ``!clip what a play --duration 15``
-        * ``!clip what a play -d 15``
+        .. twitch-chat::
+
+           Tina: !clip what a play -d 15
+           IrenesBot: clips.twitch.tv/AwkwardHelplessSalamanderSwiftRage
         """
         if flags.duration is not None and not 5 <= flags.duration <= 60:
             msg = "Clip duration must be between 5 and 60 seconds."
@@ -151,10 +151,14 @@ class Tools(Component):
 
         Examples
         --------
-        * ``!convert 5 km to mi``
-        * ``!convert 20 c to f``
-        * ``!convert 180 lbs in kg``
-        * ``!convert 100 usd to eur``
+        .. twitch-chat::
+
+           Tina: !convert 5 km to mi
+           IrenesBot: 📏 5 km = 3.10686 mi
+           Xas: !convert 20 c to f
+           IrenesBot: 📏 20°C = 68°F
+           Tina: !convert 100 usd to eur
+           IrenesBot: 💱 100.00 USD = 95.37 EUR (rates of 2026-12-18)
         """
         parsed = units.parse_conversion(conversion)
         source, target = units.find_unit(parsed.source), units.find_unit(parsed.target)
@@ -194,9 +198,12 @@ class Tools(Component):
 
         Examples
         --------
-        * ``!calc 2^10 / 3``
-        * ``!calc sqrt(2) * pi``
-        * ``!calc log(1000, 10)``
+        .. twitch-chat::
+
+           Tina: !calc 2^10 / 3
+           IrenesBot: 🧮 2^10 / 3 = 341.333333333
+           Xas: !calc log(1000, 10)
+           IrenesBot: 🧮 log(1000, 10) = 3
         """
         result = calc.evaluate(expression)
         await ctx.send(f"🧮 {expression.strip()} = {calc.format_number(result)}")
@@ -215,10 +222,14 @@ class Tools(Component):
 
         Examples
         --------
-        * ``!time``
-        * ``!time MSK``
-        * ``!time Tokyo``
-        * ``!time @Irene_Adler__``
+        .. twitch-chat::
+
+           Tina: !time MSK
+           IrenesBot: 🕐 It's 23:37 on Sat 19 Dec in MSK (Europe/Moscow, UTC+3).
+           Xas: !time Tokyo
+           IrenesBot: 🕐 It's 05:37 on Sun 20 Dec in Tokyo, Japan (Asia/Tokyo, UTC+9).
+           Irene_Adler__: !time @Tina
+           IrenesBot: 🕐 It's 23:37 on Sat 19 Dec for Tina (Europe/Moscow, UTC+3).
         """
         where = where.strip()
         if not where:
@@ -262,11 +273,16 @@ class Tools(Component):
 
         Examples
         --------
-        * ``!timezone MSK``
-        * ``!timezone Europe/Berlin``
-        * ``!timezone Tbilisi``
-        * ``!timezone``
-        * ``!timezone clear``
+        .. twitch-chat::
+
+           Tina: !timezone MSK
+           IrenesBot: @Tina saved your timezone: Europe/Moscow, UTC+3, it's 23:37 there now. !remind and !time use it
+              from now on DankApprove
+           Xas: !timezone Tbilisi
+           IrenesBot: @Xas saved your timezone: Asia/Tbilisi, UTC+4 (found by Tbilisi, Georgia), it's 00:37 there now.
+              !remind and !time use it from now on DankApprove
+           Tina: !timezone
+           IrenesBot: @Tina your timezone is Europe/Moscow, UTC+3, it's 23:37 there now.
         """
         mention, query = ctx.chatter.mention, timezone.strip()
         if not query:

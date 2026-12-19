@@ -52,6 +52,13 @@ class NotablePlayers(MMRBotBase):
         """Add a notable player to the database.
 
         As aliases show - this command is identical to ``!npm rename``.
+
+        Examples
+        --------
+        .. twitch-chat::
+
+           Irene_Adler__: !npm add 86745912 Arteezy
+           IrenesBot: Saved notable player Arteezy (friend_id 86745912)
         """
         steam_user = await self.local_api.get_steam_user(friend_id)
         query = """
@@ -67,7 +74,16 @@ class NotablePlayers(MMRBotBase):
     @is_allowed_to_add_notable()
     @npm_group.command(name="help")
     async def npm_help(self, ctx: Context) -> None:
-        """Show small help for ``!npm`` commands."""
+        """Show small help for ``!npm`` commands.
+
+        Examples
+        --------
+        .. twitch-chat::
+
+           Irene_Adler__: !npm help
+           IrenesBot: !npm add 123 Arteezy • !npm remove 123 • !npm rename 123 SADBOY • where 123 is their
+              friend_id; !npm find Arteezy - to get their friend_id.
+        """
         response = (
             "!npm add 123 Arteezy \N{BULLET} "
             "!npm remove 123 \N{BULLET} "
@@ -80,7 +96,15 @@ class NotablePlayers(MMRBotBase):
     @is_allowed_to_add_notable()
     @npm_group.command(name="remove")
     async def npm_remove(self, ctx: Context, friend_id: int) -> None:
-        """Remove a notable player from the database."""
+        """Remove a notable player from the database.
+
+        Examples
+        --------
+        .. twitch-chat::
+
+           Irene_Adler__: !npm remove 86745912
+           IrenesBot: Removed Arteezy (friend_id 86745912) from notable players
+        """
         query = """
             DELETE FROM dota_notable_players
             WHERE friend_id = $1
@@ -95,7 +119,16 @@ class NotablePlayers(MMRBotBase):
     @is_allowed_to_add_notable()
     @npm_group.command(name="find")
     async def npm_find(self, ctx: Context, *, name: str) -> None:
-        """Find a notable player from the database."""
+        """Find a notable player from the database.
+
+        Examples
+        --------
+        .. twitch-chat::
+
+           Irene_Adler__: !npm find arteezy
+           IrenesBot: 3 most similar entries "arteezy": Arteezy id=86745912 • Ari id=111620041 • Ame
+              id=898754153
+        """
         query = """
             SELECT friend_id, nickname
             FROM dota_notable_players

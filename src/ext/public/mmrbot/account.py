@@ -136,6 +136,14 @@ class Account(MMRBotBase):
             Your steam account friend id.
             Please send it in steam_32ID format (e.g. for my bot it's 1807243552).
             steam_64ID format (e.g. 76561199767509280) should also work.
+
+        Examples
+        --------
+        .. twitch-chat::
+
+           Irene_Adler__: !steam-invite 123456789
+           IrenesBot: Waiting an hour for a friend request from Irene (123456789): add me
+              steamcommunity.com/id/irenesbot
         """
         link = await self.local_api.post_accept_invite(friend_id, ctx.broadcaster.id)
         account = f"{link.name} ({link.id})"

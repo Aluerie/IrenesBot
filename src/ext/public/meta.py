@@ -68,9 +68,12 @@ class Meta(Component):
 
         Examples
         --------
-        * ``!help``
-        * ``!help translate``
-        * ``!help remind list``
+        .. twitch-chat::
+
+           Tina: !help
+           IrenesBot: irenesbot.readthedocs.io
+           Xas: !help remind list
+           IrenesBot: irenesbot.readthedocs.io/public/reminders.html#command-remind-list
         """
         if not command.strip():
             await ctx.send(docs.DOCS_URL)
@@ -84,12 +87,28 @@ class Meta(Component):
 
     @commands.command(aliases=["hi", "yo", "hallo"])
     async def hello(self, ctx: Context) -> None:
-        """Say hello back."""
+        """Say hello back.
+
+        Examples
+        --------
+        .. twitch-chat::
+
+           Tina: !hi
+           IrenesBot: hello Hello, @Tina!
+        """
         await ctx.send(f"{const.Stv.hello} Hello, {ctx.chatter.mention}!")
 
     @commands.command()
     async def irene(self, ctx: Context) -> None:
-        """Just a random command that is unlikely to be in other bots."""
+        """Just a random command that is unlikely to be in other bots.
+
+        Examples
+        --------
+        .. twitch-chat::
+
+           Tina: !irene
+           IrenesBot: FeelsDankMan
+        """
         await ctx.send(globs.TwitchEmote.FeelsDankMan)
 
     @commands.command()
@@ -98,6 +117,13 @@ class Meta(Component):
 
         The answer shows three delays: how long your chat message took to reach the bot,
         how long one request to the Twitch API takes, and how long one query to the bot's database takes.
+
+        Examples
+        --------
+        .. twitch-chat::
+
+           Tina: !ping
+           IrenesBot: 🏓 Pong! chat: 112 ms, Twitch API: 87 ms, database: 2 ms
         """
         received = clock.utcnow()
         start = time.perf_counter()
@@ -126,9 +152,12 @@ class Meta(Component):
 
         Examples
         --------
-        * ``!source``
-        * ``!source translate``
-        * ``!source remind list``
+        .. twitch-chat::
+
+           Tina: !source
+           IrenesBot: github.com/Aluerie/IreBot
+           Xas: !source remind list
+           IrenesBot: github.com/Aluerie/IreBot/blob/main/src/ext/public/reminders.py#L207-L229
         """
         if not command.strip():
             await ctx.send(REPO_URL)
@@ -144,7 +173,15 @@ class Meta(Component):
 
     @commands.command(aliases=["id", "twitchid"])
     async def twitch_id(self, ctx: Context, *, user: twitchio.User | None = None) -> None:
-        """Get the numeric Twitch ID of the mentioned @user, or your own if nobody is mentioned."""
+        """Get the numeric Twitch ID of the mentioned @user, or your own if nobody is mentioned.
+
+        Examples
+        --------
+        .. twitch-chat::
+
+           Tina: !id @Irene_Adler__
+           IrenesBot: Twitch ID for @Irene_Adler__: 180499648 donkDetective
+        """
         who = user or ctx.chatter
         await ctx.send(f"Twitch ID for {who.mention}: {who.id} {const.Stv.donkDetective}")
 
@@ -154,8 +191,10 @@ class Meta(Component):
 
         Examples
         --------
-        * ``!accountage``
-        * ``!accountage @Irene_Adler__``
+        .. twitch-chat::
+
+           Tina: !accountage
+           IrenesBot: @Tina's account was created 4 years 2 months ago, on 03 October 2022.
         """
         who = user or await ctx.chatter.user()
         age = clock.human_datetime_diff(who.created_at)

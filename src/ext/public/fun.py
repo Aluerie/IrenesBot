@@ -35,7 +35,15 @@ class Fun(Component):
 
     @commands.command(name="coin-flip", aliases=["coin", "flip"])
     async def coin_flip(self, ctx: Context) -> None:
-        """🪙 Flip a coin: Heads or Tails?"""  # ruff: ignore[missing-trailing-period]
+        """🪙 Flip a coin: Heads or Tails?
+
+        Examples
+        --------
+        .. twitch-chat::
+
+           Tina: !coin
+           IrenesBot: ⚪ Heads
+        """  # ruff: ignore[missing-trailing-period]
         if random.random() < COIN_EDGE_CHANCE:
             await ctx.send("😱 The coin landed on its edge! Nobody wins.")
             return
@@ -53,10 +61,14 @@ class Fun(Component):
 
         Examples
         --------
-        * ``!roll``
-        * ``!roll d20``
-        * ``!roll 2d6+3``
-        * ``!roll 100``
+        .. twitch-chat::
+
+           Tina: !roll
+           IrenesBot: 🎲 d6: 4
+           Xas: !roll 2d6+3
+           IrenesBot: 🎲 2d6+3: 5 + 2 + (+3) = 10
+           Irene_Adler__: !roll 100
+           IrenesBot: 🎲 d100: 69
         """
         parsed = Dice.parse(dice)
         rolls = parsed.roll()
@@ -77,8 +89,12 @@ class Fun(Component):
 
         Examples
         --------
-        * ``!rps rock``
-        * ``!rps s``
+        .. twitch-chat::
+
+           Tina: !rps rock
+           IrenesBot: 🪨 vs ✂️ — you win! 🎉
+           Xas: !rps s
+           IrenesBot: ✂️ vs 🪨 — I win! 😎
         """
         mine = RPS_ALIASES.get(move.lower(), move.lower())
         if mine not in RPS_BEATS:

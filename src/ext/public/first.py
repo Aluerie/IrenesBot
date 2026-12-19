@@ -71,7 +71,16 @@ class FirstChatterChannelRewardManagement(Component):
     @guards.is_broadcaster_or_dev()
     @commands.command()
     async def setup_first_reward(self, ctx: Context) -> None:
-        """Set up First Chatter Channel Reward in the broadcaster channel."""
+        """Set up First Chatter Channel Reward in the broadcaster channel.
+
+        Examples
+        --------
+        .. twitch-chat::
+
+           Irene_Adler__: !setup_first_reward
+           IrenesBot: Successfully created channel reward 'First'! If you want to edit it (e.g. text or color) - visit
+              your creator dashboard (dashboard.twitch.tv/u/irene_adler__/viewer-rewards/channel-points/rewards)
+        """
         query = """--sql
             SELECT COUNT(1)
             FROM first_chatter_rewards
@@ -109,7 +118,15 @@ class FirstChatterChannelRewardManagement(Component):
     @guards.is_broadcaster_or_dev()
     @commands.command()
     async def fix_first_reward(self, ctx: Context) -> None:
-        """Fix First Chatter Channel Reward attributes in the broadcaster channel."""
+        """Fix First Chatter Channel Reward attributes in the broadcaster channel.
+
+        Examples
+        --------
+        .. twitch-chat::
+
+           Irene_Adler__: !fix_first_reward
+           IrenesBot: Successfully fixed the First Chatter Channel Reward!
+        """
         if (reward_row := await self.fetch_reward(ctx.broadcaster.id)) is None:
             msg = (
                 "This stream does not have First Chatter Channel Reward set up. "
@@ -342,7 +359,15 @@ class FirstChatterChannelRewardManagement(Component):
 
     @commands.command(aliases=["first"])
     async def firsts(self, ctx: Context) -> None:
-        """Get top5 first redeemers."""
+        """Get top5 first redeemers.
+
+        Examples
+        --------
+        .. twitch-chat::
+
+           Irene_Adler__: !firsts
+           IrenesBot: DankG Top5 "First!" redeemers: 🥇 Tina: 12 times; 🥈 Xas: 5 times; 🥉 Irene: 2 times;
+        """
         query = """--sql
             SELECT user_id, first_times
             FROM first_chatter_redeems

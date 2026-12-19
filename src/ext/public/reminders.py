@@ -136,6 +136,17 @@ class Reminders(Component):
         Clock times like "3pm" are in UTC, unless you name your timezone (``!remind 18:00 MSK stretch``)
         or save it with ``!timezone MSK``. The reminder arrives as a reply to your message.
         If you don't write in chat within 10 minutes after it, it arrives again on your next message.
+
+        Examples
+        --------
+        .. twitch-chat::
+
+           Tina: !remind tomorrow 3pm water the plants
+           IrenesBot: @Tina okay, reminder #42: Sun 20 Dec 2026, 15:00 UTC (in 22 hours) DankApprove
+           Xas: !remind every friday 18:00 MSK pay the bills
+           IrenesBot: @Xas okay, reminder #43: every Fri, first: Fri 25 Dec 2026, 18:00 MSK (in 5 days 22 hours)
+              DankApprove
+           IrenesBot: @Xas ⏰ pay the bills (🔁 every Fri, !remind delete 43 to stop)
         """
         if not text.strip():
             raise errors.BadUserInputError(USAGE)
@@ -163,7 +174,17 @@ class Reminders(Component):
 
     @remind_group.command(name="live", aliases=["stream", "online"])
     async def remind_live(self, ctx: Context, *, text: str = "") -> None:
-        """Remind you when this channel goes live, e.g. ``!remind live watch the start``."""
+        """Remind you when this channel goes live, e.g. ``!remind live watch the start``.
+
+        Examples
+        --------
+        .. twitch-chat::
+
+           Tina: !remind live watch the start
+           IrenesBot: @Tina okay, reminder #44: I'll ping you when the stream starts (if it does within 30 days)
+              DankApprove
+           IrenesBot: @Tina 🔴 the stream is live: watch the start
+        """
         self.check_length(text)
         await self.check_limit(ctx)
         data: ReminderData = {"text": text or "🔴", "user_name": self.name_of(ctx), "message_id": ctx.message.id}
@@ -186,6 +207,15 @@ class Reminders(Component):
 
         It arrives as a reply to your first message here after at least 10 minutes of silence
         (if you come back within 30 days).
+
+        Examples
+        --------
+        .. twitch-chat::
+
+           Tina: !remind here check the clip
+           IrenesBot: @Tina okay, reminder #45: I'll remind you when you're back in this chat DankApprove
+           Tina: hi chat
+           IrenesBot: @Tina 👋 check the clip (reminder #45, set 3 hours ago)
         """
         if not text.strip():
             msg = 'Say what to remind you of, e.g. "!remind here check the clip".'
@@ -206,7 +236,16 @@ class Reminders(Component):
 
     @remind_group.command(name="list", aliases=["all"])
     async def remind_list(self, ctx: Context) -> None:
-        """Show your reminders in this channel."""
+        """Show your reminders in this channel.
+
+        Examples
+        --------
+        .. twitch-chat::
+
+           Tina: !remind list
+           IrenesBot: @Tina your reminders: #42 in 22 hours: water the plants | #44 🔴 when live: watch the start
+              | #45 👋 when you're back: check the clip
+        """
         user_id, channel_id = int(ctx.chatter.id), int(ctx.broadcaster.id)
         jobs: list[Job[ReminderData]] = [
             job for kind in USER_KINDS for job in await self.jobs.fetch(kind, user_id=user_id, guild_id=channel_id)
@@ -233,6 +272,13 @@ class Reminders(Component):
         """Delete one of your reminders by its ID (a repeating one stops).
 
         For example ``!remind delete 12``; the IDs are in ``!remind list``.
+
+        Examples
+        --------
+        .. twitch-chat::
+
+           Xas: !remind delete 43
+           IrenesBot: @Xas deleted reminder #43: pay the bills
         """
         user_id = int(ctx.chatter.id)
         deleted = None
@@ -248,7 +294,15 @@ class Reminders(Component):
 
     @remind_group.command(name="clear")
     async def remind_clear(self, ctx: Context) -> None:
-        """Delete all your reminders in this channel, and the missed pings waiting for you here."""
+        """Delete all your reminders in this channel, and the missed pings waiting for you here.
+
+        Examples
+        --------
+        .. twitch-chat::
+
+           Tina: !remind clear
+           IrenesBot: @Tina deleted 3 reminders.
+        """
         user_id, channel_id = int(ctx.chatter.id), int(ctx.broadcaster.id)
         deleted = [
             job

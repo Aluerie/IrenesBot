@@ -182,11 +182,17 @@ class Lookup(Component):
 
         Examples
         --------
-        * ``!speedrun Celeste``
-        * ``!speedrun Celeste 64 --category 100%``
-        * ``!speedrun sm64 -c 16 star``
-        * ``!speedrun Super Mario 64 --category 120 star emu``
-        * ``!speedrun Celeste --runner secureaccount``
+        .. twitch-chat::
+
+           Tina: !wr Celeste
+           IrenesBot: 🏃 Celeste - Any%: 24:44.083 by secureaccount (WR, PC, 2 months ago)
+              www.speedrun.com/celeste/runs/z54n5v5m
+           Xas: !wr sm64 -c 16 star
+           IrenesBot: 🏃 Super Mario 64 - 16 Star (N64): 14:32.870 by Suigi (WR, Nintendo 64, 5 months ago)
+              www.speedrun.com/sm64/runs/y243465z
+           Tina: !wr Celeste --runner secureaccount
+           IrenesBot: 🏃 Celeste - Any%: 24:44.083 by secureaccount (PB, 1st place, 2 months ago)
+              www.speedrun.com/celeste/runs/z54n5v5m
         """
         name = flags.game.strip()
         game = await self.speedrun.find_game(name)
@@ -251,10 +257,11 @@ class Lookup(Component):
 
         Examples
         --------
-        * ``!urban poggers``
-        * ``!urban touch grass -n 2``
-        * ``!urban --random``
-        * ``!urban poggers --random``
+        .. twitch-chat::
+
+           Tina: !urban copium
+           IrenesBot: 📕 Copium (1/10): Lying to yourself in order to cope with something. Example: ""My hairline is
+              totally fine" "You're high on copium dude...""
         """
         term = flags.term.strip()
         if not term and not flags.random:
@@ -299,9 +306,14 @@ class Lookup(Component):
 
         Examples
         --------
-        * ``!weather London``
-        * ``!weather Paris, US``
-        * ``!weather Saint Petersburg tomorrow``
+        .. twitch-chat::
+
+           Tina: !weather London
+           IrenesBot: ☀️ London, United Kingdom: 9°C (48°F), feels like 7°C, clear sky, wind 3 m/s, humidity 89%, local
+              time 09:09.
+           Xas: !weather Saint Petersburg tomorrow
+           IrenesBot: 🌦️ St Petersburg, Russia tomorrow: 1..3°C (34..37°F), drizzle, chance of rain 98%, wind up to 5
+              m/s.
         """
         words = place.split()
         tomorrow = any(word.lower() == "tomorrow" for word in words)
@@ -364,8 +376,12 @@ class Lookup(Component):
 
         Examples
         --------
-        * ``!wiki Dota 2``
-        * ``!wiki black hole``
+        .. twitch-chat::
+
+           Tina: !wiki Dota 2
+           IrenesBot: 📚 Dota 2 is a 2013 multiplayer online battle arena (MOBA) video game by Valve. The game is a
+              sequel to Defense of the Ancients (DotA), a community-created mod for Blizzard Entertainment's Warcraft
+              III: Reign of Chaos. en.wikipedia.org/wiki/Dota_2
         """
         topic = topic.strip()
         params = {
@@ -415,8 +431,12 @@ class Lookup(Component):
 
         Examples
         --------
-        * ``!define serendipity``
-        """
+        .. twitch-chat::
+
+           Tina: !define serendipity
+           IrenesBot: 📖 serendipity /ˌsɛ.ɹən.ˈdɪ.pɪ.ti/: (noun) A combination of events which have come together by
+              chance to make a surprisingly good or wonderful outcome.
+        """  # ruff: ignore[ambiguous-unicode-character-docstring], the IPA is the dictionary's own
         url = DICTIONARY_URL.format(word=urllib.parse.quote(word.strip().lower(), safe=""))
         not_found = f'I couldn\'t find "{word.strip()}" in the dictionary.'
         entries: list[dict[str, Any]] = await self.get_json(url, api="Free Dictionary API", not_found=not_found)
@@ -453,11 +473,12 @@ class Lookup(Component):
 
         Examples
         --------
-        * ``!languages french``
-        * ``!languages chinese``
-        * ``!languages de``
-        * ``!languages all``
-        * ``!languages link``
+        .. twitch-chat::
+
+           Tina: !languages french
+           IrenesBot: ApuBritish fr = French
+           Xas: !languages de
+           IrenesBot: ApuBritish de = German
         """
         query = language.strip().lower()
         if query in {"", "link"}:
@@ -509,11 +530,12 @@ class Lookup(Component):
 
         Examples
         --------
-        * ``!translate Je t'aime``
-        * ``!translate Ich liebe dich --to fr``
-        * ``!translate i love you --to french --from en``
-        * ``!translate i love you -t fr -f en``
-        * ``!translate`` (but as a reply to somebody's message "Hola te amo")
+        .. twitch-chat::
+
+           Tina: !translate Je t'aime
+           IrenesBot: ApuBritish [French to English] I love you
+           Xas: !translate i love you -t fr -f en
+           IrenesBot: ApuBritish [English to French] Je vous aime
         """
         text = flags.text or (ctx.message.reply.parent_message_body if ctx.message.reply else "")
         if not text:
