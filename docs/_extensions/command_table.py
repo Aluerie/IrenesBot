@@ -11,6 +11,7 @@ from typing import TYPE_CHECKING, Any, ClassVar, override
 
 from chat_command import IGNORED_GUARDS, PREFIX, describe_permissions, guard_names
 from docutils import nodes
+from numpydoc.docscrape import NumpyDocString
 from sphinx import addnodes
 from sphinx.transforms.post_transforms import SphinxPostTransform
 from sphinx.util.docutils import SphinxDirective
@@ -71,6 +72,14 @@ def summary(cmd: commands.Command[Any, Any]) -> str:
     return " ".join(line.strip() for line in first_paragraph.splitlines())
 
 
+def examples(cmd: commands.Command[Any, Any]) -> list[str]:
+    """Get the ``Examples`` section of the command's docstring (usually a ``twitch-chat`` block), or ``[]``."""
+    lines = NumpyDocString(cmd.help or "")["Examples"]
+    while lines and not lines[-1].strip():
+        lines = lines[:-1]
+    return lines
+
+
 def restriction_badge(cmd: commands.Command[Any, Any]) -> str:
     """Get an icon for a command not everybody can use at any time, with who can use it in its tooltip, or ``""``.
 
@@ -84,7 +93,9 @@ def restriction_badge(cmd: commands.Command[Any, Any]) -> str:
 
 
 class CommandTable(SphinxDirective):
-    """Render a table of the chat commands from a module: command, aliases and the docstring's first paragraph.
+    """Render a table of the chat commands from a module: command with its aliases, description and examples.
+
+    The description is the docstring's first paragraph, the examples are its ``Examples`` section.
 
     Commands that not everybody can use get an icon with a tooltip saying who can (see ``restriction_badge``).
 
@@ -120,21 +131,26 @@ class CommandTable(SphinxDirective):
 
         lines = [
             ".. list-table::",
-            "   :widths: 3 3 6",
+            "   :widths: 3 5 6",
             "   :header-rows: 1",
             "   :class: command-table",
             "",
             "   * - Command",
-            "     - Aliases",
             "     - Description",
+            "     - Examples",
         ]
         for cmd in shown:
-            alias_text = ", ".join(f"``{alias}``" for alias in aliases[cmd.qualified_name]) or "-"
-            lines.extend((
-                f"   * - ``{PREFIX}{cmd.qualified_name}`` {restriction_badge(cmd)}".rstrip(),
-                f"     - {alias_text}",
-                f"     - {summary(cmd)}",
-            ))
+            lines.append(f"   * - ``{PREFIX}{cmd.qualified_name}`` {restriction_badge(cmd)}".rstrip())
+            if alias_list := aliases[cmd.qualified_name]:
+                lines.extend(("", "       .. rst-class:: command-aliases", ""))
+                lines.append("       " + ", ".join(f"``{alias}``" for alias in alias_list))
+            lines.append(f"     - {summary(cmd)}")
+            example_lines = examples(cmd)
+            if example_lines:
+                lines.append("     -")
+                lines.extend(f"       {line}" if line.strip() else "" for line in example_lines)
+            else:
+                lines.append("     - -")
         result = self.parse_text_to_nodes("\n".join(lines))
 
         # Turn each command's name into a link. It's done on the nodes because a `:ref:` whose text starts

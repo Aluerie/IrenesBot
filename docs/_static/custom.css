@@ -62,3 +62,30 @@ div.sd-container-fluid.sd-sphinx-override.sd-mb-4.sd-p-0.surface.docutils>div>di
     text-decoration: none;
     border-bottom: none;
 }
+
+/* Aliases under the command's name in the "All commands" tables. */
+.command-table p.command-aliases {
+    margin-top: 0.25rem;
+    font-size: 0.85em;
+    opacity: 0.75;
+}
+
+/* The "All commands" tables have an examples column, so let pages with them use more of a wide screen. */
+body:has(.command-table) .sy-container {
+    max-width: 120rem;
+}
+
+body:has(.command-table) .sy-main .max-w-6xl {
+    max-width: none;
+}
+
+/* Start every cell at the top, so a short description stays next to the start of a long example. */
+.yue .command-table tbody td {
+    vertical-align: top;
+}
+
+/* Let Twitch chat fill the examples column. */
+.yue .command-table .twitch-chat {
+    max-width: none;
+    margin: 0;
+}
