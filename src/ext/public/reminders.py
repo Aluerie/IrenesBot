@@ -2,11 +2,11 @@
 # Licensed under MPL-2.0, see the LICENSE file for details.
 """Reminders: ``!remind 10m stretch`` pings you in chat when the time comes.
 
-* One-off ("10m", "tomorrow 3pm", "18:00 MSK") or repeating ("every friday 18:00") reminders.
+* One-off ("10m", "tomorrow 3pm", "18:00 AEST") or repeating ("every friday 18:00") reminders.
 * ``!remind live <text>`` pings you when the channel goes live.
 * ``!remind here <text>`` waits for you instead: it arrives the next time you come back to the chat.
 * A ping you don't answer within 10 minutes counts as missed: the bot repeats it on your next message.
-* A timezone saved with ``!timezone MSK`` makes "3pm" mean 3pm on your clocks.
+* A timezone saved with ``!timezone AEST`` makes "3pm" mean 3pm on your clocks.
 
 Reminders are jobs of `shared.scheduler`, so they survive restarts. A reminder arrives as a reply
 to the chat message it was set with (or as a plain message if that one is gone).
@@ -53,14 +53,14 @@ PRESENCE_WINDOW: Final = dt.timedelta(minutes=10)
 this much silence, so it doesn't arrive while the chatter is still chatting."""
 TIMEZONE: Final = "UTC"
 """Clock times like "3pm" are read on these clocks, unless the chatter saved a timezone (``!timezone``)
-or names one ("3pm EST", "18:00 MSK"): Twitch doesn't tell the bot anybody's timezone."""
+or names one ("3pm EST", "18:00 AEST"): Twitch doesn't tell the bot anybody's timezone."""
 MAX_TEXT_LENGTH: Final = 300
 MAX_REMINDERS_PER_USER: Final = 10
 """Limit per chatter (the bot owner has none), so the chat doesn't turn into a reminder spam."""
 LATE_AFTER: Final = dt.timedelta(minutes=5)
 """Reminders later than this apologize for it (e.g. the bot was offline at the time)."""
 USAGE: Final = (
-    'Usage: "!remind 10m stretch", "!remind tomorrow 3pm water the plants", "!remind every friday 18:00 MSK lunch", '
+    'Usage: "!remind 10m stretch", "!remind tomorrow 3pm water the plants", "!remind every friday 18:00 AEST lunch", '
     '"!remind live <text>", "!remind here <text>". Also: "!remind list", "!remind delete <id>", "!remind clear". '
     'Save your timezone with "!timezone <timezone>".'
 )
@@ -133,8 +133,8 @@ class Reminders(Component):
 
         Start with the time, then say what to remind of: ``!remind 10m stretch``,
         ``!remind tomorrow 3pm water the plants``, ``!remind every friday 18:00 lunch``.
-        Clock times like "3pm" are in UTC, unless you name your timezone (``!remind 18:00 MSK stretch``)
-        or save it with ``!timezone MSK``. The reminder arrives as a reply to your message.
+        Clock times like "3pm" are in UTC, unless you name your timezone (``!remind 18:00 AEST stretch``)
+        or save it with ``!timezone AEST``. The reminder arrives as a reply to your message.
         If you don't write in chat within 10 minutes after it, it arrives again on your next message.
 
         Examples
@@ -143,8 +143,8 @@ class Reminders(Component):
 
            AliceChatter: !remind tomorrow 3pm water the plants
            IrenesBot: @AliceChatter okay, reminder #42: Sun 20 Dec 2026, 15:00 UTC (in 22 hours) DankApprove
-           ChloeChatter: !remind every friday 18:00 MSK pay the bills
-           IrenesBot: @ChloeChatter okay, reminder #43: every Fri, first: Fri 25 Dec 2026, 18:00 MSK (in 5 days 22
+           ChloeChatter: !remind every friday 18:00 AEST pay the bills
+           IrenesBot: @ChloeChatter okay, reminder #43: every Fri, first: Fri 25 Dec 2026, 18:00 AEDT (in 5 days 14
               hours) DankApprove
            IrenesBot: @ChloeChatter ⏰ pay the bills (🔁 every Fri, !remind delete 43 to stop)
         """

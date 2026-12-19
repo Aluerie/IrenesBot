@@ -13,7 +13,7 @@ __all__ = ("ChatterTimezones",)
 
 
 class ChatterTimezones:
-    """The chatters' saved timezones (IANA keys like ``Europe/Moscow``), cached in memory.
+    """The chatters' saved timezones (IANA keys like ``Australia/Sydney``), cached in memory.
 
     Twitch doesn't tell the bot anybody's timezone, so chatters save theirs themselves.
     """

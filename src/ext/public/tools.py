@@ -67,7 +67,7 @@ class Tools(Component):
     """Tools: calculate, convert units and currencies, check the time, clip the stream."""
 
     async def find_timezone(self, query: str) -> tuple[str, str]:
-        """Find the timezone a chatter means: a timezone like ``MSK`` or ``Europe/Berlin``, or a city.
+        """Find the timezone a chatter means: a timezone like ``AEST`` or ``Europe/Berlin``, or a city.
 
         Returns
         -------
@@ -83,7 +83,7 @@ class Tools(Component):
             return resolve_timezone(query), ""
         except errors.BadUserInputError:
             pass
-        unknown = f"I don't know the timezone or city {query!r}. Try e.g. MSK, EST, UTC+3, Europe/Berlin or Tbilisi."
+        unknown = f"I don't know the timezone or city {query!r}. Try e.g. AEST, EST, UTC+3, Europe/Berlin or Tbilisi."
         try:
             place = await web.find_place(self.bot.session, query)
         except errors.BadUserInputError:
@@ -217,19 +217,19 @@ class Tools(Component):
         Parameters
         ----------
         where
-            Optional, a timezone like ``MSK``, ``EST``, ``UTC+3`` or ``Europe/Berlin``, a city,
+            Optional, a timezone like ``AEST``, ``EST``, ``UTC+3`` or ``Europe/Berlin``, a city,
             or an @user who saved their timezone. If not provided, shows the streamer's time.
 
         Examples
         --------
         .. twitch-chat::
 
-           AliceChatter: !time MSK
-           IrenesBot: 🕐 It's 23:37 on Sat 19 Dec in MSK (Europe/Moscow, UTC+3).
+           AliceChatter: !time AEST
+           IrenesBot: 🕐 It's 07:37 on Sun 20 Dec in AEST (Australia/Sydney, UTC+11).
            ChloeChatter: !time Tokyo
            IrenesBot: 🕐 It's 05:37 on Sun 20 Dec in Tokyo, Japan (Asia/Tokyo, UTC+9).
            IreneStreamer: !time @AliceChatter
-           IrenesBot: 🕐 It's 23:37 on Sat 19 Dec for AliceChatter (Europe/Moscow, UTC+3).
+           IrenesBot: 🕐 It's 07:37 on Sun 20 Dec for AliceChatter (Australia/Sydney, UTC+11).
         """
         where = where.strip()
         if not where:
@@ -267,7 +267,7 @@ class Tools(Component):
         Parameters
         ----------
         timezone
-            Optional, your timezone, e.g. ``MSK``, ``EST``, ``CET``, ``UTC+3`` or ``Europe/Berlin``,
+            Optional, your timezone, e.g. ``AEST``, ``EST``, ``CET``, ``UTC+3`` or ``Europe/Berlin``,
             or just your city (add the country after a comma if the city's name isn't unique: ``Paris, US``);
             ``clear`` forgets the saved one. If not provided, shows your saved timezone.
 
@@ -275,20 +275,20 @@ class Tools(Component):
         --------
         .. twitch-chat::
 
-           ChloeChatter: !timezone MSK
-           IrenesBot: @ChloeChatter saved your timezone: Europe/Moscow, UTC+3, it's 23:37 there now. !remind and !time
-              use it from now on DankApprove
+           ChloeChatter: !timezone AEST
+           IrenesBot: @ChloeChatter saved your timezone: Australia/Sydney, UTC+11, it's 07:37 there now. !remind and
+              !time use it from now on DankApprove
            CharlotteChatter: !timezone Tbilisi
            IrenesBot: @CharlotteChatter saved your timezone: Asia/Tbilisi, UTC+4 (found by Tbilisi, Georgia), it's 00:37
               there now. !remind and !time use it from now on DankApprove
            ChloeChatter: !timezone
-           IrenesBot: @ChloeChatter your timezone is Europe/Moscow, UTC+3, it's 23:37 there now.
+           IrenesBot: @ChloeChatter your timezone is Australia/Sydney, UTC+11, it's 07:37 there now.
         """
         mention, query = ctx.chatter.mention, timezone.strip()
         if not query:
             if (saved := await self.bot.timezones.get(ctx.chatter.id)) is None:
                 await ctx.send(
-                    f"{mention} you haven't saved a timezone, so times are in UTC. Save one with !timezone MSK"
+                    f"{mention} you haven't saved a timezone, so times are in UTC. Save one with !timezone AEST"
                 )
                 return
             now = clock.utcnow().astimezone(zoneinfo.ZoneInfo(saved))
