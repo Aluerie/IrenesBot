@@ -1,5 +1,5 @@
 🔎 Lookups
-============
+==========
 
 Translate, and look things up on the internet: dictionaries, Wikipedia, weather, speedrun world records.
 

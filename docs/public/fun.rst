@@ -1,5 +1,5 @@
 🎲 Fun commands
-===================
+===============
 
 Coins, dice and rock-paper-scissors.
 
