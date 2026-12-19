@@ -6,6 +6,8 @@ import pytest
 from src.ext.public.mmrbot import extract_player_slot
 from steam.ext import dota2
 
+from shared import errors
+
 Hero = dota2.Hero
 
 ALL_HEROES = list(Hero)
@@ -33,8 +35,18 @@ MATCH_1_HEROES = [
         ("kEZ", 11),
         ("cm", 12),
         ("naga", 2),
+        ("beast", 4),  # prefix of a word in "primal beast"
+        ("templar", 6),
+        ("phantom", 10),
     ],
 )
 def test_fuzzy_extract_hero_index(argument: str, expected_index: int) -> None:
     """Test whether `extract_hero_index` function returns expected values."""
     assert extract_player_slot(argument, [h.name for h in MATCH_1_HEROES]) == expected_index
+
+
+@pytest.mark.parametrize("argument", ["Xasthurize", "asdfgh", "kekw", "lol"])
+def test_fuzzy_extract_rejects_gibberish(argument: str) -> None:
+    """Test that words resembling no hero, i.e. a chatter's nickname, don't match some random hero."""
+    with pytest.raises(errors.RespondWithError, match="didn't understand"):
+        extract_player_slot(argument, [h.name for h in MATCH_1_HEROES])

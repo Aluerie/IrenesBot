@@ -211,6 +211,26 @@ COLOR_ALIASES: dict[int, list[str]] = {
 }
 
 
+ALIAS_SCORE_CUTOFF = 60
+"""Minimum score for an alias to count as a match. Gibberish scores about 50-57 against the closest alias."""
+
+PREFIX_SCORE = 90
+"""Score for an argument that starts a word of an alias, i.e. "beast" for "primal beast"."""
+
+
+def alias_score(argument: str, alias: str) -> int:
+    """Score how well the chatter's argument matches a hero or color alias, from 0 to 100.
+
+    It uses the real `SequenceMatcher.ratio()`: `quick_ratio()` only compares the letters as a bag,
+    ignoring their order, so i.e. "xasthurize" scored 67 against "earth".
+    """
+    score = fuzzy.token_sort_ratio(argument, alias)
+    query = argument.lower().strip()
+    if len(query) >= 3 and (alias.startswith(query) or any(word.startswith(query) for word in alias.split())):
+        score = max(score, PREFIX_SCORE)
+    return score
+
+
 def extract_player_slot(argument: str, hero_names: list[str]) -> int:
     """Convert command argument provided by user (twitch chatter) into a player index in the match.
 
@@ -247,14 +267,14 @@ def extract_player_slot(argument: str, hero_names: list[str]) -> int:
     best_match: int | str | None = None  # either a slot (for colors) or a hero name (for hero aliases)
 
     for player_slot, color_aliases in COLOR_ALIASES.items():
-        find = fuzzy.extract_one(argument, color_aliases, scorer=fuzzy.quick_token_sort_ratio, score_cutoff=49)
+        find = fuzzy.extract_one(argument, color_aliases, scorer=alias_score, score_cutoff=ALIAS_SCORE_CUTOFF)
         if find and find[1] > best_score:
             best_score, best_match = find[1], player_slot
 
     # Heroes in the match go first (i.e. so "es" alias triggers on a hero in the match first)
     heroes_in_match = set(hero_names)
     for hero, hero_aliases in sorted(HERO_ALIASES.items(), key=lambda item: item[0] in heroes_in_match, reverse=True):
-        find = fuzzy.extract_one(argument, hero_aliases, scorer=fuzzy.quick_token_sort_ratio, score_cutoff=49)
+        find = fuzzy.extract_one(argument, hero_aliases, scorer=alias_score, score_cutoff=ALIAS_SCORE_CUTOFF)
         if find and find[1] > best_score:
             best_score, best_match = find[1], hero
 
