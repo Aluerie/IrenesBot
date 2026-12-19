@@ -314,9 +314,9 @@ class Lookup(Component):
            CharlotteChatter: !weather London
            IrenesBot: ☀️ London, United Kingdom: 9°C (48°F), feels like 7°C, clear sky, wind 3 m/s, humidity 89%, local
               time 09:09.
-           AliceChatter: !weather Saint Petersburg tomorrow
-           IrenesBot: 🌦️ St Petersburg, Russia tomorrow: 1..3°C (34..37°F), drizzle, chance of rain 98%, wind up to 5
-              m/s.
+           AliceChatter: !weather Paris tomorrow
+           IrenesBot: 🌦️ Paris, France tomorrow: 8..10°C (46..51°F), light rain showers, chance of rain 90%, wind
+              up to 5 m/s.
         """
         words = place.split()
         tomorrow = any(word.lower() == "tomorrow" for word in words)
