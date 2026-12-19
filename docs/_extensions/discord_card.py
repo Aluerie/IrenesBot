@@ -47,7 +47,7 @@ BUTTON_LINK: Final = 5
 
 def _button(label: str, url: str, emoji: dict[str, str] | None = None) -> dict[str, Any]:
     button: dict[str, Any] = {"type": COMPONENT_BUTTON, "style": BUTTON_LINK, "label": label, "url": url}
-    if emoji:
+    if emoji is not None:
         button["emoji"] = emoji
     return button
 

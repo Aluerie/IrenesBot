@@ -95,7 +95,7 @@ def render_text(text: str) -> str:
     """Render a message's text as Twitch does: emotes as images, links as links, mentions in bold."""
     words = []
     for word in text.split(" "):
-        if url := EMOTES.get(word):
+        if (url := EMOTES.get(word)) is not None:
             words.append(f'<img class="tc-emote" src="{url}" alt="{html.escape(word)}" title="{html.escape(word)}">')
         elif match := LINK_IN_WORD.match(word):
             # Twitch links "(dashboard.twitch.tv/...)." without the brackets and punctuation around it.
