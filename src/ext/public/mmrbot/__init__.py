@@ -16,6 +16,7 @@ from __future__ import annotations
 from typing import TYPE_CHECKING
 
 from .account import Account
+from .hero_emotes import HeroEmotes
 from .history import History
 from .live import LiveMatch
 from .notable import NotablePlayers
@@ -26,7 +27,7 @@ if TYPE_CHECKING:
 __all__ = ("MMRBot",)
 
 
-class MMRBot(LiveMatch, History, Account, NotablePlayers):
+class MMRBot(LiveMatch, History, Account, NotablePlayers, HeroEmotes):
     """MMR Bot."""
 
 

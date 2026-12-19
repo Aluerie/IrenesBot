@@ -13,7 +13,7 @@ import pytest
 import seven_tv_events
 from steam.ext.dota2 import Hero
 
-from ext.dev.hero_emotes import HeroEmotes
+from ext.public.mmrbot.hero_emotes import HeroEmotes
 from ext.public.seven_tv import SevenTVPublic
 from ext.public.seven_tv.base import Reward, swap_emotes
 from ext.public.seven_tv.live import EmoteSetWatcher

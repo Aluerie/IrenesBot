@@ -18,13 +18,14 @@ from loguru import logger
 from steam.ext.dota2 import Hero
 from twitchio.ext import commands
 
-from core import DevComponent
 from shared.concepts import loop
 from shared.errors import SomethingWentWrongError
 from utils import const
 
+from .base import MMRBotBase
+
 if TYPE_CHECKING:
-    from core import Bot, Context
+    from core import Context
 
 __all__ = ("HeroEmotes",)
 
@@ -32,7 +33,7 @@ __all__ = ("HeroEmotes",)
 HERO_ICON_URL = "https://cdn.steamstatic.com/apps/dota2/images/dota_react/heroes/icons/{slug}.png"
 
 
-class HeroEmotes(DevComponent):
+class HeroEmotes(MMRBotBase):
     """Add the missing hero icons to the Dota 2 hero emote set."""
 
     @override
@@ -105,12 +106,8 @@ class HeroEmotes(DevComponent):
         """Add new heroes' emotes (on start-up and every day)."""
         await self.sync()
 
+    @commands.is_owner()
     @commands.command()
     async def hero_emotes(self, ctx: Context) -> None:
         """Add the missing heroes to the Dota 2 hero emote set right now."""
         await ctx.send((await self.sync()).replace("\n", " | "))
-
-
-async def setup(bot: Bot) -> None:
-    """Load HeroEmotes."""
-    await bot.add_component(HeroEmotes(bot))
