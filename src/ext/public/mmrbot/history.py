@@ -93,7 +93,7 @@ class History(MMRBotBase):
         --------
         .. twitch-chat::
 
-           Irene_Adler__: !played
+           IreneStreamer: !played
            IrenesBot: Pugna played as CrystalMaiden last game • Lycan played as QueenOfPain 3 matches ago
         """
         match = await self.get_live_match(ctx.broadcaster.id)
@@ -137,7 +137,7 @@ class History(MMRBotBase):
         --------
         .. twitch-chat::
 
-           Irene_Adler__: !pm
+           IreneStreamer: !pm
            IrenesBot: Previous Match - Ranked: Win as DrowRanger 21/5/21 • ended 1d14h ago •
               stratz.com/matches/8648472385
         """
@@ -207,8 +207,8 @@ class History(MMRBotBase):
         --------
         .. twitch-chat::
 
-           Irene_Adler__: !wl
-           IrenesBot: Irene_Adler__: Turbo 3 W - 2 L • Unranked 1 W - 1 L
+           IreneStreamer: !wl
+           IrenesBot: IreneStreamer: Turbo 3 W - 2 L • Unranked 1 W - 1 L
         """
         streamer = self.bot.get_streamer(ctx.broadcaster.id)
         response = await self.score_response_helper(
@@ -226,8 +226,8 @@ class History(MMRBotBase):
         --------
         .. twitch-chat::
 
-           Irene_Adler__: !wl offline
-           IrenesBot: [Offline, 2h ago] Irene_Adler__: Ranked 4 W - 1 L • Turbo 3 W - 2 L
+           IreneStreamer: !wl offline
+           IrenesBot: [Offline, 2h ago] IreneStreamer: Ranked 4 W - 1 L • Turbo 3 W - 2 L
         """
         response = await self.score_response_helper(ctx.broadcaster.id)
         await ctx.send(content=response)
@@ -242,7 +242,7 @@ class History(MMRBotBase):
         --------
         .. twitch-chat::
 
-           Irene_Adler__: !today
+           IreneStreamer: !today
            IrenesBot: Pudge 2 W - 1 L • Lina 1 W - 0 L • Invoker 0 W - 0 L, Pending: 1
         """
         streamer = self.bot.get_streamer(ctx.broadcaster.id)

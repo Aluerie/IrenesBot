@@ -77,7 +77,7 @@ class FirstChatterChannelRewardManagement(Component):
         --------
         .. twitch-chat::
 
-           Irene_Adler__: !setup_first_reward
+           IreneStreamer: !setup_first_reward
            IrenesBot: Successfully created channel reward 'First'! If you want to edit it (e.g. text or color) - visit
               your creator dashboard (dashboard.twitch.tv/u/irene_adler__/viewer-rewards/channel-points/rewards)
         """
@@ -124,7 +124,7 @@ class FirstChatterChannelRewardManagement(Component):
         --------
         .. twitch-chat::
 
-           Irene_Adler__: !fix_first_reward
+           IreneStreamer: !fix_first_reward
            IrenesBot: Successfully fixed the First Chatter Channel Reward!
         """
         if (reward_row := await self.fetch_reward(ctx.broadcaster.id)) is None:
@@ -365,8 +365,9 @@ class FirstChatterChannelRewardManagement(Component):
         --------
         .. twitch-chat::
 
-           Irene_Adler__: !firsts
-           IrenesBot: DankG Top5 "First!" redeemers: 🥇 mateo_04: 12 times; 🥈 chloe__: 5 times; 🥉 Maria_B: 2 times;
+           IreneStreamer: !firsts
+           IrenesBot: DankG Top5 "First!" redeemers: 🥇 CharlotteChatter: 12 times; 🥈 AliceChatter: 5 times; 🥉
+              ChloeChatter: 2 times;
         """
         query = """--sql
             SELECT user_id, first_times

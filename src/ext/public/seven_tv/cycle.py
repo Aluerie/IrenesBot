@@ -110,12 +110,12 @@ class CycleEmotes(SevenTVBase):
         --------
         .. twitch-chat::
 
-           Irene_Adler__: !7tv cycle create
+           IreneStreamer: !7tv cycle create
            IrenesBot: Created Add Cycle Emote channel points reward; PS. if you want to edit it (e.g. text or color) -
               visit your creator dashboard (dashboard.twitch.tv/u/irene_adler__/viewer-rewards/channel-points/rewards).
               Just don't remove `Require Viewer to Enter Text`, please FeelsDankMan
            @reward Add 7TV emote (limited slots, old cycle out) (10)
-           NoahsArk_: DinoDance
+           AliceChatter: DinoDance
            IrenesBot: Added DinoDance, cycled out catJAM FeelsDankMan
         """
         await self.create_custom_reward_helper(
@@ -137,7 +137,7 @@ class CycleEmotes(SevenTVBase):
         --------
         .. twitch-chat::
 
-           ingrid_42: !7tv cycle status
+           ChloeChatter: !7tv cycle status
            IrenesBot: title=Add 7TV emote (limited slots, old cycle out) • cost=10 •
               reward_id=3c1b8a2f-6d4e-4a9b-8c7f-1e2d3f4a5b6c • emote_limit=10 • emote_count=10 •
               emote_set_id=01HKQ8X3Z8000A6WZ1V6Y0DZCE •
@@ -189,7 +189,7 @@ class CycleEmotes(SevenTVBase):
         --------
         .. twitch-chat::
 
-           Irene_Adler__: !7tv cycle settings --limit 15
+           IreneStreamer: !7tv cycle settings --limit 15
            IrenesBot: The Add Cycle Emote reward now keeps up to 15 emotes FeelsDankMan
         """
         emote_limit = flags.emote_limit
@@ -238,7 +238,7 @@ class CycleEmotes(SevenTVBase):
         --------
         .. twitch-chat::
 
-           Irene_Adler__: !7tv cycle drop DinoDance
+           IreneStreamer: !7tv cycle drop DinoDance
            IrenesBot: DinoDance won't be cycled out anymore, it stays for good FeelsDankMan
         """
         query = "DELETE FROM stv_cycle_emotes WHERE emote_id = $1 AND broadcaster_id = $2 RETURNING emote_id"
@@ -257,7 +257,7 @@ class CycleEmotes(SevenTVBase):
         --------
         .. twitch-chat::
 
-           Rafa_el: !7tv cycle show-emotes
+           CharlotteChatter: !7tv cycle show-emotes
            IrenesBot: Who added them and when: https://parrot-thankful-trivially.ngrok-free.app/7tv/irene_adler__ •
               Total: 10; DinoDance smh Erm catJAM peepoHey BOOBA Clueless Aware Okayge xdd
         """

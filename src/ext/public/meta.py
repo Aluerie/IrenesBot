@@ -70,9 +70,9 @@ class Meta(Component):
         --------
         .. twitch-chat::
 
-           charlie_x7: !help
+           ChloeChatter: !help
            IrenesBot: irenesbot.readthedocs.io
-           yukiii_: !help remind list
+           CharlotteChatter: !help remind list
            IrenesBot: irenesbot.readthedocs.io/public/reminders.html#command-remind-list
         """
         if not command.strip():
@@ -93,8 +93,8 @@ class Meta(Component):
         --------
         .. twitch-chat::
 
-           Theo_dota: !hi
-           IrenesBot: hello Hello, @Theo_dota!
+           CharlotteChatter: !hi
+           IrenesBot: hello Hello, @CharlotteChatter!
         """
         await ctx.send(f"{const.Stv.hello} Hello, {ctx.chatter.mention}!")
 
@@ -106,7 +106,7 @@ class Meta(Component):
         --------
         .. twitch-chat::
 
-           priya2k: !irene
+           AliceChatter: !irene
            IrenesBot: FeelsDankMan
         """
         await ctx.send(globs.TwitchEmote.FeelsDankMan)
@@ -122,7 +122,7 @@ class Meta(Component):
         --------
         .. twitch-chat::
 
-           LucasGG: !ping
+           ChloeChatter: !ping
            IrenesBot: 🏓 Pong! chat: 112 ms, Twitch API: 87 ms, database: 2 ms
         """
         received = clock.utcnow()
@@ -154,9 +154,9 @@ class Meta(Component):
         --------
         .. twitch-chat::
 
-           fatima_plays: !source
+           CharlotteChatter: !source
            IrenesBot: github.com/Aluerie/IreBot
-           jasper__: !source remind list
+           AliceChatter: !source remind list
            IrenesBot: github.com/Aluerie/IreBot/blob/main/src/ext/public/reminders.py#L207-L229
         """
         if not command.strip():
@@ -179,7 +179,7 @@ class Meta(Component):
         --------
         .. twitch-chat::
 
-           RosaRiot: !id @Irene_Adler__
+           AliceChatter: !id @Irene_Adler__
            IrenesBot: Twitch ID for @Irene_Adler__: 180499648 donkDetective
         """
         who = user or ctx.chatter
@@ -193,8 +193,8 @@ class Meta(Component):
         --------
         .. twitch-chat::
 
-           mateo_04: !accountage
-           IrenesBot: @mateo_04's account was created 4 years 2 months ago, on 03 October 2022.
+           ChloeChatter: !accountage
+           IrenesBot: @ChloeChatter's account was created 4 years 2 months ago, on 03 October 2022.
         """
         who = user or await ctx.chatter.user()
         age = clock.human_datetime_diff(who.created_at)

@@ -86,13 +86,13 @@ class Blacklist(SevenTVBase):
         --------
         .. twitch-chat::
 
-           Irene_Adler__: !7tv blacklist create
+           IreneStreamer: !7tv blacklist create
            IrenesBot: Created Blacklist/Remove Emote channel points reward; PS. if you want to edit it (e.g. text or
               color) - visit your creator dashboard
               (dashboard.twitch.tv/u/irene_adler__/viewer-rewards/channel-points/rewards). Just don't remove `Require
               Viewer to Enter Text`, please FeelsDankMan
            @reward Remove and blacklist 7TV emote (10)
-           alexx_99: DinoDance
+           CharlotteChatter: DinoDance
            IrenesBot: Removed DinoDance and blacklisted it for 7 days FeelsDankMan
         """
         await self.create_custom_reward_helper(
@@ -115,7 +115,7 @@ class Blacklist(SevenTVBase):
         --------
         .. twitch-chat::
 
-           chloe__: !7tv blacklist status
+           AliceChatter: !7tv blacklist status
            IrenesBot: title=Remove and blacklist 7TV emote • cost=10 • reward_id=6e2a4c8b-1f3d-4b5a-9c7e-8d1f2a3b4c5d
               FeelsDankMan
         """
@@ -159,11 +159,10 @@ class Blacklist(SevenTVBase):
         Examples
         --------
         .. twitch-chat::
-           :mods: BanHammer_Bea
 
-           BanHammer_Bea: !7tv blacklist settings
+           BobModerator: !7tv blacklist settings
            IrenesBot: duration=7 days • remove_only=False FeelsDankMan
-           Irene_Adler__: !7tv blacklist settings --days 3
+           IreneStreamer: !7tv blacklist settings --days 3
            IrenesBot: Changed duration to 3 days FeelsDankMan
         """
         days, hours, remove_only = flags.days, flags.hours, flags.remove_only

@@ -55,7 +55,7 @@ class LiveMatch(MMRBotBase):
         --------
         .. twitch-chat::
 
-           Irene_Adler__: !server_steam_id
+           IreneStreamer: !server_steam_id
            IrenesBot: 90295464167395331
         """
         # Useful to request `GetRealTimeStats` by hand.
@@ -71,7 +71,7 @@ class LiveMatch(MMRBotBase):
         --------
         .. twitch-chat::
 
-           Irene_Adler__: !matchid
+           IreneStreamer: !matchid
            IrenesBot: 8123456789
         """
         match = await self.get_live_match(ctx.broadcaster.id)
@@ -88,7 +88,7 @@ class LiveMatch(MMRBotBase):
         --------
         .. twitch-chat::
 
-           Irene_Adler__: !gm
+           IreneStreamer: !gm
            IrenesBot: [Spectating] Zeus Immortal • Morphling Immortal #2096 • Tusk Divine • Pangolier Ancient •
               QueenOfPain Legend • Tidehunter Archon • Earthshaker Crusader • ChaosKnight Guardian • Clockwerk Herald •
               Io Immortal #1
@@ -110,7 +110,7 @@ class LiveMatch(MMRBotBase):
         --------
         .. twitch-chat::
 
-           Irene_Adler__: !ranked
+           IreneStreamer: !ranked
            IrenesBot: Yes, it's Ranked (All Draft)
         """
         match = await self.get_live_match(ctx.broadcaster.id)
@@ -131,7 +131,7 @@ class LiveMatch(MMRBotBase):
         --------
         .. twitch-chat::
 
-           Irene_Adler__: !smurfs
+           IreneStreamer: !smurfs
            IrenesBot: Lifetime Games: Largo 9546 • Morphling 6580 • Zeus 9526 • Lina 5094 • Broodmother 5423 • Timbersaw
               2455 • Warlock 6712 • EarthSpirit 926 • TemplarAssassin 994 • MonkeyKing 6056
         """
@@ -156,7 +156,7 @@ class LiveMatch(MMRBotBase):
         --------
         .. twitch-chat::
 
-           Irene_Adler__: !np
+           IreneStreamer: !np
            IrenesBot: AbyssalAurora as AncientApparition • Xas as Ringmaster • Maez as Spectre
         """
         match = await self.get_live_match(ctx.broadcaster.id)
@@ -199,7 +199,7 @@ class LiveMatch(MMRBotBase):
         --------
         .. twitch-chat::
 
-           Irene_Adler__: !profile ta
+           IreneStreamer: !profile ta
            IrenesBot: [Spectating] TemplarAssassin stratz.com/players/113609656
         """
         target = await self.player_or_streamer(ctx, player_slot_color_or_hero_name)
@@ -248,7 +248,7 @@ class LiveMatch(MMRBotBase):
         --------
         .. twitch-chat::
 
-           Irene_Adler__: !stats ta
+           IreneStreamer: !stats ta
            IrenesBot: [Spectating] [2m delay] CHLOE • TemplarAssassin lvl 12 • NW 6.8k (gold 0.4k) • KDA 0/3/3 • CS
               104/12 • Mithril Hammer, Magic Wand, Power Treads, Orb of Blight, Falcon Blade
         """
@@ -291,7 +291,7 @@ class LiveMatch(MMRBotBase):
         --------
         .. twitch-chat::
 
-           Irene_Adler__: !gpm ta
+           IreneStreamer: !gpm ta
            IrenesBot: [Spectating] [2m delay] TemplarAssassin ~612 GPM (net worth 12.3k at 20:07)
         """
         target = await self.player_or_streamer(ctx, player_slot_color_or_hero_name)
@@ -316,7 +316,7 @@ class LiveMatch(MMRBotBase):
         --------
         .. twitch-chat::
 
-           Irene_Adler__: !lead
+           IreneStreamer: !lead
            IrenesBot: [Spectating] [2m delay] Radiant 24 - Dire 17: Radiant is leading by 8.1k (5 min ago: Dire +1.2k)
         """
         match = await self.get_live_match(ctx.broadcaster.id)
@@ -346,7 +346,7 @@ class LiveMatch(MMRBotBase):
         --------
         .. twitch-chat::
 
-           Irene_Adler__: !d2pt
+           IreneStreamer: !d2pt
            IrenesBot: dota2protracker.com/hero/Templar%20Assassin
         """
         friend = await self.get_friend(ctx.broadcaster.id)

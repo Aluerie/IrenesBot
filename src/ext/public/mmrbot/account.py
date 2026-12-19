@@ -32,7 +32,7 @@ class Account(MMRBotBase):
         --------
         .. twitch-chat::
 
-           Irene_Adler__: !mmr
+           IreneStreamer: !mmr
            IrenesBot: Ancient 3
         """
         friend_id = await self.get_friend_id(ctx.broadcaster.id)
@@ -47,7 +47,7 @@ class Account(MMRBotBase):
         --------
         .. twitch-chat::
 
-           Irene_Adler__: !dotabuff
+           IreneStreamer: !dotabuff
            IrenesBot: dotabuff.com/players/123456789
         """
         friend_id = await self.get_friend_id(ctx.broadcaster.id)
@@ -64,7 +64,7 @@ class Account(MMRBotBase):
         --------
         .. twitch-chat::
 
-           Irene_Adler__: !lastseen
+           IreneStreamer: !lastseen
            IrenesBot: Xasthur id=198649370 status=Offline/Invisible - last seen in a match 33m40s ago
         """
         account = await self.local_api.get_streamer(ctx.broadcaster.id)
@@ -87,7 +87,7 @@ class Account(MMRBotBase):
         --------
         .. twitch-chat::
 
-           Irene_Adler__: !party
+           IreneStreamer: !party
            IrenesBot: Irene • Xasthurize (Xas) • Maria
         """
         friend = await self.get_friend(ctx.broadcaster.id)
@@ -141,7 +141,7 @@ class Account(MMRBotBase):
         --------
         .. twitch-chat::
 
-           Irene_Adler__: !steam-invite 123456789
+           IreneStreamer: !steam-invite 123456789
            IrenesBot: Waiting an hour for a friend request from Irene (123456789): add me
               steamcommunity.com/id/irenesbot
         """

@@ -9,8 +9,8 @@ from [_extensions/twitch_chat.py](_extensions/twitch_chat.py), so write the text
 A command's example goes in the `Examples` section of its docstring, next to the code that builds the answer,
 and `.. autochatcommand::` shows it as the command's "Examples" box.
 Indent a line deeper to continue the message above it, to keep long answers under ruff's 120 characters.
-Chatters get everyday badges (subscriber, Prime, Turbo, bits) picked by their name.
-For moderator-only commands, let a moderator run them: `:mods: BanHammer_Bea` under the directive gives her the badge.
+The cast: `IreneStreamer` (broadcaster badge), `BobModerator` (moderator badge, for moderator-only commands)
+and chatters `AliceChatter`, `ChloeChatter`, `CharlotteChatter`, who get everyday badges picked by their name.
 
 Words that are emote names become emotes. The emotes are saved in `_extensions/chat_emotes.json`;
 when the channel's emotes change, fetch them again with `make chat-emotes`.

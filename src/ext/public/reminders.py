@@ -141,12 +141,12 @@ class Reminders(Component):
         --------
         .. twitch-chat::
 
-           priya2k: !remind tomorrow 3pm water the plants
-           IrenesBot: @priya2k okay, reminder #42: Sun 20 Dec 2026, 15:00 UTC (in 22 hours) DankApprove
-           KenjiSensei: !remind every friday 18:00 MSK pay the bills
-           IrenesBot: @KenjiSensei okay, reminder #43: every Fri, first: Fri 25 Dec 2026, 18:00 MSK (in 5 days 22 hours)
-              DankApprove
-           IrenesBot: @KenjiSensei ⏰ pay the bills (🔁 every Fri, !remind delete 43 to stop)
+           AliceChatter: !remind tomorrow 3pm water the plants
+           IrenesBot: @AliceChatter okay, reminder #42: Sun 20 Dec 2026, 15:00 UTC (in 22 hours) DankApprove
+           ChloeChatter: !remind every friday 18:00 MSK pay the bills
+           IrenesBot: @ChloeChatter okay, reminder #43: every Fri, first: Fri 25 Dec 2026, 18:00 MSK (in 5 days 22
+              hours) DankApprove
+           IrenesBot: @ChloeChatter ⏰ pay the bills (🔁 every Fri, !remind delete 43 to stop)
         """
         if not text.strip():
             raise errors.BadUserInputError(USAGE)
@@ -180,10 +180,10 @@ class Reminders(Component):
         --------
         .. twitch-chat::
 
-           priya2k: !remind live watch the start
-           IrenesBot: @priya2k okay, reminder #44: I'll ping you when the stream starts (if it does within 30 days)
+           AliceChatter: !remind live watch the start
+           IrenesBot: @AliceChatter okay, reminder #44: I'll ping you when the stream starts (if it does within 30 days)
               DankApprove
-           IrenesBot: @priya2k 🔴 the stream is live: watch the start
+           IrenesBot: @AliceChatter 🔴 the stream is live: watch the start
         """
         self.check_length(text)
         await self.check_limit(ctx)
@@ -212,10 +212,10 @@ class Reminders(Component):
         --------
         .. twitch-chat::
 
-           priya2k: !remind here check the clip
-           IrenesBot: @priya2k okay, reminder #45: I'll remind you when you're back in this chat DankApprove
-           priya2k: hi chat
-           IrenesBot: @priya2k 👋 check the clip (reminder #45, set 3 hours ago)
+           AliceChatter: !remind here check the clip
+           IrenesBot: @AliceChatter okay, reminder #45: I'll remind you when you're back in this chat DankApprove
+           AliceChatter: hi chat
+           IrenesBot: @AliceChatter 👋 check the clip (reminder #45, set 3 hours ago)
         """
         if not text.strip():
             msg = 'Say what to remind you of, e.g. "!remind here check the clip".'
@@ -242,9 +242,9 @@ class Reminders(Component):
         --------
         .. twitch-chat::
 
-           priya2k: !remind list
-           IrenesBot: @priya2k your reminders: #42 in 22 hours: water the plants | #44 🔴 when live: watch the start |
-              #45 👋 when you're back: check the clip
+           AliceChatter: !remind list
+           IrenesBot: @AliceChatter your reminders: #42 in 22 hours: water the plants | #44 🔴 when live: watch the
+              start | #45 👋 when you're back: check the clip
         """
         user_id, channel_id = int(ctx.chatter.id), int(ctx.broadcaster.id)
         jobs: list[Job[ReminderData]] = [
@@ -277,8 +277,8 @@ class Reminders(Component):
         --------
         .. twitch-chat::
 
-           KenjiSensei: !remind delete 43
-           IrenesBot: @KenjiSensei deleted reminder #43: pay the bills
+           ChloeChatter: !remind delete 43
+           IrenesBot: @ChloeChatter deleted reminder #43: pay the bills
         """
         user_id = int(ctx.chatter.id)
         deleted = None
@@ -300,8 +300,8 @@ class Reminders(Component):
         --------
         .. twitch-chat::
 
-           priya2k: !remind clear
-           IrenesBot: @priya2k deleted 3 reminders.
+           AliceChatter: !remind clear
+           IrenesBot: @AliceChatter deleted 3 reminders.
         """
         user_id, channel_id = int(ctx.chatter.id), int(ctx.broadcaster.id)
         deleted = [

@@ -85,9 +85,9 @@ class StreamInformation(PersonalComponent):
         --------
         .. twitch-chat::
 
-           amara_xo: !game
+           AliceChatter: !game
            IrenesBot: Sekiro DankDolmes
-           Irene_Adler__: !game er
+           IreneStreamer: !game er
            IrenesBot: Changed game to "Elden Ring" DankMods
         """
         if game_name is None:
@@ -141,9 +141,9 @@ class StreamInformation(PersonalComponent):
         --------
         .. twitch-chat::
 
-           FelixTheCat9: !title
+           ChloeChatter: !title
            IrenesBot: Sekiro All Unique Bosses, sword based ✨
-           Irene_Adler__: !title Elden Ring blind first playthrough
+           IreneStreamer: !title Elden Ring blind first playthrough
            IrenesBot: donkHappy Changed title to "Elden Ring blind first playthrough"
         """
         if not title:
@@ -168,9 +168,8 @@ class StreamInformation(PersonalComponent):
         Examples
         --------
         .. twitch-chat::
-           :mods: BanHammer_Bea
 
-           BanHammer_Bea: !title set Elden Ring blind first playthrough
+           BobModerator: !title set Elden Ring blind first playthrough
            IrenesBot: donkHappy Set title to "Elden Ring blind first playthrough"
         """
         await self.update_title(ctx.broadcaster, title=title)
@@ -216,7 +215,7 @@ class StreamInformation(PersonalComponent):
         --------
         .. twitch-chat::
 
-           Irene_Adler__: !marker Isshin
+           IreneStreamer: !marker Isshin
            IrenesBot: Successfully created a marker. DankApprove
         """
         await ctx.broadcaster.create_stream_marker(token_for=const.UserID.Irene, description=description)
@@ -234,7 +233,7 @@ class StreamInformation(PersonalComponent):
         --------
         .. twitch-chat::
 
-           Irene_Adler__: !ads start
+           IreneStreamer: !ads start
            IrenesBot: Running ads in 3 2 1 (if possible)
         """
         await ctx.broadcaster.start_commercial(length=length)
@@ -248,7 +247,7 @@ class StreamInformation(PersonalComponent):
         --------
         .. twitch-chat::
 
-           Irene_Adler__: !ads snooze
+           IreneStreamer: !ads snooze
            IrenesBot: Snoozing next ad for 5 min DankApprove
         """
         await ctx.broadcaster.snooze_next_ad()
@@ -263,10 +262,9 @@ class StreamInformation(PersonalComponent):
         Examples
         --------
         .. twitch-chat::
-           :mods: BanHammer_Bea
 
-           BanHammer_Bea: !so @nadiaaa_
-           @system IrenesBot gave a shoutout to nadiaaa_
+           BobModerator: !so @CharlotteChatter
+           @system IrenesBot gave a shoutout to CharlotteChatter
         """
         await ctx.broadcaster.send_shoutout(to_broadcaster=user.id, moderator=const.UserID.Bot)
 
@@ -339,7 +337,7 @@ class StreamInformation(PersonalComponent):
         --------
         .. twitch-chat::
 
-           hugoo_: !song
+           AliceChatter: !song
            IrenesBot: Spotify Daft Punk - Something About Us donkJam
         """
         self.yt_music_on.clear()
@@ -356,7 +354,7 @@ class StreamInformation(PersonalComponent):
         --------
         .. twitch-chat::
 
-           AliceInChatland: !uptime
+           ChloeChatter: !uptime
            IrenesBot: 3 hours 12 minutes peepoDapper
         """
         stream = next(iter(await self.bot.fetch_streams(user_ids=[ctx.broadcaster.id])), None)

@@ -57,7 +57,7 @@ class NotablePlayers(MMRBotBase):
         --------
         .. twitch-chat::
 
-           Irene_Adler__: !npm add 86745912 Arteezy
+           IreneStreamer: !npm add 86745912 Arteezy
            IrenesBot: Saved notable player Arteezy (friend_id 86745912)
         """
         steam_user = await self.local_api.get_steam_user(friend_id)
@@ -80,7 +80,7 @@ class NotablePlayers(MMRBotBase):
         --------
         .. twitch-chat::
 
-           Irene_Adler__: !npm help
+           IreneStreamer: !npm help
            IrenesBot: !npm add 123 Arteezy • !npm remove 123 • !npm rename 123 SADBOY • where 123 is their friend_id;
               !npm find Arteezy - to get their friend_id.
         """
@@ -102,7 +102,7 @@ class NotablePlayers(MMRBotBase):
         --------
         .. twitch-chat::
 
-           Irene_Adler__: !npm remove 86745912
+           IreneStreamer: !npm remove 86745912
            IrenesBot: Removed Arteezy (friend_id 86745912) from notable players
         """
         query = """
@@ -125,7 +125,7 @@ class NotablePlayers(MMRBotBase):
         --------
         .. twitch-chat::
 
-           Irene_Adler__: !npm find arteezy
+           IreneStreamer: !npm find arteezy
            IrenesBot: 3 most similar entries "arteezy": Arteezy id=86745912 • Ari id=111620041 • Ame id=898754153
         """
         query = """

@@ -110,7 +110,7 @@ class Tools(Component):
         --------
         .. twitch-chat::
 
-           yukiii_: !clip what a play -d 15
+           AliceChatter: !clip what a play -d 15
            IrenesBot: clips.twitch.tv/AwkwardHelplessSalamanderSwiftRage
         """
         if flags.duration is not None and not 5 <= flags.duration <= 60:
@@ -153,11 +153,11 @@ class Tools(Component):
         --------
         .. twitch-chat::
 
-           Theo_dota: !convert 5 km to mi
+           ChloeChatter: !convert 5 km to mi
            IrenesBot: 📏 5 km = 3.10686 mi
-           priya2k: !convert 20 c to f
+           CharlotteChatter: !convert 20 c to f
            IrenesBot: 📏 20°C = 68°F
-           Theo_dota: !convert 100 usd to eur
+           ChloeChatter: !convert 100 usd to eur
            IrenesBot: 💱 100.00 USD = 95.37 EUR (rates of 2026-12-18)
         """
         parsed = units.parse_conversion(conversion)
@@ -200,9 +200,9 @@ class Tools(Component):
         --------
         .. twitch-chat::
 
-           LucasGG: !calc 2^10 / 3
+           CharlotteChatter: !calc 2^10 / 3
            IrenesBot: 🧮 2^10 / 3 = 341.333333333
-           fatima_plays: !calc log(1000, 10)
+           AliceChatter: !calc log(1000, 10)
            IrenesBot: 🧮 log(1000, 10) = 3
         """
         result = calc.evaluate(expression)
@@ -224,12 +224,12 @@ class Tools(Component):
         --------
         .. twitch-chat::
 
-           jasper__: !time MSK
+           AliceChatter: !time MSK
            IrenesBot: 🕐 It's 23:37 on Sat 19 Dec in MSK (Europe/Moscow, UTC+3).
-           Maria_B: !time Tokyo
+           ChloeChatter: !time Tokyo
            IrenesBot: 🕐 It's 05:37 on Sun 20 Dec in Tokyo, Japan (Asia/Tokyo, UTC+9).
-           Irene_Adler__: !time @jasper__
-           IrenesBot: 🕐 It's 23:37 on Sat 19 Dec for jasper__ (Europe/Moscow, UTC+3).
+           IreneStreamer: !time @AliceChatter
+           IrenesBot: 🕐 It's 23:37 on Sat 19 Dec for AliceChatter (Europe/Moscow, UTC+3).
         """
         where = where.strip()
         if not where:
@@ -275,14 +275,14 @@ class Tools(Component):
         --------
         .. twitch-chat::
 
-           RosaRiot: !timezone MSK
-           IrenesBot: @RosaRiot saved your timezone: Europe/Moscow, UTC+3, it's 23:37 there now. !remind and !time use
-              it from now on DankApprove
-           mateo_04: !timezone Tbilisi
-           IrenesBot: @mateo_04 saved your timezone: Asia/Tbilisi, UTC+4 (found by Tbilisi, Georgia), it's 00:37 there
-              now. !remind and !time use it from now on DankApprove
-           RosaRiot: !timezone
-           IrenesBot: @RosaRiot your timezone is Europe/Moscow, UTC+3, it's 23:37 there now.
+           ChloeChatter: !timezone MSK
+           IrenesBot: @ChloeChatter saved your timezone: Europe/Moscow, UTC+3, it's 23:37 there now. !remind and !time
+              use it from now on DankApprove
+           CharlotteChatter: !timezone Tbilisi
+           IrenesBot: @CharlotteChatter saved your timezone: Asia/Tbilisi, UTC+4 (found by Tbilisi, Georgia), it's 00:37
+              there now. !remind and !time use it from now on DankApprove
+           ChloeChatter: !timezone
+           IrenesBot: @ChloeChatter your timezone is Europe/Moscow, UTC+3, it's 23:37 there now.
         """
         mention, query = ctx.chatter.mention, timezone.strip()
         if not query:

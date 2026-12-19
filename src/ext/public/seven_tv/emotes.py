@@ -84,11 +84,10 @@ class EmoteCommands(SevenTVBase):
         Examples
         --------
         .. twitch-chat::
-           :mods: BanHammer_Bea
 
-           Irene_Adler__: !7tv add https://7tv.app/emotes/01FP8TR8G8000EJT2EVEY3JQTF SMH
+           IreneStreamer: !7tv add https://7tv.app/emotes/01FP8TR8G8000EJT2EVEY3JQTF SMH
            IrenesBot: Added SMH FeelsDankMan
-           BanHammer_Bea: !add DinoDance
+           BobModerator: !add DinoDance
            IrenesBot: Added DinoDance FeelsDankMan
         """
         await self.add_helper(ctx, emote_id_link_or_name, alias)
@@ -174,7 +173,7 @@ class EmoteCommands(SevenTVBase):
         --------
         .. twitch-chat::
 
-           Irene_Adler__: !7tv rename smh SMH
+           IreneStreamer: !7tv rename smh SMH
            IrenesBot: Renamed smh to SMH FeelsDankMan
         """
         await self.rename_emote_worker(ctx, emote_id_link_or_name, new_alias)
@@ -226,7 +225,7 @@ class EmoteCommands(SevenTVBase):
         --------
         .. twitch-chat::
 
-           Irene_Adler__: !7tv remove DinoDance
+           IreneStreamer: !7tv remove DinoDance
            IrenesBot: Removed DinoDance FeelsDankMan
         """
         await self.remove_emote_worker(ctx, emote_id_link_or_name)
@@ -311,9 +310,9 @@ class EmoteCommands(SevenTVBase):
         .. twitch-chat::
 
            @reward Add 7TV emote (limited slots, old cycle out) (10)
-           tobi_ttv: smh
+           AliceChatter: smh
            IrenesBot: Added smh, cycled out catJAM FeelsDankMan
-           tobi_ttv: !replace 01F6R50PYR0004V0XPDH2CKXCH
+           AliceChatter: !replace 01F6R50PYR0004V0XPDH2CKXCH
            IrenesBot: Replaced your last emote with DuckSmh FeelsDankMan
         """
         await self.replace_emote_worker(ctx, emote_id_link_or_name, alias)
@@ -372,10 +371,10 @@ class EmoteCommands(SevenTVBase):
         --------
         .. twitch-chat::
 
-           amara_xo: !who-added DinoDance
-           IrenesBot: Temp emote: it was added by amara_xo FeelsDankMan
-           FelixTheCat9: !who-added Erm
-           IrenesBot: Permanent emote: it was added by Irene_Adler__ FeelsDankMan
+           ChloeChatter: !who-added DinoDance
+           IrenesBot: Temp emote: it was added by ChloeChatter FeelsDankMan
+           CharlotteChatter: !who-added Erm
+           IrenesBot: Permanent emote: it was added by IreneStreamer FeelsDankMan
         """
         await self.get_who_added(ctx, emote_id_link_or_name)
 

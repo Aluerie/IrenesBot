@@ -168,7 +168,7 @@ class EmoteChecker(PersonalComponent):
         --------
         .. twitch-chat::
 
-           Irene_Adler__: !potat
+           IreneStreamer: !potat
            IrenesBot: (#)mergeset 01FAQVCS500002EV4FV330P46A 01JS1XW1PAAKP34984FDYZVDR7 as:"Default but Dota 2"
         """
         await ctx.send(

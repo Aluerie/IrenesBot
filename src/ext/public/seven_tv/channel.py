@@ -47,7 +47,7 @@ class ChannelSetup(SevenTVBase):
         --------
         .. twitch-chat::
 
-           Irene_Adler__: !7tv editor status
+           IreneStreamer: !7tv editor status
            IrenesBot: 7tv editor invite is accepted and permissions are good FeelsDankMan
         """
         await self.validate_editor_status(ctx)
@@ -64,7 +64,7 @@ class ChannelSetup(SevenTVBase):
         --------
         .. twitch-chat::
 
-           Irene_Adler__: !7tv editor guide
+           IreneStreamer: !7tv editor guide
            IrenesBot: 1️⃣ Go to 7tv.app/settings/editors 2️⃣ Add Editor > @IrenesBot, make sure 'Emote Sets > Manage'
               permission is given 3️⃣ Use '!7tv editor accept' command to make the bot accept the editor role
               FeelsDankMan
@@ -89,7 +89,7 @@ class ChannelSetup(SevenTVBase):
         --------
         .. twitch-chat::
 
-           Irene_Adler__: !7tv editor accept
+           IreneStreamer: !7tv editor accept
            IrenesBot: Just accepted your 7TV editor request; also linked bot's 7tv features to your 'Irene's emotes'
               emote set (01HKQ8X3Z8000A6WZ1V6Y0DZCE) FeelsDankMan
         """
@@ -122,7 +122,7 @@ class ChannelSetup(SevenTVBase):
         --------
         .. twitch-chat::
 
-           Irene_Adler__: !7tv emoteset attach
+           IreneStreamer: !7tv emoteset attach
            IrenesBot: Successfully linked bot's 7tv features to your 'Irene's emotes' emote set
               (01HKQ8X3Z8000A6WZ1V6Y0DZCE) FeelsDankMan
         """
@@ -137,7 +137,7 @@ class ChannelSetup(SevenTVBase):
         --------
         .. twitch-chat::
 
-           zoe_zzz: !7tv emoteset status
+           ChloeChatter: !7tv emoteset status
            IrenesBot: Attached to the 'Irene's emotes' emote set: 7tv.app/emote-sets/01HKQ8X3Z8000A6WZ1V6Y0DZCE
               FeelsDankMan
         """
@@ -191,8 +191,8 @@ class ChannelSetup(SevenTVBase):
         --------
         .. twitch-chat::
 
-           omar_t: !7tv editors
-           IrenesBot: Irene_Adler__ • Maria_B • alexx_99 FeelsDankMan
+           CharlotteChatter: !7tv editors
+           IrenesBot: IreneStreamer • AliceChatter • ChloeChatter FeelsDankMan
         """
         editors = await self.refresh_stv_editors(ctx.broadcaster.id)
         content = " \N{BULLET} ".join(editor.name for editor in editors)
@@ -224,11 +224,10 @@ class ChannelSetup(SevenTVBase):
         Examples
         --------
         .. twitch-chat::
-           :mods: BanHammer_Bea
 
-           BanHammer_Bea: !7tv settings allow-common-words
+           BobModerator: !7tv settings allow-common-words
            IrenesBot: Common words are not allowed for 7tv emote aliases in this stream FeelsDankMan
-           Irene_Adler__: !7tv settings allow-common-words yes
+           IreneStreamer: !7tv settings allow-common-words yes
            IrenesBot: Changed allow-common-words setting to 'True' FeelsDankMan
         """
         if new_state is None:

@@ -73,13 +73,13 @@ class PermanentEmotes(SevenTVBase):
         --------
         .. twitch-chat::
 
-           Irene_Adler__: !7tv permanent create
+           IreneStreamer: !7tv permanent create
            IrenesBot: Created Add Permanent Emote channel points reward; PS. if you want to edit it (e.g. text or color)
               - visit your creator dashboard
               (dashboard.twitch.tv/u/irene_adler__/viewer-rewards/channel-points/rewards). Just don't remove `Require
               Viewer to Enter Text`, please FeelsDankMan
            @reward Add 7TV emote (10)
-           nadiaaa_: https://7tv.app/emotes/01FP8TR8G8000EJT2EVEY3JQTF smh
+           CharlotteChatter: https://7tv.app/emotes/01FP8TR8G8000EJT2EVEY3JQTF smh
            IrenesBot: Added smh FeelsDankMan
         """
         await self.create_custom_reward_helper(
@@ -101,7 +101,7 @@ class PermanentEmotes(SevenTVBase):
         --------
         .. twitch-chat::
 
-           hugoo_: !7tv permanent status
+           AliceChatter: !7tv permanent status
            IrenesBot: title=Add 7TV emote • cost=10 • reward_id=8f0a3b2c-5d1e-4f6a-9b7c-2e4d6f8a1b3c FeelsDankMan
         """
         custom_reward = await self.get_custom_reward(self.permanent, ctx.broadcaster)
