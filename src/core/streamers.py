@@ -107,12 +107,19 @@ class StreamerIndex(commands.Component):
         streamer.online = False
         streamer.started_dt = None
 
+    @commands.Component.listener(name="user_update")
+    async def rename(self, update: twitchio.UserUpdate) -> None:
+        """Save the new display name of a streamer who renamed themselves on Twitch."""
+        query = "UPDATE tokens SET display_name = $1 WHERE user_id = $2 AND display_name IS DISTINCT FROM $1;"
+        await self.bot.pool.execute(query, update.user.display_name, update.user.id)
+
     @loop(time=dt.time(hour=6, minute=34, second=10))
     async def sync_display_names(self) -> None:
         """Update `tokens.display_name` for streamers who renamed themselves on Twitch.
 
-        The bot identifies everyone by their Twitch id,
-        so this only keeps the names readable when I browse the database.
+        `rename` keeps the names up to date as it happens, this catches the renames it missed,
+        e.g. while the bot was down. The bot identifies everyone by their Twitch id, but Dota2Bot's
+        owner-only `!spectate` finds streamers by these names, and they keep the database readable.
         """
         query = "SELECT user_id, display_name FROM tokens;"
         rows = await self.bot.pool.fetch_as(StreamerNameRow, query)

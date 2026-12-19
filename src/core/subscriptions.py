@@ -119,6 +119,8 @@ def get_public_subscriptions(
         eventsub.StreamOfflineSubscription(broadcaster_user_id=user),
         # ✅ Stream went live                              No authorization required
         eventsub.StreamOnlineSubscription(broadcaster_user_id=user),
+        # ✅ User update (display name)                    No authorization required (email needs user:read:email)
+        eventsub.UserUpdateSubscription(user_id=user if isinstance(user, str) else user.id),
     ]
 
 
