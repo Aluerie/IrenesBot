@@ -6,13 +6,14 @@
 ⚠️ Functionality restrictions reminder
 #############################################
 
-Unfortunately, due to implementation specifics and Valve being stupid -
-currently for the :iconify:`thesvg-color:dota-2` Dota 2 features to work:
+For the :iconify:`thesvg-color:dota-2` Dota 2 features to work, you need to add the bot to your Steam friends
+(read next section to learn how). That's it: you can appear Invisible or Offline in Steam, the bot still finds your match.
 
-1. You need to add the bot to your steam friends (read next section to learn how)
-2. While playing Dota 2, you also need to be 🟢green-online in :iconify:`thesvg-color:dota-2` Dota 2
-   (and have rich presence visible to friends in your privacy settings - so no activity hiding)
-   for the bot to be able to see your status live.
+A few notes:
+
+* The bot checks your match every 30 seconds, and the match data comes with the usual 2 minutes of spectator delay.
+  So the players show up a minute or two after you accept the match, and their heroes about 2 minutes after the draft.
+* ``!party`` only works while you appear online in Steam: Steam doesn't show the party of people who appear offline.
 
 
 🫂 How to connect with the bot's Steam account
@@ -196,12 +197,12 @@ The commands below work exactly in the same fashion as :iconify:`logos:twitch` `
 
         Last Seen
       - !lastseen !status
-      - Show which account the bot has spotted you playing Dota 2 last on.
+      - Show which account the bot has spotted you in a match on last.
         The bot considers that account as "active" for the purposes of the commands above.
       - .. twitch-chat::
 
            Irene_Adler__: !lastseen
-           IrenesBot: Xasthur id=198649370 status=RichPresenceNone - last seen 33m40s ago
+           IrenesBot: Xasthur id=198649370 status=Offline/Invisible - last seen in a match 33m40s ago
     * - .. _command-d2pt:
 
         D2PT Hero Builds
@@ -234,12 +235,6 @@ Some short instructions for :iconify:`logos:twitch` `@PotatBotat <https://www.tw
 * You can find your ``<Primary set ID>`` (the first argument) by copying the last part of the URL to your own main emote set;
 * :iconify:`logos:twitch` `@PotatBotat <https://www.twitch.tv/PotatBotat>`_ will create a new emote set trying to merge the provided ones; if there are more than 1000 emotes in total - some emotes from the 2nd set won't make it;
 * Now you can switch between your main set and a merged version;
-
-🌈 In future
-#############
-
-Hopefully, another implementation for these features (using :iconify:`thesvg-color:dota-2` Dota 2 Game State Integration) is coming soon™️.
-It won't have mentioned restrictions but you will have to put a ``.cfg`` file into the :iconify:`thesvg-color:dota-2` Dota 2 directory.
 
 🙋🏻 Notable Players Management
 ###############################

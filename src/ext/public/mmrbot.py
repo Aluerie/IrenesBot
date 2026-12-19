@@ -19,7 +19,7 @@ from dataclasses import dataclass
 from typing import TYPE_CHECKING, Any, override
 from urllib import parse as url_parse
 
-from steam.ext.dota2 import Hero, Item, LobbyType, MatchOutcome
+from steam.ext.dota2 import Item, LobbyType, MatchOutcome
 from twitchio.ext import commands
 
 from config import env
@@ -372,18 +372,14 @@ class MMRBot(Component):
         account = await self.local_api.get_streamer(broadcaster_id)
         return account.friend_id
 
-    async def get_friend(self, broadcaster_id: str, *, is_green_online_required: bool = True) -> local.Friend:
+    async def get_friend(self, broadcaster_id: str) -> local.Friend:
         """Find broadcaster's steam friend.
 
         Note that we only return their last-seen account.
         We assume the last-seen account is the one they want to use commands against.
         """
         friend_id = await self.get_friend_id(broadcaster_id)
-        friend = await self.local_api.get_friend(friend_id)
-        if is_green_online_required and not friend.is_playing_dota:
-            msg = "Inactive command \N{BULLET} it requires streamer to be green-online \N{LARGE GREEN CIRCLE} in Dota 2"
-            raise errors.RespondWithError(msg)
-        return friend
+        return await self.local_api.get_friend(friend_id)
 
     # --- LIVE GAME ----------------------------------------------------------------------------------------------------
 
@@ -770,12 +766,10 @@ class MMRBot(Component):
         account = await self.local_api.get_streamer(ctx.broadcaster.id)
         streamer = await self.local_api.get_friend(account.friend_id)
         if account.last_seen is None:
-            seen = "never seen green-online in Dota 2 yet"
+            seen = "never seen in a match yet"
         else:
             delta = clock.utcnow() - account.last_seen
-            seen = (
-                f"changed to it {clock.human_timedelta(delta, mode='short')} ago (while being green-online in Dota 2)"
-            )
+            seen = f"last seen in a match {clock.human_timedelta(delta, mode='short')} ago"
         response = f"{streamer.name} id={streamer.id} status={streamer.status} - {seen}"
         await ctx.send(response)
 
@@ -787,7 +781,8 @@ class MMRBot(Component):
         # the party includes the streamer themselves
         member_ids = [member_id for member_id in friend.party if member_id != friend.id]
         if not member_ids:
-            msg = "Streamer is not in a party."
+            # the party comes from Rich Presence, which Steam doesn't show for people who appear offline
+            msg = "Streamer is not in a party (or appears offline in Steam, then I can't see it)."
             raise errors.RespondWithError(msg)
 
         query = (
@@ -862,12 +857,14 @@ class MMRBot(Component):
     async def dota2protracker_hero_page(self, ctx: Context) -> None:
         """Show Dota 2 Pro Tracker page for the currently played hero."""
         friend = await self.get_friend(ctx.broadcaster.id)
-        npc_hero_name = friend.raw_rich_presence.get("param2")
-        if npc_hero_name is not None:
-            hero = Hero.create_from_npc_dota_hero_name(npc_hero_name.removeprefix("#"))
-            response = url_parse.quote(f"dota2protracker.com/hero/{hero.display_name}")
+        match = friend.live_match
+        player = None if match is None else next((p for p in match.players if p.id == friend.id), None)
+        if player is not None and player.hero:
+            response = url_parse.quote(f"dota2protracker.com/hero/{player.hero.display_name}")
+        elif match is not None and match.tag == "spectating":
+            response = "The streamer is spectating, not playing."
         else:
-            response = "The streamer has not picked a hero yet."
+            response = "The streamer has not picked a hero yet (or it hasn't come through the 2 minutes delay)."
         await ctx.send(response)
 
     @commands.is_owner()

@@ -181,7 +181,7 @@ class Bot(BotBase, commands.AutoBot):
         # the scheduler starts running jobs in `setup_hook`.
         self.scheduler: Scheduler = Scheduler(pool, on_error=self.on_scheduler_error)
         self.log_notifier: LogNotifier = LogNotifier(self)
-        """Sends warnings and logged errors to the errors channel, once `setup_hook` starts it."""
+        """Sends warnings and logged errors to #bots, once `setup_hook` starts it."""
         self.timezones: ChatterTimezones = ChatterTimezones(pool)
         """Timezones that chatters saved with ``!timezone``."""
 
