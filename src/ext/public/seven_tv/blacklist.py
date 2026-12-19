@@ -220,13 +220,16 @@ class Blacklist(SevenTVBase):
         if selected_emote_id is None:
             msg = f"This is not a known temporary emote {self.EMOTE}"
             raise errors.RespondWithError(msg)
+        alias = await self.emote_alias(emote_set, selected_emote_id)
         with contextlib.suppress(EmoteNotFoundError):
             await emote_set.remove_emote(emote_id=selected_emote_id)
         await self.delete_from_cycle_emotes(selected_emote_id, emote_set.id)
 
-        query = "SELECT remove_only FROM stv_blacklist_rewards WHERE broadcaster_id = $1"
-        remove_only: bool = await self.bot.pool.fetchval(query, redemption.broadcaster.id)
-        if not remove_only:
+        query = "SELECT duration, remove_only FROM stv_blacklist_rewards WHERE broadcaster_id = $1"
+        settings = await self.bot.pool.fetchrow_as(BlacklistSettingsRow, query, redemption.broadcaster.id)
+        assert settings is not None  # `validate_reward_id` found the reward
+        content = f"Removed {alias}"
+        if not settings.remove_only:
             # Blacklist the emote.
             query = """
                 INSERT INTO stv_blacklist_emotes
@@ -234,8 +237,9 @@ class Blacklist(SevenTVBase):
                 VALUES ($1, $2, $3)
             """
             await self.bot.pool.execute(query, emote.id, redemption.broadcaster.id, redemption.user.id)
+            content += f" and blacklisted it for {clock.human_timedelta(hours=settings.duration)}"
 
-        await rewards.respond(redemption, f"Done {self.EMOTE}", sender=self.bot.bot_id)
+        await rewards.respond(redemption, f"{content} {self.EMOTE}", sender=self.bot.bot_id)
         await rewards.fulfill(redemption)
         log.info("Done with blacklist redemption for ({})", emote.id)
 

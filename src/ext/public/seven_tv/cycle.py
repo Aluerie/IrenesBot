@@ -227,7 +227,8 @@ class CycleEmotes(SevenTVBase):
         if emote_id is None:
             msg = "This emote is not related to 'Add Cycle Emote' reward."
             raise errors.RespondWithError(msg)
-        await ctx.send(f"'{emote_id_link_or_name:.id}' was removed from the cycling emote list {self.EMOTE}")
+        alias = await self.emote_alias(await self.select_emote_set(ctx.broadcaster.id), emote_id)
+        await ctx.send(f"{alias} won't be cycled out anymore, it stays for good {self.EMOTE}")
 
     @stv_cycle.command(name="show-emotes", aliases=["all-emotes"])
     async def stv_cycle_showemotes(self, ctx: Context) -> None:
@@ -278,9 +279,12 @@ class CycleEmotes(SevenTVBase):
         # Step 4. Cycle out the oldest emote(-s) over the limit and add the requested emote.
         # One redemption at a time per channel: two at once would pick the same emotes to cycle out.
         async with self.cycle_locks[redemption.broadcaster.id]:
-            await self.cycle_in_emote(redemption, emote_set, emote, alias)
+            cycled_out = await self.cycle_in_emote(redemption, emote_set, emote, alias)
 
-        await rewards.respond(redemption, f"Done {self.EMOTE}", sender=self.bot.bot_id)
+        content = f"Added {await self.new_emote_name(emote, alias)}"
+        if cycled_out:
+            content += f", cycled out {' '.join(cycled_out)}"
+        await rewards.respond(redemption, f"{content} {self.EMOTE}", sender=self.bot.bot_id)
         await rewards.fulfill(redemption)
         log.info("Done with cycle redemption for '{}' ({})", alias, emote.id)
 
@@ -290,8 +294,14 @@ class CycleEmotes(SevenTVBase):
         emote_set: PartialEmoteSet,
         emote: PartialEmote,
         alias: str | None,
-    ) -> None:
-        """Add a cycle emote, removing the oldest cycle emotes that go over the channel's emote limit."""
+    ) -> list[str]:
+        """Add a cycle emote, removing the oldest cycle emotes that go over the channel's emote limit.
+
+        Returns
+        -------
+        list[str]
+            The names of the emotes it removed.
+        """
         query = """
             SELECT e.emote_id
             FROM stv_cycle_emotes e
@@ -308,6 +318,7 @@ class CycleEmotes(SevenTVBase):
             r for (r,) in await self.bot.pool.fetch(query, redemption.broadcaster.id, emote_set.id)
         ]
         log.debug("Cycling out emotes #{}", emote_ids_to_remove)
+        cycled_out = [await self.emote_alias(emote_set, emote_id) for emote_id in emote_ids_to_remove]
         await swap_emotes(emote_set, remove=emote_ids_to_remove, emote_id=emote.id, emote_alias=alias)
 
         # only now that the emote set changed: if the swap failed, the cycled-out emotes are still there
@@ -319,6 +330,7 @@ class CycleEmotes(SevenTVBase):
             VALUES ($1, $2, $3, $4)
         """
         await self.bot.pool.execute(query, emote.id, redemption.broadcaster.id, emote_set.id, redemption.user.id)
+        return cycled_out
 
     @commands.Component.listener(name="custom_redemption_add")
     async def channel_points_cycle_redeem(self, redemption: twitchio.ChannelPointsRedemptionAdd) -> None:

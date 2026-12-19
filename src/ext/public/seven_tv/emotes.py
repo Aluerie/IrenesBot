@@ -53,8 +53,7 @@ class EmoteCommands(SevenTVBase):
         """
         emote_set = await self.select_emote_set(ctx.broadcaster.id)
         await emote_set.add_emote(emote_id=emote.id, emote_alias=alias)
-        name = alias or (await emote.fetch()).default_name
-        await ctx.send(f"Added {name} {self.EMOTE}")
+        await ctx.send(f"Added {await self.new_emote_name(emote, alias)} {self.EMOTE}")
 
     @is_broadcaster_dev_or_editor()
     @stv.command(name="add")
@@ -262,8 +261,7 @@ class EmoteCommands(SevenTVBase):
                 WHERE broadcaster_id = $2 AND emote_id = $3 AND requested_by = $4;
             """
             await self.bot.pool.execute(query, emote.id, ctx.broadcaster.id, row["emote_id"], ctx.chatter.id)
-        name = alias or (await emote.fetch()).default_name
-        await ctx.send(f"Replaced your last emote with {name} {self.EMOTE}")
+        await ctx.send(f"Replaced your last emote with {await self.new_emote_name(emote, alias)} {self.EMOTE}")
 
     @is_broadcaster_dev_editor_or_adder()
     @stv.command(name="replace")

@@ -135,7 +135,8 @@ class PermanentEmotes(SevenTVBase):
         await emote_set.add_emote(emote_id=emote.id, emote_alias=alias)
         log.debug("Added #{}", emote.id)
 
-        await rewards.respond(redemption, f"Done {self.EMOTE}", sender=self.bot.bot_id)
+        name = await self.new_emote_name(emote, alias)
+        await rewards.respond(redemption, f"Added {name} {self.EMOTE}", sender=self.bot.bot_id)
         await rewards.fulfill(redemption)
         log.info("Done with the redemption '{}' ({})", alias, emote.id)
 

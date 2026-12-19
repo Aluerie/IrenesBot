@@ -512,6 +512,17 @@ class SevenTVBase(Component):
         await self.watch_attached_emote_sets()
         return f"linked bot's 7tv features to your '{emote_set_name}' emote set ({emote_set_id}) {self.EMOTE}"
 
+    async def new_emote_name(self, emote: PartialEmote, alias: str | None) -> str:
+        """Get the name an emote is added under, for chat: its alias, or its own name if there is no alias."""
+        return alias or (await emote.fetch()).default_name
+
+    async def emote_alias(self, emote_set: PartialEmoteSet, emote_id: str) -> str:
+        """Get an emote's name in the emote set, for chat; its ID if it isn't there (e.g. someone removed it)."""
+        try:
+            return await emote_set.fetch_emote_alias(emote_id)
+        except EmoteNotFoundError:
+            return emote_id
+
     async def delete_from_cycle_emotes(self, emote_id: str, emote_set_id: str) -> None:
         """Delete an emote from ``stv_cycle_emotes``."""
         query = "DELETE FROM stv_cycle_emotes WHERE emote_id = $1 AND emote_set_id = $2"
