@@ -129,7 +129,7 @@ class Reminders(Component):
     @commands.cooldown(rate=3, per=30, key=commands.BucketType.chatter)
     @commands.group(name="remind", aliases=["remindme", "reminder"], invoke_fallback=True)
     async def remind_group(self, ctx: Context, *, text: str = "") -> None:
-        """Remind you in chat after some time, at some time, or again and again.
+        """⏰ Remind you in chat after some time, at some time, or again and again.
 
         Start with the time, then say what to remind of: ``!remind 10m stretch``,
         ``!remind tomorrow 3pm water the plants``, ``!remind every friday 18:00 lunch``.
@@ -174,7 +174,7 @@ class Reminders(Component):
 
     @remind_group.command(name="live", aliases=["stream", "online"])
     async def remind_live(self, ctx: Context, *, text: str = "") -> None:
-        """Remind you when this channel goes live, e.g. ``!remind live watch the start``.
+        """🔴 Remind you when this channel goes live, e.g. ``!remind live watch the start``.
 
         Examples
         --------
@@ -203,7 +203,7 @@ class Reminders(Component):
 
     @remind_group.command(name="here", aliases=["back"])
     async def remind_here(self, ctx: Context, *, text: str = "") -> None:
-        """Remind you the next time you come back to this chat, e.g. ``!remind here check the clip``.
+        """👀 Remind you the next time you come back to this chat, e.g. ``!remind here check the clip``.
 
         It arrives as a reply to your first message here after at least 10 minutes of silence
         (if you come back within 30 days).
@@ -236,7 +236,7 @@ class Reminders(Component):
 
     @remind_group.command(name="list", aliases=["all"])
     async def remind_list(self, ctx: Context) -> None:
-        """Show your reminders in this channel.
+        """📋 Show your reminders in this channel.
 
         Examples
         --------
@@ -269,7 +269,7 @@ class Reminders(Component):
 
     @remind_group.command(name="delete", aliases=["cancel", "remove", "del", "stop"])
     async def remind_delete(self, ctx: Context, reminder_id: int) -> None:
-        """Delete one of your reminders by its ID (a repeating one stops).
+        """🗑️ Delete one of your reminders by its ID (a repeating one stops).
 
         For example ``!remind delete 12``; the IDs are in ``!remind list``.
 
@@ -294,7 +294,7 @@ class Reminders(Component):
 
     @remind_group.command(name="clear")
     async def remind_clear(self, ctx: Context) -> None:
-        """Delete all your reminders in this channel, and the missed pings waiting for you here.
+        """🧹 Delete all your reminders in this channel, and the missed pings waiting for you here.
 
         Examples
         --------

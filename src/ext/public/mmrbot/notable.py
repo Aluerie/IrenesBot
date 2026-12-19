@@ -39,7 +39,7 @@ class NotablePlayers(MMRBotBase):
     @guards.is_production()
     @commands.group(name="npm", aliases=["np-dev"], invoke_fallback=True)
     async def npm_group(self, ctx: Context) -> None:
-        """Group command for trusted people to manage the list of notable players in the database."""
+        """🧩 Commands for trusted people to manage the notable players that ``!np`` and ``!party`` name."""
         message = (
             '"!npm" is a group command: use it together with its subcommands (add, help, remove, find), '
             'i.e. "!npm add 123 Arteezy"'
@@ -49,7 +49,7 @@ class NotablePlayers(MMRBotBase):
     @is_allowed_to_add_notable()
     @npm_group.command(name="add", aliases=["edit", "rename"])
     async def npm_add(self, ctx: Context, friend_id: int, *, name: str) -> None:
-        """Add a notable player to the database.
+        """📝 Add a notable player by their Steam friend ID, or rename one.
 
         As aliases show - this command is identical to ``!npm rename``.
 
@@ -74,7 +74,7 @@ class NotablePlayers(MMRBotBase):
     @is_allowed_to_add_notable()
     @npm_group.command(name="help")
     async def npm_help(self, ctx: Context) -> None:
-        """Show small help for ``!npm`` commands.
+        """❓ Show a short help for the ``!npm`` commands.
 
         Examples
         --------
@@ -96,7 +96,7 @@ class NotablePlayers(MMRBotBase):
     @is_allowed_to_add_notable()
     @npm_group.command(name="remove")
     async def npm_remove(self, ctx: Context, friend_id: int) -> None:
-        """Remove a notable player from the database.
+        """🗑️ Remove a notable player.
 
         Examples
         --------
@@ -119,7 +119,7 @@ class NotablePlayers(MMRBotBase):
     @is_allowed_to_add_notable()
     @npm_group.command(name="find")
     async def npm_find(self, ctx: Context, *, name: str) -> None:
-        """Find a notable player from the database.
+        """🔍 Find notable players by name, with their Steam friend IDs.
 
         Examples
         --------

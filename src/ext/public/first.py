@@ -71,7 +71,7 @@ class FirstChatterChannelRewardManagement(Component):
     @guards.is_broadcaster_or_dev()
     @commands.command()
     async def setup_first_reward(self, ctx: Context) -> None:
-        """Set up First Chatter Channel Reward in the broadcaster channel.
+        """🥇 Create the "First!" channel points reward in your channel.
 
         Examples
         --------
@@ -118,7 +118,7 @@ class FirstChatterChannelRewardManagement(Component):
     @guards.is_broadcaster_or_dev()
     @commands.command()
     async def fix_first_reward(self, ctx: Context) -> None:
-        """Fix First Chatter Channel Reward attributes in the broadcaster channel.
+        """🔧 Fix the "First!" reward's limits, so it can be redeemed only once per stream.
 
         Examples
         --------
@@ -359,7 +359,7 @@ class FirstChatterChannelRewardManagement(Component):
 
     @commands.command(aliases=["first"])
     async def firsts(self, ctx: Context) -> None:
-        """Get top5 first redeemers.
+        """🏆 Show the top 5 chatters who were "First!" most often in this channel.
 
         Examples
         --------

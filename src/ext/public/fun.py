@@ -51,7 +51,7 @@ class Fun(Component):
 
     @commands.command(aliases=["dice"])
     async def roll(self, ctx: Context, *, dice: str = "d6") -> None:
-        """🎲 Roll dice.
+        """🎲 Roll dice: a d6, or any dice like d20 or 2d6+3.
 
         Parameters
         ----------

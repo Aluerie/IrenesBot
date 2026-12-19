@@ -96,7 +96,7 @@ class Tools(Component):
     @commands.cooldown(rate=1, per=dt.timedelta(seconds=30), key=commands.BucketType.channel)
     @commands.command()
     async def clip(self, ctx: Context, *, flags: ClipFlags) -> None:
-        """Create a clip.
+        """🎬 Clip the stream, with a title and a length if you like.
 
         Parameters
         ----------
@@ -210,7 +210,7 @@ class Tools(Component):
 
     @commands.command(name="time", aliases=["clock"])
     async def time_command(self, ctx: Context, *, where: str = "") -> None:
-        """🕐 Get the current time: the streamer's, in a timezone or a city, or a chatter's.
+        """🕐 Show the current time: the streamer's, in a timezone or a city, or a chatter's.
 
         People save their timezones with ``!timezone <timezone>``.
 

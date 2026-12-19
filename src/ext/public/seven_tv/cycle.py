@@ -73,7 +73,7 @@ class CycleEmotes(SevenTVBase):
 
     @stv.group(name="cycle", invoke_fallback=True)
     async def stv_cycle(self, ctx: Context) -> None:
-        """Group command for `!7tv cycle`.
+        """🧩 Commands for the "Add Cycle Emote" reward.
 
         These commands manage 7tv cycle channel points reward and related emotes.
 
@@ -84,7 +84,7 @@ class CycleEmotes(SevenTVBase):
     @guards.is_broadcaster_or_dev()
     @stv_cycle.command(name="create")
     async def stv_cycle_create(self, ctx: Context, *, flags: RewardCreateFlags) -> None:
-        """Create 'Add Cycle Emote' channel points reward, redeems for which will be and process to add/remove emotes.
+        """🔄 Create the "Add Cycle Emote" channel points reward: chatters add 7TV emotes, the oldest ones cycle out.
 
         A few notes about the created channel points reward:
 
@@ -131,7 +131,7 @@ class CycleEmotes(SevenTVBase):
 
     @stv_cycle.command(name="status")
     async def stv_cycle_status(self, ctx: Context) -> None:
-        """Get some information about 'Add Cycle Emote' channel points reward's status.
+        """📋 Show the "Add Cycle Emote" reward's settings, and how many of its emotes are in the set.
 
         Examples
         --------
@@ -174,7 +174,7 @@ class CycleEmotes(SevenTVBase):
     @is_broadcaster_dev_or_editor()
     @stv_cycle.command(name="settings")
     async def stv_cycle_settings(self, ctx: Context, *, flags: CycleSettingsFlags) -> None:
-        """Change 'Add Cycle Emote' channel points reward's settings.
+        """⚙️ Change how many emotes the "Add Cycle Emote" reward keeps before the oldest cycle out.
 
         Parameters
         ----------
@@ -182,7 +182,7 @@ class CycleEmotes(SevenTVBase):
             Integer, emote limit setting. When total amount of cycle emote becomes more than this number,
             the bot will have to start deleting the oldest cycle emotes.
             When reward is initially created - this equals 10).
-            Lowering the limit doesn't trim current 'Add Cycle Emote' emotes pool until the next redemption due
+            Lowering the limit doesn't trim current "Add Cycle Emote" emotes pool until the next redemption due
             implementation specifics.
 
         Examples
@@ -219,7 +219,7 @@ class CycleEmotes(SevenTVBase):
         ctx: Context,
         emote_id_link_or_name: Annotated[PartialEmote, UserEmoteConverter],
     ) -> None:
-        """Drop an emote from the 'Add Cycle Emote' emotes list.
+        """📌 Keep an emote from the "Add Cycle Emote" reward for good, so it never cycles out.
 
         This drops the emote from the bot's database essentially making it "permanent", leaving it
         up to other 7TV editors (or a broadcaster) to manage it.
@@ -251,7 +251,7 @@ class CycleEmotes(SevenTVBase):
 
     @stv_cycle.command(name="show-emotes", aliases=["all-emotes"])
     async def stv_cycle_showemotes(self, ctx: Context) -> None:
-        """Show all emotes that were added with 'Add Cycle Emote' channel points reward redemptions.
+        """📜 Show the emotes that chatters added with the "Add Cycle Emote" reward.
 
         Examples
         --------

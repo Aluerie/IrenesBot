@@ -774,7 +774,7 @@ class SevenTVBase(Component):
 
     @commands.group(name="7tv", aliases=["stv"], invoke_fallback=True)
     async def stv(self, ctx: Context) -> None:
-        """Group command for `!7tv`.
+        """🧩 Commands for the bot's 7TV features.
 
         Without a subcommand this lists subcommands.
         """

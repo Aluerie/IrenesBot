@@ -59,7 +59,7 @@ class Meta(Component):
 
     @commands.command(name="commands", aliases=["help", "irenesbot", "docs"])
     async def command_list(self, ctx: Context, *, command: str = "") -> None:
-        """Get link to the bot's documentation (this web-page).
+        """📑 Show the link to the bot's documentation (this website), or to a command's section in it.
 
         Parameters
         ----------
@@ -87,7 +87,7 @@ class Meta(Component):
 
     @commands.command(aliases=["hi", "yo", "hallo"])
     async def hello(self, ctx: Context) -> None:
-        """Say hello back.
+        """👋 Say hello back.
 
         Examples
         --------
@@ -100,7 +100,7 @@ class Meta(Component):
 
     @commands.command()
     async def irene(self, ctx: Context) -> None:
-        """Just a random command that is unlikely to be in other bots.
+        """💜 Just a random command that is unlikely to be in other bots.
 
         Examples
         --------
@@ -113,7 +113,7 @@ class Meta(Component):
 
     @commands.command()
     async def ping(self, ctx: Context) -> None:
-        """Check that the bot is alive and see how fast it is.
+        """🏓 Check that the bot is alive, and see how fast it answers.
 
         The answer shows three delays: how long your chat message took to reach the bot,
         how long one request to the Twitch API takes, and how long one query to the bot's database takes.
@@ -143,7 +143,7 @@ class Meta(Component):
 
     @commands.command()
     async def source(self, ctx: Context, *, command: str = "") -> None:
-        """Get link to the bot's GitHub repository, or to the source code of a command.
+        """🐙 Show the link to the bot's GitHub repository, or to a command's source code.
 
         Parameters
         ----------
@@ -173,7 +173,7 @@ class Meta(Component):
 
     @commands.command(aliases=["id", "twitchid"])
     async def twitch_id(self, ctx: Context, *, user: twitchio.User | None = None) -> None:
-        """Get the numeric Twitch ID of the mentioned @user, or your own if nobody is mentioned.
+        """🆔 Show the numeric Twitch ID of the @user you mention, or your own.
 
         Examples
         --------
@@ -187,7 +187,7 @@ class Meta(Component):
 
     @commands.command(aliases=["age", "created"])
     async def accountage(self, ctx: Context, *, user: twitchio.User | None = None) -> None:
-        """Get how old the mentioned @user's Twitch account is, or your own if nobody is mentioned.
+        """🎂 Show how old the Twitch account of the @user you mention is, or your own.
 
         Examples
         --------

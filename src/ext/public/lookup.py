@@ -163,7 +163,7 @@ class Lookup(Component):
     @commands.cooldown(rate=1, per=dt.timedelta(seconds=10), key=commands.BucketType.channel)
     @commands.command(aliases=["wr"])
     async def speedrun(self, ctx: Context, *, flags: SpeedrunFlags) -> None:
-        """🏃 Get the world record, or a runner's personal best, for a game from speedrun.com.
+        """🏃 Show the world record, or a runner's personal best, for a game from speedrun.com.
 
         Full-game categories only, not individual levels.
 
@@ -294,7 +294,7 @@ class Lookup(Component):
     @commands.cooldown(rate=1, per=dt.timedelta(seconds=5), key=commands.BucketType.channel)
     @commands.command(aliases=["forecast"])
     async def weather(self, ctx: Context, *, place: str) -> None:
-        """🌤️ Get the current weather in a city, or tomorrow's forecast.
+        """🌤️ Show the current weather in a city, or tomorrow's forecast.
 
         Uses `Open-Meteo <https://open-meteo.com>`_.
 
@@ -365,7 +365,7 @@ class Lookup(Component):
     @commands.cooldown(rate=1, per=dt.timedelta(seconds=5), key=commands.BucketType.channel)
     @commands.command(aliases=["wikipedia"])
     async def wiki(self, ctx: Context, *, topic: str) -> None:
-        """📚 Get the start of a Wikipedia article and the link to it.
+        """📚 Show the start of a Wikipedia article and the link to it.
 
         Looks for the article with exactly that title first, then searches Wikipedia.
 
@@ -460,7 +460,7 @@ class Lookup(Component):
 
     @commands.command()
     async def languages(self, ctx: Context, *, language: str = "") -> None:
-        """Look up the languages supported by the ``!translate`` command.
+        """🗣️ Look up the languages that ``!translate`` knows, and their codes.
 
         The language codes from this command are supposed to be used in ``--to``, ``--from`` flags of the said
         command.
@@ -501,7 +501,7 @@ class Lookup(Component):
     @commands.cooldown(rate=1, per=dt.timedelta(seconds=5), key=commands.BucketType.channel)
     @commands.command()
     async def translate(self, ctx: Context, *, flags: TranslateFlags) -> None:
-        """Translate given text.
+        """🌐 Translate text into English, or into another language, with Google Translate.
 
         Uses Google Translate.
 

@@ -85,7 +85,7 @@ class History(MMRBotBase):
 
     @commands.command(name="played", aliases=["last_game", "lg", "lm", "lgs"])
     async def played_with(self, ctx: Context) -> None:
-        """Show the players in the current match whom the streamer has played with in recent matches.
+        """🧑‍🤝‍🧑 Show the players in the current match whom the streamer has played with in recent matches.
 
         Only for the matches the streamer plays, not the ones they spectate.
 
@@ -126,7 +126,7 @@ class History(MMRBotBase):
 
     @commands.command(aliases=["pm"])
     async def previous_match(self, ctx: Context, index: int = 0) -> None:
-        """Show a short summary of the streamer's previous match.
+        """⏮️ Show a short summary of the streamer's previous match.
 
         Parameters
         ----------
@@ -201,7 +201,7 @@ class History(MMRBotBase):
 
     @commands.group(aliases=["wl", "winloss"], invoke_fallback=True)
     async def score(self, ctx: Context) -> None:
-        """Show the streamer's win-loss score during the stream.
+        """✅ Show the streamer's win-loss score during the stream.
 
         Examples
         --------
@@ -218,7 +218,7 @@ class History(MMRBotBase):
 
     @score.command()
     async def offline(self, ctx: Context) -> None:
-        """Show the streamer's win-loss score for their last gaming session, off-stream matches included.
+        """🌙 Show the streamer's win-loss score for their last gaming session, off-stream matches included.
 
         A gaming session ends when there's a 6 hour break between matches.
 
@@ -234,7 +234,7 @@ class History(MMRBotBase):
 
     @commands.command()
     async def today(self, ctx: Context) -> None:
-        """Show the heroes the streamer has played during the stream, with the score on each of them.
+        """📅 Show the heroes the streamer has played during the stream, with the score on each of them.
 
         Offline, it shows the last gaming session instead, like ``!wl offline``.
 

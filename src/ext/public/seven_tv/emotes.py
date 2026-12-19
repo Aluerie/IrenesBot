@@ -63,7 +63,7 @@ class EmoteCommands(SevenTVBase):
         emote_id_link_or_name: Annotated[PartialEmote, SearchEmoteConverter],
         alias: str | None = None,
     ) -> None:
-        """Add 7TV emote.
+        """✨ Add a 7TV emote to the channel, by link, ID or name.
 
         PS. This command also has a short version ``!add`` (so no need to type ``!7tv``).
 
@@ -101,7 +101,7 @@ class EmoteCommands(SevenTVBase):
         emote_id_link_or_name: Annotated[PartialEmote, SearchEmoteConverter],
         alias: str | None = None,
     ) -> None:
-        """Add 7TV emote.
+        """✨ Add a 7TV emote to the channel, by link, ID or name.
 
         Shortcut for ``!7tv add``. Consult the documentation for that command.
         """
@@ -155,7 +155,7 @@ class EmoteCommands(SevenTVBase):
         emote_id_link_or_name: Annotated[PartialEmote, UserEmoteConverter],
         new_alias: str,
     ) -> None:
-        """Rename 7TV emote.
+        """✏️ Rename a 7TV emote in the channel.
 
         PS. This command also has a short version ``!rename`` (so no need to type ``!7tv``).
 
@@ -187,7 +187,7 @@ class EmoteCommands(SevenTVBase):
         emote_id_link_or_name: Annotated[PartialEmote, UserEmoteConverter],
         new_alias: str,
     ) -> None:
-        """Rename 7TV emote.
+        """✏️ Rename a 7TV emote in the channel.
 
         Shortcut for ``!7tv rename``. Consult the documentation for that command.
         """
@@ -209,7 +209,7 @@ class EmoteCommands(SevenTVBase):
         ctx: Context,
         emote_id_link_or_name: Annotated[PartialEmote, UserEmoteConverter],
     ) -> None:
-        """Remove 7TV emote.
+        """🗑️ Remove a 7TV emote from the channel.
 
         PS. This command also has a short version ``!remove`` (so no need to type ``!7tv``).
 
@@ -238,7 +238,7 @@ class EmoteCommands(SevenTVBase):
         ctx: Context,
         emote_id_link_or_name: Annotated[PartialEmote, UserEmoteConverter],
     ) -> None:
-        """Remove 7TV emote.
+        """🗑️ Remove a 7TV emote from the channel.
 
         Shortcut for ``!7tv remove``. Consult the documentation for that command.
         """
@@ -282,7 +282,7 @@ class EmoteCommands(SevenTVBase):
         emote_id_link_or_name: Annotated[PartialEmote, SearchEmoteConverter],
         alias: str | None = None,
     ) -> None:
-        """Replace 7TV emote.
+        """🔁 Swap the emote you added with a reward in the last 10 minutes for another one, for free.
 
         If a user who added the emote decides that they want to add a different emote -
         they can replace it with this command.
@@ -326,7 +326,7 @@ class EmoteCommands(SevenTVBase):
         emote_id_link_or_name: Annotated[PartialEmote, SearchEmoteConverter],
         alias: str | None = None,
     ) -> None:
-        """Replace 7TV emote.
+        """🔁 Swap the emote you added with a reward in the last 10 minutes for another one, for free.
 
         Shortcut for ``!7tv replace``. Consult the documentation for that command.
         """
@@ -355,7 +355,7 @@ class EmoteCommands(SevenTVBase):
     async def stv_who_added(
         self, ctx: Context, emote_id_link_or_name: Annotated[PartialEmote, UserEmoteConverter]
     ) -> None:
-        """Get twitch user who added the emote via channel redemption.
+        """🕵️ Show who added an emote with a channel points reward.
 
         PS. This command also has a short version ``!who-added`` (so no need to type ``!7tv``).
 
@@ -381,7 +381,7 @@ class EmoteCommands(SevenTVBase):
 
     @commands.command(name="who-added", aliases=["whoadded"])
     async def who_added(self, ctx: Context, emote_id_link_or_name: Annotated[PartialEmote, UserEmoteConverter]) -> None:
-        """Get twitch user who added the emote via channel redemption.
+        """🕵️ Show who added an emote with a channel points reward.
 
         Shortcut for ``!7tv who-added``. Consult the documentation for that command.
         """

@@ -35,7 +35,7 @@ class PermanentEmotes(SevenTVBase):
 
     @stv.group(name="permanent", invoke_fallback=True)
     async def stv_permanent(self, ctx: Context) -> None:
-        """Group command for `!7tv permanent`.
+        """🧩 Commands for the "Add Permanent Emote" reward.
 
         These commands manage "Add Permanent Emote" channel points reward.
 
@@ -46,7 +46,7 @@ class PermanentEmotes(SevenTVBase):
     @guards.is_broadcaster_or_dev()
     @stv_permanent.command(name="create")
     async def stv_permanent_create(self, ctx: Context, *, flags: RewardCreateFlags) -> None:
-        """Create 'Add Permanent Emote' channel points reward.
+        """🎁 Create the "Add Permanent Emote" channel points reward, so chatters can add 7TV emotes.
 
         The bot will listen to the redemptions of this reward and process them to add permanent 7tv emotes.
 
@@ -95,7 +95,7 @@ class PermanentEmotes(SevenTVBase):
 
     @stv_permanent.command(name="status")
     async def stv_permanent_status(self, ctx: Context) -> None:
-        """Get some information about 'Add Permanent Emote' channel points reward's status.
+        """📋 Show the "Add Permanent Emote" reward's title, cost and ID.
 
         Examples
         --------

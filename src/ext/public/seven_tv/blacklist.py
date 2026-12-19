@@ -51,7 +51,7 @@ class Blacklist(SevenTVBase):
 
     @stv.group(name="blacklist", invoke_fallback=True)
     async def stv_blacklist(self, ctx: Context) -> None:
-        """Group command for `!7tv blacklist`.
+        """🧩 Commands for the "Blacklist/Remove Emote" reward.
 
         These commands manage 7tv blacklist channel points reward and related emotes.
 
@@ -62,7 +62,7 @@ class Blacklist(SevenTVBase):
     @guards.is_broadcaster_or_dev()
     @stv_blacklist.command(name="create")
     async def stv_blacklist_create(self, ctx: Context, *, flags: RewardCreateFlags) -> None:
-        """Create 'Blacklist/Remove Emote' channel points reward.
+        """🚫 Create the "Blacklist/Remove Emote" channel points reward, so chatters can remove 7TV emotes.
 
         A few notes:
 
@@ -109,7 +109,7 @@ class Blacklist(SevenTVBase):
 
     @stv_blacklist.command(name="status")
     async def stv_blacklist_status(self, ctx: Context) -> None:
-        """Get some information about 'Blacklist/Remove Emote' channel points reward's status.
+        """📋 Show the "Blacklist/Remove Emote" reward's title, cost and ID.
 
         Examples
         --------
@@ -130,7 +130,7 @@ class Blacklist(SevenTVBase):
     @is_broadcaster_dev_or_editor()
     @stv_blacklist.command(name="settings")
     async def stv_blacklist_settings(self, ctx: Context, *, flags: BlacklistSettingsFlags) -> None:
-        """Show or change settings related to 'Blacklist/Remove Emote' channel points reward.
+        """⚙️ Show or change the "Blacklist/Remove Emote" reward's settings: how long it blacklists, or remove only.
 
         Without any flags, shows the current settings.
 

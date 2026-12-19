@@ -26,7 +26,7 @@ class Account(MMRBotBase):
 
     @commands.command(aliases=["rank", "medal"])
     async def mmr(self, ctx: Context) -> None:
-        """Show the streamer's rank medal on their current account.
+        """🎖️ Show the streamer's rank medal on their current account.
 
         Examples
         --------
@@ -41,7 +41,7 @@ class Account(MMRBotBase):
 
     @commands.command(aliases=["stratz", "opendota"])
     async def dotabuff(self, ctx: Context) -> None:
-        """Show a link to the streamer's stats profile on the site the alias names: Dotabuff, Stratz or OpenDota.
+        """📇 Show a link to the streamer's stats profile on the site the alias names: Dotabuff, Stratz or OpenDota.
 
         Examples
         --------
@@ -56,7 +56,7 @@ class Account(MMRBotBase):
 
     @commands.command(aliases=["lastseen"])
     async def status(self, ctx: Context) -> None:
-        """Show the Steam account the bot last spotted the streamer in a match on.
+        """👁️ Show the Steam account the bot last spotted the streamer in a match on.
 
         The bot treats that account as the "active" one for the other Dota 2 commands.
 
@@ -79,7 +79,7 @@ class Account(MMRBotBase):
 
     @commands.command()
     async def party(self, ctx: Context) -> None:
-        """Show who is in the streamer's party. Notable players get their nicknames.
+        """🎉 Show who is in the streamer's party. Notable players get their nicknames.
 
         Only while the streamer appears online in Steam: Steam doesn't show the party of people who appear offline.
 
@@ -125,7 +125,7 @@ class Account(MMRBotBase):
     @commands.is_broadcaster()
     @commands.command(name="steam-invite")
     async def steam_invite(self, ctx: Context, friend_id: int) -> None:
-        """Link your Steam account to the channel.
+        """🤝 Link your Steam account to the channel, so the bot can find your matches.
 
         Then send the bot a friend request from that account within an hour, or before: the order doesn't matter.
         If you're Steam friends already, send the bot any Steam chat message instead.

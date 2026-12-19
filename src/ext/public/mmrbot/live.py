@@ -49,7 +49,7 @@ class LiveMatch(MMRBotBase):
 
     @commands.command()
     async def server_steam_id(self, ctx: Context) -> None:
-        """Show the server Steam ID of the current match.
+        """🖥️ Show the server Steam ID of the current match.
 
         Examples
         --------
@@ -65,7 +65,7 @@ class LiveMatch(MMRBotBase):
 
     @commands.command(aliases=["matchid"])
     async def match_id(self, ctx: Context) -> None:
-        """Show the match ID of the current match.
+        """🔢 Show the match ID of the current match.
 
         Examples
         --------
@@ -80,7 +80,7 @@ class LiveMatch(MMRBotBase):
 
     @commands.command(aliases=["gm"])
     async def game_medals(self, ctx: Context) -> None:
-        """Show the rank medal of each player in the match.
+        """🏅 Show the rank medal of each player in the match.
 
         While the streamer appears online in Steam, it starts with the match's average MMR.
 
@@ -104,7 +104,7 @@ class LiveMatch(MMRBotBase):
 
     @commands.command()
     async def ranked(self, ctx: Context) -> None:
-        """Show whether the current match is ranked or not.
+        """⚔️ Show whether the current match is ranked or not.
 
         Examples
         --------
@@ -123,7 +123,7 @@ class LiveMatch(MMRBotBase):
 
     @commands.command(aliases=["lifetime"])
     async def smurfs(self, ctx: Context) -> None:
-        """Show how many games in total each player in the match has played.
+        """🎮 Show how many games in total each player in the match has played.
 
         Not really a smurf detector, but a decent first hint.
 
@@ -148,7 +148,7 @@ class LiveMatch(MMRBotBase):
 
     @commands.command(name="notable", aliases=["np"])
     async def notable_players(self, ctx: Context) -> None:
-        """Show the notable players in the match: streamers, chatters, pro players and other known people.
+        """⭐ Show the notable players in the match: streamers, chatters, pro players and other known people.
 
         Everybody is welcome to be added as a notable player, just ask.
 
@@ -188,7 +188,7 @@ class LiveMatch(MMRBotBase):
     async def profile(
         self, ctx: Context, *, player_slot_color_or_hero_name: Annotated[MatchPlayer, PlayerConverter] | None = None
     ) -> None:
-        """Show a link to a player's stats profile, the streamer's by default.
+        """🔗 Show a link to a player's stats profile, the streamer's by default.
 
         Parameters
         ----------
@@ -237,7 +237,7 @@ class LiveMatch(MMRBotBase):
     async def stats(
         self, ctx: Context, *, player_slot_color_or_hero_name: Annotated[MatchPlayer, PlayerConverter] | None = None
     ) -> None:
-        """Show live stats and items of a player in the match (2 minutes delay), the streamer's by default.
+        """📈 Show live stats and items of a player in the match (2 minutes delay), the streamer's by default.
 
         Parameters
         ----------
@@ -277,7 +277,7 @@ class LiveMatch(MMRBotBase):
     async def gpm(
         self, ctx: Context, *, player_slot_color_or_hero_name: Annotated[MatchPlayer, PlayerConverter] | None = None
     ) -> None:
-        """Show a player's gold per minute (2 minutes delay), the streamer's by default.
+        """💰 Show a player's gold per minute (2 minutes delay), the streamer's by default.
 
         Steam only tells the net worth, so it's the net worth per minute: it leaves out the gold spent on consumables
         and buybacks and lost on deaths, which makes it a bit lower than the real GPM from the end screen.
@@ -310,7 +310,7 @@ class LiveMatch(MMRBotBase):
 
     @commands.command()
     async def lead(self, ctx: Context) -> None:
-        """Show which team has a gold lead and by how much, and what the lead was 5 minutes earlier.
+        """⚖️ Show which team has a gold lead and by how much, and what the lead was 5 minutes earlier.
 
         Examples
         --------
@@ -338,7 +338,7 @@ class LiveMatch(MMRBotBase):
 
     @commands.command(name="d2pt")
     async def dota2protracker_hero_page(self, ctx: Context) -> None:
-        """Show the Dota 2 ProTracker page of the hero the streamer is playing.
+        """🛠️ Show the Dota 2 ProTracker page of the hero the streamer is playing.
 
         It knows the hero once the draft comes through the 2 minutes of spectator delay.
 

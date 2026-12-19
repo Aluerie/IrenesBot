@@ -36,12 +36,12 @@ class ChannelSetup(SevenTVBase):
 
     @stv.group(name="editor", invoke_fallback=True)
     async def stv_editor(self, ctx: Context) -> None:
-        """Editor Group."""
+        """🧩 Commands about making the bot your 7TV editor."""
         await ctx.group_default_response()
 
     @stv_editor.command(name="status", aliases=["check"])
     async def stv_editor_status(self, ctx: Context) -> None:
-        """Show some debug information about state of 7TV editor request for the streamer.
+        """🩺 Check that the bot is your 7TV editor, with the permissions it needs.
 
         Examples
         --------
@@ -56,7 +56,7 @@ class ChannelSetup(SevenTVBase):
 
     @stv_editor.command(name="guide")
     async def stv_editor_guide(self, ctx: Context) -> None:
-        """Send a small guide on how to make the bot your 7TV editor.
+        """📘 Show a short guide on how to make the bot your 7TV editor.
 
         Practically a TL;DR of the "Attention" admonition from above.
 
@@ -80,7 +80,7 @@ class ChannelSetup(SevenTVBase):
     @guards.is_broadcaster_or_dev()
     @stv_editor.command(name="accept")
     async def stv_editor_accept(self, ctx: Context) -> None:
-        """Make the bot accept a pending 7TV editor request from the streamer.
+        """🤝 Make the bot accept your pending 7TV editor request.
 
         Invoking this command also makes the bot attach to your currently active 7tv emote set.
         Which is identical to performing ``!7tv emoteset attach`` with no arguments.
@@ -103,13 +103,13 @@ class ChannelSetup(SevenTVBase):
 
     @stv.group(name="emoteset", invoke_fallback=True)
     async def stv_emoteset(self, ctx: Context) -> None:
-        """Emote Set Group."""
+        """🧩 Commands about the 7TV emote set the bot manages."""
         await ctx.group_default_response()
 
     @guards.is_broadcaster_or_dev()
     @stv_emoteset.command(name="attach")
     async def stv_emoteset_attach(self, ctx: Context, emote_set_id: str | None = None) -> None:
-        """Attach bot's 7tv features to the emote set.
+        """📎 Attach the bot's 7TV features to an emote set, your active one by default.
 
         Parameters
         ----------
@@ -131,7 +131,7 @@ class ChannelSetup(SevenTVBase):
 
     @stv_emoteset.command(name="status")
     async def stv_emoteset_status(self, ctx: Context) -> None:
-        """Show which 7TV emote set the bot's 7TV features are attached to.
+        """🔍 Show which 7TV emote set the bot's 7TV features are attached to.
 
         Examples
         --------
@@ -177,7 +177,7 @@ class ChannelSetup(SevenTVBase):
     @commands.cooldown(rate=1, per=60, key=commands.BucketType.channel)
     @stv.command(name="editors", aliases=["mods"])
     async def stv_editors(self, ctx: Context) -> None:
-        """Get 7tv editors for this broadcaster.
+        """👥 Show your channel's 7TV editors, and refresh the bot's list of them.
 
         The bot refreshes this list every hour, so editors added or removed on 7TV get or lose access to the
         elevated 7tv commands (such as ``!7tv add``) within an hour. This command refreshes it right away.
@@ -202,7 +202,7 @@ class ChannelSetup(SevenTVBase):
 
     @stv.group(name="settings", invoke_fallback=True)
     async def stv_settings(self, ctx: Context) -> None:
-        """Group command for `!7tv settings`.
+        """🧩 Commands for the bot's 7TV settings in this channel.
 
         These commands manage 7tv settings channel points reward and related emotes.
 
@@ -213,7 +213,7 @@ class ChannelSetup(SevenTVBase):
     @is_broadcaster_dev_or_editor()
     @stv_settings.command(name="allow-common-words", aliases=["allowcommonwords"])  # cSpell: ignore: allowcommonwords
     async def stv_settings_allowcommonwords(self, ctx: Context, new_state: bool | None = None) -> None:  # ruff: ignore[boolean-type-hint-positional-argument]
-        """Set whether common words are allowed to be emote aliases in this stream.
+        """💬 Set whether common words can be emote aliases in this channel.
 
         Parameters
         ----------
