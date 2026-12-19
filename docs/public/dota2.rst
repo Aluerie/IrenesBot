@@ -17,7 +17,9 @@ A few things to know:
   Hero names like ``!stats pa`` work once the heroes are there.
 * The live match commands work for the matches you play and the ones you spectate (they get a ``[Spectating]`` tag).
   Replays aren't live matches, so the bot doesn't see them.
-* ``!party`` only works while you appear online in Steam: Steam doesn't show the party of people who appear offline.
+* Appearing online in Steam still has a few perks, because then the bot sees your Rich Presence:
+  it notices your match the moment it starts, ``!gm`` shows the match's average MMR,
+  and ``!party`` works (Steam doesn't show the party of people who appear offline).
 
 
 🫂 How to connect with the bot's Steam account
@@ -61,6 +63,7 @@ The commands below work exactly in the same fashion as :iconify:`logos:twitch` `
         Game Medals
       - !gm
       - Show rank medal for each player in the match.
+        While you appear online in Steam, it starts with the match's average MMR.
       - .. twitch-chat::
 
            Irene_Adler__: !gm
