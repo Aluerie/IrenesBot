@@ -75,3 +75,9 @@ div.sd-container-fluid.sd-sphinx-override.sd-mb-4.sd-p-0.surface.docutils>div>di
     max-width: none;
     margin: 0;
 }
+
+/* No zebra stripes in the command tables: the stripe is about the color of the Twitch chat boxes, which would vanish
+   in every other row. The row borders still separate the commands. */
+.yue .command-table tbody tr.row-odd {
+    background-color: transparent;
+}
