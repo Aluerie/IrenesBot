@@ -1,9 +1,6 @@
 # Copyright (C) 2020-present, Irene Adler 💜 (@Aluerie).
 # Licensed under MPL-2.0, see the LICENSE file for details.
-"""Developer controls: load/reload/unload modules, restart or stop the bot, the healthcheck heartbeat.
-
-Also the "I reloaded myself" announcement in my chat.
-"""
+"""Developer controls: load/reload/unload modules, restart or stop the bot, the healthcheck heartbeat."""
 
 from __future__ import annotations
 
@@ -18,7 +15,7 @@ from twitchio.ext import commands
 import ext
 from config import env
 from core import DevComponent
-from shared import errors, fmt, fuzzy, gh, runtime
+from shared import errors, fuzzy, runtime
 from shared.concepts import loop
 from utils import const, guards
 
@@ -39,10 +36,7 @@ def short_name(module: str) -> str:
 
 
 class Control(DevComponent):
-    """Developer controls: load/reload/unload modules, restart or stop the bot, the healthcheck heartbeat.
-
-    It also announces in my chat that the bot is up, with the commit it runs.
-    """
+    """Developer controls: load/reload/unload modules, restart or stop the bot, the healthcheck heartbeat."""
 
     ALIASES: ClassVar[dict[str, str]] = {
         "7tv": "public.seven_tv",
@@ -65,20 +59,6 @@ class Control(DevComponent):
     async def component_teardown(self) -> None:
         self.heartbeat_task.stop()
         await super().component_teardown()
-
-    @commands.Component.listener(name="ready")
-    async def announce_reloaded(self) -> None:
-        """Say in my chat that the bot is up, with the commit it runs, so a deploy or a restart shows up there."""
-        if not runtime.is_prod():
-            return
-        commit = gh.get_last_commit()
-        message = (
-            f"{const.Stv.hi} I reloaded myself: <{commit.short_sha2}> "
-            f"({commit.utc_dt:%H:%M %d/%b/%y} UTC) {commit.emojified_full_title}"
-        )
-        await self.bot.irene().send_message(
-            sender=self.bot.bot_id, message=fmt.shorten(message, const.MAX_MESSAGE_LENGTH)
-        )
 
     # --- PROCESS ------------------------------------------------------------------------------------------------------
 
