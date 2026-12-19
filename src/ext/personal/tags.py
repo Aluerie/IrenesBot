@@ -144,7 +144,7 @@ class Tags(PersonalComponent):
         --------
         .. twitch-chat::
 
-           Bob: !tag info
+           bob_ross_fan: !tag info
            IrenesBot: Some cool info
         """
         tag_name = tag_name.lower()
@@ -172,8 +172,9 @@ class Tags(PersonalComponent):
         Examples
         --------
         .. twitch-chat::
+           :mods: BanHammer_Bea
 
-           Irene_Adler__: !tag add info Some cool info
+           BanHammer_Bea: !tag add info Some cool info
            IrenesBot: Created tag 'info' uuhAcktshucally
         """
         tag_name = tag_name.lower()
@@ -205,8 +206,9 @@ class Tags(PersonalComponent):
         Examples
         --------
         .. twitch-chat::
+           :mods: BanHammer_Bea
 
-           Irene_Adler__: !tag delete faq
+           BanHammer_Bea: !tag delete faq
            IrenesBot: Deleted tag 'faq' uuhAcktshucally
         """
         tag_name = tag_name.lower()
@@ -235,8 +237,9 @@ class Tags(PersonalComponent):
         Examples
         --------
         .. twitch-chat::
+           :mods: BanHammer_Bea
 
-           Irene_Adler__: !tag edit info Some cooler info
+           BanHammer_Bea: !tag edit info Some cooler info
            IrenesBot: Edited tag 'info' uuhAcktshucally
         """
         tag_name = tag_name.lower()
@@ -266,8 +269,9 @@ class Tags(PersonalComponent):
         Examples
         --------
         .. twitch-chat::
+           :mods: BanHammer_Bea
 
-           Irene_Adler__: !tag rename info faq
+           BanHammer_Bea: !tag rename info faq
            IrenesBot: Renamed tag 'info' into 'faq' uuhAcktshucally
         """
         tag_name = tag_name.lower()
@@ -298,7 +302,7 @@ class Tags(PersonalComponent):
         --------
         .. twitch-chat::
 
-           Charlie: !tag names
+           charlie_x7: !tag names
            IrenesBot: uuhAcktshucally faq, info, rules
         """
         query = """
@@ -319,7 +323,7 @@ class Tags(PersonalComponent):
         --------
         .. twitch-chat::
 
-           Yuki: !tag list
+           yukiii_: !tag list
            IrenesBot: uuhAcktshucally faq: Some FAQ | info: Some cool info | rules: Be nice
         """
         query = """

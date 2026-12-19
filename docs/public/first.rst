@@ -11,10 +11,10 @@ The bot keeps score of how many times each chatter was first in your channel.
 
 .. twitch-chat::
 
-   @reward Chloe: First! (1)
-   IrenesBot: @Chloe, Gratz! you've been first 12 times gg EZ
+   @reward chloe__: First! (1)
+   IrenesBot: @chloe__, Gratz! you've been first 12 times gg EZ
    Irene_Adler__: !firsts
-   IrenesBot: DankG Top5 "First!" redeemers: 🥇 Chloe: 12 times; 🥈 Kenji: 5 times; 🥉 Maria: 2 times;
+   IrenesBot: DankG Top5 "First!" redeemers: 🥇 chloe__: 12 times; 🥈 KenjiSensei: 5 times; 🥉 Maria_B: 2 times;
 
 To set it up, use ``!setup_first_reward`` in your chat.
 It creates a ``First!`` reward that costs 1 point and can be redeemed once per stream.

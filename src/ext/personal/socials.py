@@ -34,7 +34,7 @@ class Socials(PersonalComponent):
         --------
         .. twitch-chat::
 
-           Kenji: !controller
+           KenjiSensei: !controller
            IrenesBot: Razer Wolverine V3 Tournament Edition Xbox Black
         """
         await ctx.send("Razer Wolverine V3 Tournament Edition Xbox Black")
@@ -47,7 +47,7 @@ class Socials(PersonalComponent):
         --------
         .. twitch-chat::
 
-           Zoe: !discord
+           zoe_zzz: !discord
            IrenesBot: discord discord.gg/K8FuDeP
         """
         await ctx.send(f"{const.Stv.discord} discord.gg/K8FuDeP")
@@ -60,7 +60,7 @@ class Socials(PersonalComponent):
         --------
         .. twitch-chat::
 
-           Omar: !donate
+           omar_t: !donate
            IrenesBot: donationalerts.com/r/irene_adler__
         """
         await ctx.send("donationalerts.com/r/irene_adler__")  # cSpell: ignore donationalerts
@@ -73,7 +73,7 @@ class Socials(PersonalComponent):
         --------
         .. twitch-chat::
 
-           Iris: !followage
+           iris_bloom: !followage
            IrenesBot: Just click your name 4Head
         """
         # just a small joke to teach people
@@ -87,8 +87,8 @@ class Socials(PersonalComponent):
         --------
         .. twitch-chat::
 
-           Noah: !lurk
-           IrenesBot: @Noah is now lurking DankLurk Have fun donkHappy
+           NoahsArk_: !lurk
+           IrenesBot: @NoahsArk_ is now lurking DankLurk Have fun donkHappy
         """
         await ctx.send(f"{ctx.chatter.mention} is now lurking {const.Stv.DankLurk} Have fun {const.Stv.donkHappy}")
 
@@ -100,7 +100,7 @@ class Socials(PersonalComponent):
         --------
         .. twitch-chat::
 
-           Ingrid: !nomic
+           ingrid_42: !nomic
            IrenesBot: Please read info below the stream, specifically, FAQ
         """
         await ctx.send("Please read info below the stream, specifically, FAQ")
@@ -113,7 +113,7 @@ class Socials(PersonalComponent):
         --------
         .. twitch-chat::
 
-           Rafael: !pc
+           Rafa_el: !pc
            IrenesBot: pcpartpicker.com/user/aluerie/saved/dY497P
         """
         await ctx.send("pcpartpicker.com/user/aluerie/saved/dY497P")  # cSpell: ignore pcpartpicker
@@ -126,7 +126,7 @@ class Socials(PersonalComponent):
         --------
         .. twitch-chat::
 
-           Mei: !playlist
+           meimei_tea: !playlist
            IrenesBot: open.spotify.com/playlist/7fVAcuDPLVAUL8555vy8Kz?si=b26cecab2cf24608
         """
         await ctx.send("open.spotify.com/playlist/7fVAcuDPLVAUL8555vy8Kz?si=b26cecab2cf24608")  # cSpell: ignore DPLVAUL
@@ -139,7 +139,7 @@ class Socials(PersonalComponent):
         --------
         .. twitch-chat::
 
-           Tobias: !vods
+           tobi_ttv: !vods
            IrenesBot: youtube.com/@AluerieVODS/ Cinema
         """
         await ctx.send(f"youtube.com/@AluerieVODS/ {const.Stv.Cinema}")

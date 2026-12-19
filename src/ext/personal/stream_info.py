@@ -85,7 +85,7 @@ class StreamInformation(PersonalComponent):
         --------
         .. twitch-chat::
 
-           Amara: !game
+           amara_xo: !game
            IrenesBot: Sekiro DankDolmes
            Irene_Adler__: !game er
            IrenesBot: Changed game to "Elden Ring" DankMods
@@ -141,7 +141,7 @@ class StreamInformation(PersonalComponent):
         --------
         .. twitch-chat::
 
-           Felix: !title
+           FelixTheCat9: !title
            IrenesBot: Sekiro All Unique Bosses, sword based ✨
            Irene_Adler__: !title Elden Ring blind first playthrough
            IrenesBot: donkHappy Changed title to "Elden Ring blind first playthrough"
@@ -168,8 +168,9 @@ class StreamInformation(PersonalComponent):
         Examples
         --------
         .. twitch-chat::
+           :mods: BanHammer_Bea
 
-           Irene_Adler__: !title set Elden Ring blind first playthrough
+           BanHammer_Bea: !title set Elden Ring blind first playthrough
            IrenesBot: donkHappy Set title to "Elden Ring blind first playthrough"
         """
         await self.update_title(ctx.broadcaster, title=title)
@@ -262,9 +263,10 @@ class StreamInformation(PersonalComponent):
         Examples
         --------
         .. twitch-chat::
+           :mods: BanHammer_Bea
 
-           Irene_Adler__: !so @Nadia
-           @system Irene_Adler__ gave a shoutout to Nadia
+           BanHammer_Bea: !so @nadiaaa_
+           @system IrenesBot gave a shoutout to nadiaaa_
         """
         await ctx.broadcaster.send_shoutout(to_broadcaster=user.id, moderator=const.UserID.Bot)
 
@@ -337,7 +339,7 @@ class StreamInformation(PersonalComponent):
         --------
         .. twitch-chat::
 
-           Hugo: !song
+           hugoo_: !song
            IrenesBot: Spotify Daft Punk - Something About Us donkJam
         """
         self.yt_music_on.clear()
@@ -354,7 +356,7 @@ class StreamInformation(PersonalComponent):
         --------
         .. twitch-chat::
 
-           Alice: !uptime
+           AliceInChatland: !uptime
            IrenesBot: 3 hours 12 minutes peepoDapper
         """
         stream = next(iter(await self.bot.fetch_streams(user_ids=[ctx.broadcaster.id])), None)

@@ -184,13 +184,13 @@ class Lookup(Component):
         --------
         .. twitch-chat::
 
-           Ingrid: !wr Celeste
+           ingrid_42: !wr Celeste
            IrenesBot: 🏃 Celeste - Any%: 24:44.083 by secureaccount (WR, PC, 2 months ago)
               www.speedrun.com/celeste/runs/z54n5v5m
-           Rafael: !wr sm64 -c 16 star
+           Rafa_el: !wr sm64 -c 16 star
            IrenesBot: 🏃 Super Mario 64 - 16 Star (N64): 14:32.870 by Suigi (WR, Nintendo 64, 5 months ago)
               www.speedrun.com/sm64/runs/y243465z
-           Ingrid: !wr Celeste --runner secureaccount
+           ingrid_42: !wr Celeste --runner secureaccount
            IrenesBot: 🏃 Celeste - Any%: 24:44.083 by secureaccount (PB, 1st place, 2 months ago)
               www.speedrun.com/celeste/runs/z54n5v5m
         """
@@ -259,7 +259,7 @@ class Lookup(Component):
         --------
         .. twitch-chat::
 
-           Mei: !urban copium
+           meimei_tea: !urban copium
            IrenesBot: 📕 Copium (1/10): Lying to yourself in order to cope with something. Example: ""My hairline is
               totally fine" "You're high on copium dude...""
         """
@@ -308,10 +308,10 @@ class Lookup(Component):
         --------
         .. twitch-chat::
 
-           Tobias: !weather London
+           tobi_ttv: !weather London
            IrenesBot: ☀️ London, United Kingdom: 9°C (48°F), feels like 7°C, clear sky, wind 3 m/s, humidity 89%, local
               time 09:09.
-           Maria: !weather Saint Petersburg tomorrow
+           Maria_B: !weather Saint Petersburg tomorrow
            IrenesBot: 🌦️ St Petersburg, Russia tomorrow: 1..3°C (34..37°F), drizzle, chance of rain 98%, wind up to 5
               m/s.
         """
@@ -378,7 +378,7 @@ class Lookup(Component):
         --------
         .. twitch-chat::
 
-           Amara: !wiki Dota 2
+           amara_xo: !wiki Dota 2
            IrenesBot: 📚 Dota 2 is a 2013 multiplayer online battle arena (MOBA) video game by Valve. The game is a
               sequel to Defense of the Ancients (DotA), a community-created mod for Blizzard Entertainment's Warcraft
               III: Reign of Chaos. en.wikipedia.org/wiki/Dota_2
@@ -433,7 +433,7 @@ class Lookup(Component):
         --------
         .. twitch-chat::
 
-           Felix: !define serendipity
+           FelixTheCat9: !define serendipity
            IrenesBot: 📖 serendipity /ˌsɛ.ɹən.ˈdɪ.pɪ.ti/: (noun) A combination of events which have come together by
               chance to make a surprisingly good or wonderful outcome.
         """  # ruff: ignore[ambiguous-unicode-character-docstring], the IPA is the dictionary's own
@@ -475,9 +475,9 @@ class Lookup(Component):
         --------
         .. twitch-chat::
 
-           Nadia: !languages french
+           nadiaaa_: !languages french
            IrenesBot: ApuBritish fr = French
-           Hugo: !languages de
+           hugoo_: !languages de
            IrenesBot: ApuBritish de = German
         """
         query = language.strip().lower()
@@ -532,9 +532,9 @@ class Lookup(Component):
         --------
         .. twitch-chat::
 
-           Alice: !translate Je t'aime
+           AliceInChatland: !translate Je t'aime
            IrenesBot: ApuBritish [French to English] I love you
-           Bob: !translate i love you -t fr -f en
+           bob_ross_fan: !translate i love you -t fr -f en
            IrenesBot: ApuBritish [English to French] Je vous aime
         """
         text = flags.text or (ctx.message.reply.parent_message_body if ctx.message.reply else "")

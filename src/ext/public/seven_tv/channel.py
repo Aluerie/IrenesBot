@@ -65,9 +65,9 @@ class ChannelSetup(SevenTVBase):
         .. twitch-chat::
 
            Irene_Adler__: !7tv editor guide
-           IrenesBot: 1️⃣ Go to 7tv.app/settings/editors 2️⃣ Add Editor > @IrenesBot, make sure 'Emote Sets >
-              Manage' permission is given 3️⃣ Use '!7tv editor accept' command to make the bot accept the editor
-              role FeelsDankMan
+           IrenesBot: 1️⃣ Go to 7tv.app/settings/editors 2️⃣ Add Editor > @IrenesBot, make sure 'Emote Sets > Manage'
+              permission is given 3️⃣ Use '!7tv editor accept' command to make the bot accept the editor role
+              FeelsDankMan
         """
         content = (
             f"{globs.DIGITS[1]} Go to 7tv.app/settings/editors "
@@ -90,8 +90,8 @@ class ChannelSetup(SevenTVBase):
         .. twitch-chat::
 
            Irene_Adler__: !7tv editor accept
-           IrenesBot: Just accepted your 7TV editor request; also linked bot's 7tv features to your 'Irene's
-              emotes' emote set (01HKQ8X3Z8000A6WZ1V6Y0DZCE) FeelsDankMan
+           IrenesBot: Just accepted your 7TV editor request; also linked bot's 7tv features to your 'Irene's emotes'
+              emote set (01HKQ8X3Z8000A6WZ1V6Y0DZCE) FeelsDankMan
         """
         partial_user = ctx.bot.stv.create_partial_user(ctx.broadcaster.id)
         res = await partial_user.accept_editor()
@@ -137,7 +137,7 @@ class ChannelSetup(SevenTVBase):
         --------
         .. twitch-chat::
 
-           Zoe: !7tv emoteset status
+           zoe_zzz: !7tv emoteset status
            IrenesBot: Attached to the 'Irene's emotes' emote set: 7tv.app/emote-sets/01HKQ8X3Z8000A6WZ1V6Y0DZCE
               FeelsDankMan
         """
@@ -191,8 +191,8 @@ class ChannelSetup(SevenTVBase):
         --------
         .. twitch-chat::
 
-           Omar: !7tv editors
-           IrenesBot: Irene_Adler__ • Maria • Alex FeelsDankMan
+           omar_t: !7tv editors
+           IrenesBot: Irene_Adler__ • Maria_B • alexx_99 FeelsDankMan
         """
         editors = await self.refresh_stv_editors(ctx.broadcaster.id)
         content = " \N{BULLET} ".join(editor.name for editor in editors)
@@ -224,8 +224,9 @@ class ChannelSetup(SevenTVBase):
         Examples
         --------
         .. twitch-chat::
+           :mods: BanHammer_Bea
 
-           Iris: !7tv settings allow-common-words
+           BanHammer_Bea: !7tv settings allow-common-words
            IrenesBot: Common words are not allowed for 7tv emote aliases in this stream FeelsDankMan
            Irene_Adler__: !7tv settings allow-common-words yes
            IrenesBot: Changed allow-common-words setting to 'True' FeelsDankMan

@@ -84,10 +84,11 @@ class EmoteCommands(SevenTVBase):
         Examples
         --------
         .. twitch-chat::
+           :mods: BanHammer_Bea
 
            Irene_Adler__: !7tv add https://7tv.app/emotes/01FP8TR8G8000EJT2EVEY3JQTF SMH
            IrenesBot: Added SMH FeelsDankMan
-           Mei: !add DinoDance
+           BanHammer_Bea: !add DinoDance
            IrenesBot: Added DinoDance FeelsDankMan
         """
         await self.add_helper(ctx, emote_id_link_or_name, alias)
@@ -310,9 +311,9 @@ class EmoteCommands(SevenTVBase):
         .. twitch-chat::
 
            @reward Add 7TV emote (limited slots, old cycle out) (10)
-           Tobias: smh
+           tobi_ttv: smh
            IrenesBot: Added smh, cycled out catJAM FeelsDankMan
-           Tobias: !replace 01F6R50PYR0004V0XPDH2CKXCH
+           tobi_ttv: !replace 01F6R50PYR0004V0XPDH2CKXCH
            IrenesBot: Replaced your last emote with DuckSmh FeelsDankMan
         """
         await self.replace_emote_worker(ctx, emote_id_link_or_name, alias)
@@ -371,9 +372,9 @@ class EmoteCommands(SevenTVBase):
         --------
         .. twitch-chat::
 
-           Amara: !who-added DinoDance
-           IrenesBot: Temp emote: it was added by Amara FeelsDankMan
-           Felix: !who-added Erm
+           amara_xo: !who-added DinoDance
+           IrenesBot: Temp emote: it was added by amara_xo FeelsDankMan
+           FelixTheCat9: !who-added Erm
            IrenesBot: Permanent emote: it was added by Irene_Adler__ FeelsDankMan
         """
         await self.get_who_added(ctx, emote_id_link_or_name)

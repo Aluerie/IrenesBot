@@ -38,7 +38,7 @@ class ChannelFun(PersonalComponent):
         --------
         .. twitch-chat::
 
-           Charlie: !boink
+           charlie_x7: !boink
            @announcement IrenesBot: it's time to boink Boink
         """
         await ctx.send_announcement(content=f"it's time to boink {const.Stv.Boink}", color="purple")
@@ -51,13 +51,12 @@ class ChannelFun(PersonalComponent):
         --------
         .. twitch-chat::
 
-           Yuki: !lorem
-           IrenesBot: Lorem ipsum dolor sit amet, consectetur adipiscing elit. Integer nec odio. Praesent
-              libero. Sed cursus ante dapibus diam. Sed nisi. Nulla quis sem at nibh elementum imperdiet. Duis
-              sagittis ipsum. Praesent mauris. Fusce nec tellus sed augue semper porta. Mauris massa. Vestibulum
-              lacinia arcu eget nulla. Class aptent taciti sociosqu ad litora torquent per conubia nostra, per
-              inceptos himenaeos. Curabitur sodales ligula in libero. Sed dignissim lacinia nunc. Curabitur
-              tortor. Pellentesque nibh.
+           yukiii_: !lorem
+           IrenesBot: Lorem ipsum dolor sit amet, consectetur adipiscing elit. Integer nec odio. Praesent libero. Sed
+              cursus ante dapibus diam. Sed nisi. Nulla quis sem at nibh elementum imperdiet. Duis sagittis ipsum.
+              Praesent mauris. Fusce nec tellus sed augue semper porta. Mauris massa. Vestibulum lacinia arcu eget
+              nulla. Class aptent taciti sociosqu ad litora torquent per conubia nostra, per inceptos himenaeos.
+              Curabitur sodales ligula in libero. Sed dignissim lacinia nunc. Curabitur tortor. Pellentesque nibh.
         """
         await ctx.send(  # cSpell:disable
             "Lorem ipsum dolor sit amet, consectetur adipiscing elit. Integer nec odio. Praesent libero. "
@@ -78,10 +77,10 @@ class ChannelFun(PersonalComponent):
         --------
         .. twitch-chat::
 
-           Theo: !love @Priya
-           IrenesBot: 73% love between @Theo and @Priya widepeepoHappyRightHeart
-           Priya: !love @Irene_Adler__
-           IrenesBot: The @Priya's love for our beloved Irene transcends all
+           Theo_dota: !love @priya2k
+           IrenesBot: 73% love between @Theo_dota and @priya2k widepeepoHappyRightHeart
+           priya2k: !love @Irene_Adler__
+           IrenesBot: The @priya2k's love for our beloved Irene transcends all
         """
 
         def choose_love_emote() -> tuple[int, str]:
@@ -121,7 +120,7 @@ class ChannelFun(PersonalComponent):
         --------
         .. twitch-chat::
 
-           Alex: !8ball will Irene beat Isshin today?
+           alexx_99: !8ball will Irene beat Isshin today?
            IrenesBot: The heavens point to yes
         """
         if text is None:
@@ -180,12 +179,12 @@ class ChannelFun(PersonalComponent):
         --------
         .. twitch-chat::
 
-           Lucas: !oversight
-           IrenesBot: The biggest🙌💯oversight🔭🔍with Dark✊🏾Willow🌳is that she's unbelievably
-              sexy🤤💦🍆. I can't go on a hour🕐of my day🌞without thinking💭💦about plowing👉👌🚜that
-              tight😳wooden🌳ass💦🍑. I'd kill🔫😱a man👨 in cold❄️blood😈just to spend💷a minute⏱️with
-              her crotch🍑😫grinding against my throbbing💦🍆💦manhood💦🍆💦as she whispers🙊😫terribly
-              dirty💩💩things to me in her geographically🌍🌎ambiguous🌏🗺️accent 🇮🇪
+           LucasGG: !oversight
+           IrenesBot: The biggest🙌💯oversight🔭🔍with Dark✊🏾Willow🌳is that she's unbelievably sexy🤤💦🍆. I can't go
+              on a hour🕐of my day🌞without thinking💭💦about plowing👉👌🚜that tight😳wooden🌳ass💦🍑. I'd kill🔫😱a
+              man👨 in cold❄️blood😈just to spend💷a minute⏱️with her crotch🍑😫grinding against my
+              throbbing💦🍆💦manhood💦🍆💦as she whispers🙊😫terribly dirty💩💩things to me in her
+              geographically🌍🌎ambiguous🌏🗺️accent 🇮🇪
         """
         await ctx.send(
             "The biggest🙌💯oversight🔭🔍with Dark✊🏾Willow🌳is that she's unbelievably sexy🤤💦🍆. "
@@ -204,13 +203,13 @@ class ChannelFun(PersonalComponent):
         --------
         .. twitch-chat::
 
-           Fatima: !rr
-           IrenesBot: /me places the revolver to @Fatima's head monkaGIGAGUN
+           fatima_plays: !rr
+           IrenesBot: /me places the revolver to @fatima_plays's head monkaGIGAGUN
            IrenesBot: 3️⃣ monkaS ...
            IrenesBot: 2️⃣ monkaH ...
            IrenesBot: 1️⃣ monkaGIGA ... The trigger is pulled...
-           IrenesBot: Revolver fires! @Fatima lies dead in chat Deadge
-           @system Fatima has been timed out for 30 seconds.
+           IrenesBot: Revolver fires! @fatima_plays lies dead in chat Deadge
+           @system fatima_plays has been timed out for 30 seconds.
         """
         mention = ctx.chatter.mention
 
@@ -243,8 +242,8 @@ class ChannelFun(PersonalComponent):
         --------
         .. twitch-chat::
 
-           Jasper: !vanish
-           @system Jasper has been timed out for 1 second.
+           jasper__: !vanish
+           @system jasper__ has been timed out for 1 second.
         """
         if ctx.chatter.moderator:
             if "seppuku" in ctx.message.text:

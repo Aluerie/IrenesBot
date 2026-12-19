@@ -89,11 +89,11 @@ class Quotes(PersonalComponent):
         --------
         .. twitch-chat::
 
-           Mateo: !quote
+           mateo_04: !quote
            IrenesBot: 💬 #12: "what a play" (Sekiro, 7 Dec 2026)
-           Chloe: !quote 3
+           chloe__: !quote 3
            IrenesBot: 💬 #3: "gg" (Dota 2, 14 Mar 2025)
-           Mateo: !quote play
+           mateo_04: !quote play
            IrenesBot: 💬 #12: "what a play" (Sekiro, 7 Dec 2026) [1 of 4 matches]
         """
         query = query.strip().removeprefix("#")
@@ -131,8 +131,9 @@ class Quotes(PersonalComponent):
         Examples
         --------
         .. twitch-chat::
+           :mods: BanHammer_Bea
 
-           Irene_Adler__: !quote add what a play
+           BanHammer_Bea: !quote add what a play
            IrenesBot: 💬 Saved quote #12.
         """
         content = clean_quote(text)
@@ -157,8 +158,9 @@ class Quotes(PersonalComponent):
         Examples
         --------
         .. twitch-chat::
+           :mods: BanHammer_Bea
 
-           Irene_Adler__: !quote edit 12 what a play 🔥
+           BanHammer_Bea: !quote edit 12 what a play 🔥
            IrenesBot: 💬 Edited quote #12.
         """
         query = "UPDATE quotes SET content = $2 WHERE id = $1 RETURNING id"
@@ -179,8 +181,9 @@ class Quotes(PersonalComponent):
         Examples
         --------
         .. twitch-chat::
+           :mods: BanHammer_Bea
 
-           Irene_Adler__: !quote delete 12
+           BanHammer_Bea: !quote delete 12
            IrenesBot: 💬 Deleted quote #12.
         """
         if await self.bot.pool.fetchval("DELETE FROM quotes WHERE id = $1 RETURNING id", number) is None:

@@ -12,13 +12,17 @@ import hashlib
 import html
 import json
 import re
+from itertools import starmap
 from pathlib import Path
-from typing import TYPE_CHECKING, Final, NamedTuple, override
+from typing import TYPE_CHECKING, Any, ClassVar, Final, NamedTuple, override
 
 from docutils import nodes
+from docutils.parsers.rst import directives
 from sphinx.util.docutils import SphinxDirective
 
 if TYPE_CHECKING:
+    from collections.abc import Callable
+
     from sphinx.application import Sphinx
     from sphinx.util.typing import ExtensionMetadata
 
@@ -30,6 +34,10 @@ BADGE_URL: Final = "https://static-cdn.jtvnw.net/badges/v1/{}/2"
 BROADCASTER: Final = ("Broadcaster", BADGE_URL.format("5527c58c-fb7d-422d-b71b-f309dcb85cc1"))
 MODERATOR: Final = ("Moderator", BADGE_URL.format("3267646d-33f0-4b17-b3df-f923a41db1d0"))
 CHAT_BOT: Final = ("Chat Bot", BADGE_URL.format("3ffa9565-c35b-4cad-800b-041e60659cf2"))
+SUBSCRIBER: Final = ("Subscriber", BADGE_URL.format("5d9f2208-5dd8-11e7-8513-2ff4adfae661"))
+PRIME_GAMING: Final = ("Prime Gaming", BADGE_URL.format("bbbe0db0-a598-423e-86d0-f9fb98ca1933"))
+TURBO: Final = ("Turbo", BADGE_URL.format("bd444ec6-8f34-4bf9-91f4-af1e3428d80f"))
+CHEER_100: Final = ("cheer 100", BADGE_URL.format("09d93036-e7ce-431c-9a9e-7044297133f2"))
 
 
 class Chatter(NamedTuple):
@@ -60,12 +68,23 @@ ANNOUNCEMENT_PATTERN: Final = re.compile(r"^@announcement\s+(?P<message>.+)$")
 REWARD_PATTERN: Final = re.compile(r"^@reward\s+(?:(?P<user>\w+):\s+)?(?P<title>.+?)(?:\s+\((?P<cost>\d+)\))?$")
 
 
-def chatter(name: str) -> Chatter:
-    """Get how a chatter looks: known ones have their badges and color, others get a default color."""
+def chatter(name: str, moderators: frozenset[str] = frozenset()) -> Chatter:
+    """Get how a chatter looks: known ones have their badges and color.
+
+    Others get a default color and a few everyday badges (subscriber, Prime Gaming, Turbo, bits), picked by their name,
+    so a chatter looks the same in every example.
+    The moderator badge goes only to the names in the directive's ``:mods:`` option; VIP to nobody.
+    """
     if known := KNOWN_CHATTERS.get(name.lower()):
         return known
-    index = int(hashlib.md5(name.lower().encode()).hexdigest(), 16) % len(DEFAULT_COLORS)  # ruff: ignore[hashlib-insecure-hash-function]
-    return Chatter(name, DEFAULT_COLORS[index], "")
+    seed = int(hashlib.md5(name.lower().encode()).hexdigest(), 16)  # ruff: ignore[hashlib-insecure-hash-function]
+    color, seed = DEFAULT_COLORS[seed % len(DEFAULT_COLORS)], seed // len(DEFAULT_COLORS)
+    badges = [MODERATOR] if name.lower() in moderators else []
+    badges += [SUBSCRIBER] if seed % 3 else []
+    extra = (PRIME_GAMING, TURBO, CHEER_100, None, None)[seed // 3 % 5]
+    if extra is not None:
+        badges.append(extra)
+    return Chatter(name, color, "".join(starmap(_badge, badges)))
 
 
 def render_text(text: str) -> str:
@@ -84,9 +103,9 @@ def render_text(text: str) -> str:
     return " ".join(words)
 
 
-def render_message(name: str, text: str) -> str:
+def render_message(name: str, text: str, moderators: frozenset[str]) -> str:
     """Render a chat message, or a ``/me`` action message: its whole text in the chatter's color."""
-    who = chatter(name)
+    who = chatter(name, moderators)
     name_html = f'<span class="tc-name" style="color: {who.color}">{html.escape(who.name)}</span>'
     if text.startswith("/me "):
         action = render_text(text.removeprefix("/me "))
@@ -94,12 +113,12 @@ def render_message(name: str, text: str) -> str:
     return f'<div class="tc-message">{who.badges}{name_html}: {render_text(text)}</div>'
 
 
-def render_line(line: str) -> str:
+def render_line(line: str, moderators: frozenset[str] = frozenset()) -> str:
     """Render one line of the directive's content."""
     if match := REWARD_PATTERN.match(line):
         cost = f' <span class="tc-cost">{match["cost"]}</span>' if match["cost"] else ""
         if match["user"]:  # a reward without text: only "Name redeemed Title"
-            who = chatter(match["user"])
+            who = chatter(match["user"], moderators)
             redeemed = f'<span class="tc-name" style="color: {who.color}">{html.escape(who.name)}</span> redeemed'
         else:  # a reward with text: the chatter's message follows on the next line
             redeemed = "Redeemed"
@@ -109,10 +128,10 @@ def render_line(line: str) -> str:
     if line.startswith("@system "):
         return f'<div class="tc-system">{render_text(line.removeprefix("@system "))}</div>'
     if (announcement := ANNOUNCEMENT_PATTERN.match(line)) and (match := MESSAGE_PATTERN.match(announcement["message"])):
-        message = render_message(match["name"], match["text"])
+        message = render_message(match["name"], match["text"], moderators)
         return f'<div class="tc-announcement"><div class="tc-announcement-title">📣 Announcement</div>{message}</div>'
     if match := MESSAGE_PATTERN.match(line):
-        return render_message(match["name"], match["text"])
+        return render_message(match["name"], match["text"], moderators)
     msg = (
         f"Can't parse chat line {line!r}: expected 'Name: message', '@reward [Name:] Title (cost)', "
         "'@announcement Name: message' or '@system text'."
@@ -127,6 +146,7 @@ class TwitchChat(SphinxDirective):
     (the message with the text goes on the next line), ``@reward Name: Title (cost)`` for one without text,
     ``@announcement Name: message`` for an announcement, or ``@system text`` for a grey notice.
     A message that starts with ``/me`` is an action message, all in the chatter's color.
+    The ``:mods:`` option names the chatters who get the moderator badge, separated by commas.
     Words that are emote names become emotes.
     A line indented deeper than the one before it continues that line, to keep long messages under the line length.
 
@@ -142,10 +162,12 @@ class TwitchChat(SphinxDirective):
     """
 
     has_content = True
+    option_spec: ClassVar[dict[str, Callable[[str], Any]]] = {"mods": directives.unchanged}
 
     @override
     def run(self) -> list[nodes.Node]:
         """Build the chat node."""
+        moderators = frozenset(name.strip().lower() for name in self.options.get("mods", "").split(",") if name.strip())
         lines: list[str] = []
         for line in self.content:
             if not line.strip():
@@ -155,7 +177,7 @@ class TwitchChat(SphinxDirective):
             else:
                 lines.append(line.strip())
         try:
-            body = "".join(render_line(line) for line in lines)
+            body = "".join(render_line(line, moderators) for line in lines)
         except ValueError as error:
             raise self.error(str(error)) from None
         return [nodes.raw("", f'<div class="twitch-chat">{body}</div>', format="html")]

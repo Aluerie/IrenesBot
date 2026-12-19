@@ -111,12 +111,11 @@ class CycleEmotes(SevenTVBase):
         .. twitch-chat::
 
            Irene_Adler__: !7tv cycle create
-           IrenesBot: Created Add Cycle Emote channel points reward; PS. if you want to edit it (e.g. text or
-              color) - visit your creator dashboard
-              (dashboard.twitch.tv/u/irene_adler__/viewer-rewards/channel-points/rewards). Just don't remove
-              `Require Viewer to Enter Text`, please FeelsDankMan
+           IrenesBot: Created Add Cycle Emote channel points reward; PS. if you want to edit it (e.g. text or color) -
+              visit your creator dashboard (dashboard.twitch.tv/u/irene_adler__/viewer-rewards/channel-points/rewards).
+              Just don't remove `Require Viewer to Enter Text`, please FeelsDankMan
            @reward Add 7TV emote (limited slots, old cycle out) (10)
-           Noah: DinoDance
+           NoahsArk_: DinoDance
            IrenesBot: Added DinoDance, cycled out catJAM FeelsDankMan
         """
         await self.create_custom_reward_helper(
@@ -138,7 +137,7 @@ class CycleEmotes(SevenTVBase):
         --------
         .. twitch-chat::
 
-           Ingrid: !7tv cycle status
+           ingrid_42: !7tv cycle status
            IrenesBot: title=Add 7TV emote (limited slots, old cycle out) • cost=10 •
               reward_id=3c1b8a2f-6d4e-4a9b-8c7f-1e2d3f4a5b6c • emote_limit=10 • emote_count=10 •
               emote_set_id=01HKQ8X3Z8000A6WZ1V6Y0DZCE •
@@ -258,10 +257,9 @@ class CycleEmotes(SevenTVBase):
         --------
         .. twitch-chat::
 
-           Rafael: !7tv cycle show-emotes
-           IrenesBot: Who added them and when:
-              https://parrot-thankful-trivially.ngrok-free.app/7tv/irene_adler__ • Total: 10; DinoDance smh Erm
-              catJAM peepoHey BOOBA Clueless Aware Okayge xdd
+           Rafa_el: !7tv cycle show-emotes
+           IrenesBot: Who added them and when: https://parrot-thankful-trivially.ngrok-free.app/7tv/irene_adler__ •
+              Total: 10; DinoDance smh Erm catJAM peepoHey BOOBA Clueless Aware Okayge xdd
         """
         query = "SELECT emote_id FROM stv_cycle_emotes WHERE broadcaster_id = $1;"
         emote_ids = [e for (e,) in await self.bot.pool.fetch(query, ctx.broadcaster.id)]

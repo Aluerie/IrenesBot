@@ -81,8 +81,8 @@ class NotablePlayers(MMRBotBase):
         .. twitch-chat::
 
            Irene_Adler__: !npm help
-           IrenesBot: !npm add 123 Arteezy • !npm remove 123 • !npm rename 123 SADBOY • where 123 is their
-              friend_id; !npm find Arteezy - to get their friend_id.
+           IrenesBot: !npm add 123 Arteezy • !npm remove 123 • !npm rename 123 SADBOY • where 123 is their friend_id;
+              !npm find Arteezy - to get their friend_id.
         """
         response = (
             "!npm add 123 Arteezy \N{BULLET} "
@@ -126,8 +126,7 @@ class NotablePlayers(MMRBotBase):
         .. twitch-chat::
 
            Irene_Adler__: !npm find arteezy
-           IrenesBot: 3 most similar entries "arteezy": Arteezy id=86745912 • Ari id=111620041 • Ame
-              id=898754153
+           IrenesBot: 3 most similar entries "arteezy": Arteezy id=86745912 • Ari id=111620041 • Ame id=898754153
         """
         query = """
             SELECT friend_id, nickname
