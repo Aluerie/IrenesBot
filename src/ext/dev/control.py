@@ -50,7 +50,7 @@ class Control(DevComponent):
 
     @override
     async def component_load(self) -> None:
-        # only prod (`BOT_ENV=prod`) pings, so a bot running at home doesn't keep the check green
+        # only prod (`BOT_ENV=prod`) pings, so a bot running in dev doesn't keep the check green
         if runtime.is_prod():
             self.heartbeat_task.start()
         await super().component_load()
