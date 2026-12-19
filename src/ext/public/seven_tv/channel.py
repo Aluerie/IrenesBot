@@ -98,9 +98,10 @@ class ChannelSetup(SevenTVBase):
 
     @stv_emoteset.command(name="status")
     async def stv_emoteset_status(self, ctx: Context) -> None:
-        """Show some debug information about currently attached 7tv emote set."""
+        """Show which 7TV emote set the bot's 7TV features are attached to."""
         emote_set = await self.select_emote_set(ctx.broadcaster.id)
-        await ctx.send(f"{emote_set!r} {self.EMOTE}")
+        info = await emote_set.fetch_info()
+        await ctx.send(f"Attached to the '{info.name}' emote set: 7tv.app/emote-sets/{emote_set.id} {self.EMOTE}")
 
     # --- 7TV EDITORS --------------------------------------------------------------------------------------------------
 

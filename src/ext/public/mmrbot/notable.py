@@ -62,7 +62,7 @@ class NotablePlayers(MMRBotBase):
                 UPDATE SET nickname = $2;
         """
         await self.bot.pool.execute(query, steam_user.id, name)
-        await ctx.send(f"Added/edited a notable player <friend_id={steam_user.id}, name={name}>")
+        await ctx.send(f"Saved notable player {name} (friend_id {steam_user.id})")
 
     @is_allowed_to_add_notable()
     @npm_group.command(name="help")
@@ -90,7 +90,7 @@ class NotablePlayers(MMRBotBase):
         if name is None:
             await ctx.send("This is not a notable player.")
             return
-        await ctx.send(f"Removed player <friend_id={friend_id}, name={name}> from notable players.")
+        await ctx.send(f"Removed {name} (friend_id {friend_id}) from notable players")
 
     @is_allowed_to_add_notable()
     @npm_group.command(name="find")

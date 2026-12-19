@@ -53,7 +53,8 @@ class EmoteCommands(SevenTVBase):
         """
         emote_set = await self.select_emote_set(ctx.broadcaster.id)
         await emote_set.add_emote(emote_id=emote.id, emote_alias=alias)
-        await ctx.send("Added")
+        name = alias or (await emote.fetch()).default_name
+        await ctx.send(f"Added {name} {self.EMOTE}")
 
     @is_broadcaster_dev_or_editor()
     @stv.command(name="add")
@@ -138,8 +139,9 @@ class EmoteCommands(SevenTVBase):
         if ownership_type == OwnershipEnum.chatter:
             # Need some validations since it's not an "elevated request"
             await self.validate_is_emote_alias_a_common_word(ctx.broadcaster.id, emote.id, alias)
+        old_alias = await emote_set.fetch_emote_alias(emote.id)
         await emote_set.rename_emote(emote_id=emote.id, new_emote_alias=alias)
-        await ctx.send(f"Renamed {self.EMOTE}")
+        await ctx.send(f"Renamed {old_alias} to {alias} {self.EMOTE}")
 
     @is_broadcaster_dev_editor_or_adder()
     @stv.command(name="rename")
@@ -192,9 +194,10 @@ class EmoteCommands(SevenTVBase):
         """Remove 7TV emote helper."""
         await self.validate_emote_ownership(ctx, ctx.chatter.id, emote.id)
         emote_set = await self.select_emote_set(ctx.broadcaster.id)
+        alias = await emote_set.fetch_emote_alias(emote.id)
         await emote_set.remove_emote(emote_id=emote.id)
         await self.delete_from_cycle_emotes(emote.id, emote_set.id)
-        await ctx.send(f"Removed {self.EMOTE}")
+        await ctx.send(f"Removed {alias} {self.EMOTE}")
 
     @is_broadcaster_dev_editor_or_adder()
     @stv.command(name="remove")
@@ -259,7 +262,8 @@ class EmoteCommands(SevenTVBase):
                 WHERE broadcaster_id = $2 AND emote_id = $3 AND requested_by = $4;
             """
             await self.bot.pool.execute(query, emote.id, ctx.broadcaster.id, row["emote_id"], ctx.chatter.id)
-        await ctx.send(f"Replaced {self.EMOTE}")
+        name = alias or (await emote.fetch()).default_name
+        await ctx.send(f"Replaced your last emote with {name} {self.EMOTE}")
 
     @is_broadcaster_dev_editor_or_adder()
     @stv.command(name="replace")

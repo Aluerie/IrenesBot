@@ -120,7 +120,7 @@ class Account(MMRBotBase):
         friend = await self.get_friend(ctx.broadcaster.id)
         to_send = fmt.codeblock(json.dumps(friend.raw_rich_presence, indent=2), "json")
         await self.bot.spam_webhook.send(content=to_send)
-        await ctx.send(content="Done")
+        await ctx.send(content="Sent the Rich Presence to the spam channel")
 
     @commands.is_broadcaster()
     @commands.command(name="steam-invite")

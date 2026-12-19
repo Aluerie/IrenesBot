@@ -190,7 +190,7 @@ class CycleEmotes(SevenTVBase):
 
         query = "UPDATE stv_cycle_rewards SET emote_limit = $1 WHERE broadcaster_id = $2;"
         await self.bot.pool.execute(query, emote_limit, ctx.broadcaster.id)
-        await ctx.send(f"Updated {self.EMOTE}")
+        await ctx.send(f"The {self.cycle.name} reward now keeps up to {emote_limit} emotes {self.EMOTE}")
 
     @is_broadcaster_dev_or_editor()
     @stv_cycle.command(name="drop")
