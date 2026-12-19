@@ -28,48 +28,120 @@ class Socials(PersonalComponent):
 
     @commands.command()
     async def controller(self, ctx: Context) -> None:
-        """Get Irene's current controller model."""
+        """Get Irene's current controller model.
+
+        Examples
+        --------
+        .. twitch-chat::
+
+           Tina: !controller
+           IrenesBot: Razer Wolverine V3 Tournament Edition Xbox Black
+        """
         await ctx.send("Razer Wolverine V3 Tournament Edition Xbox Black")
 
     @commands.command()
     async def discord(self, ctx: Context) -> None:
-        """Link to my discord community server."""
+        """Link to my discord community server.
+
+        Examples
+        --------
+        .. twitch-chat::
+
+           Tina: !discord
+           IrenesBot: discord discord.gg/K8FuDeP
+        """
         await ctx.send(f"{const.Stv.discord} discord.gg/K8FuDeP")
 
     @commands.command()
     async def donate(self, ctx: Context) -> None:
-        """Link to my Donation page."""
+        """Link to my Donation page.
+
+        Examples
+        --------
+        .. twitch-chat::
+
+           Tina: !donate
+           IrenesBot: donationalerts.com/r/irene_adler__
+        """
         await ctx.send("donationalerts.com/r/irene_adler__")  # cSpell: ignore donationalerts
 
     @commands.command()
     async def followage(self, ctx: Context) -> None:  # cSpell: ignore followage
-        """Get your follow age."""
+        """Get your follow age.
+
+        Examples
+        --------
+        .. twitch-chat::
+
+           Tina: !followage
+           IrenesBot: Just click your name 4Head
+        """
         # just a small joke to teach people
         await ctx.send("Just click your name 4Head")
 
     @commands.command()
     async def lurk(self, ctx: Context) -> None:
-        """Make it clear to the chat that you are lurking."""
+        """Make it clear to the chat that you are lurking.
+
+        Examples
+        --------
+        .. twitch-chat::
+
+           Tina: !lurk
+           IrenesBot: @Tina is now lurking DankLurk Have fun donkHappy
+        """
         await ctx.send(f"{ctx.chatter.mention} is now lurking {const.Stv.DankLurk} Have fun {const.Stv.donkHappy}")
 
     @commands.command()
     async def nomic(self, ctx: Context) -> None:
-        """No mic."""
+        """No mic.
+
+        Examples
+        --------
+        .. twitch-chat::
+
+           Tina: !nomic
+           IrenesBot: Please read info below the stream, specifically, FAQ
+        """
         await ctx.send("Please read info below the stream, specifically, FAQ")
 
     @commands.command(aliases=["pcparts", "specs"])  # cSpell: ignore pcparts
     async def pc(self, ctx: Context) -> None:
-        """Get Irene's current PC setup."""
+        """Get Irene's current PC setup.
+
+        Examples
+        --------
+        .. twitch-chat::
+
+           Tina: !pc
+           IrenesBot: pcpartpicker.com/user/aluerie/saved/dY497P
+        """
         await ctx.send("pcpartpicker.com/user/aluerie/saved/dY497P")  # cSpell: ignore pcpartpicker
 
     @commands.command()
     async def playlist(self, ctx: Context) -> None:
-        """Get the link to my Spotify playlist."""
+        """Get the link to my Spotify playlist.
+
+        Examples
+        --------
+        .. twitch-chat::
+
+           Tina: !playlist
+           IrenesBot: open.spotify.com/playlist/7fVAcuDPLVAUL8555vy8Kz?si=b26cecab2cf24608
+        """
         await ctx.send("open.spotify.com/playlist/7fVAcuDPLVAUL8555vy8Kz?si=b26cecab2cf24608")  # cSpell: ignore DPLVAUL
 
     @commands.command()
     async def vods(self, ctx: Context) -> None:
-        """Get the link to youtube vods archive."""
+        """Get the link to youtube vods archive.
+
+        Examples
+        --------
+        .. twitch-chat::
+
+           Tina: !vods
+           IrenesBot: youtube.com/@AluerieVODS/ Cinema
+        """
         await ctx.send(f"youtube.com/@AluerieVODS/ {const.Stv.Cinema}")
 
 

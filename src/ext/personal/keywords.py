@@ -98,7 +98,15 @@ class Keywords(PersonalComponent):
 
     @commands.command(aliases=["erm"])
     async def erms(self, ctx: Context) -> None:
-        """Show how many Erms chat has sent so far."""
+        """Show how many Erms chat has sent so far.
+
+        Examples
+        --------
+        .. twitch-chat::
+
+           Tina: !erms
+           IrenesBot: 1337 Erm in chat.
+        """
         await ctx.send(f"{await self.fetch_erm_count()} {const.Stv.Erm} in chat.")
 
     # --- KEYWORDS -----------------------------------------------------------------------------------------------------

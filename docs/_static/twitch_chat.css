@@ -37,6 +37,20 @@
     padding-left: 6px;
 }
 
+.twitch-chat .tc-announcement {
+    margin: 5px 10px;
+    border-left: 4px solid #a970ff;
+    border-radius: 4px;
+    background: #26262c;
+}
+
+.twitch-chat .tc-announcement-title {
+    padding: 5px 10px 0;
+    font-size: 12px;
+    font-weight: 700;
+    color: #adadb8;
+}
+
 .twitch-chat .tc-cost::before {
     content: "🪙 ";
 }

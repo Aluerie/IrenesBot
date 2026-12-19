@@ -29,7 +29,17 @@ class TemporaryCommands(PersonalComponent):
 
     @commands.command(name="is")
     async def immortal_severance(self, ctx: Context) -> None:
-        """Print a proper speed-run order for IS dialog."""
+        """Print a proper speed-run order for IS dialog.
+
+        Examples
+        --------
+        .. twitch-chat::
+
+           Tina: !is
+           IrenesBot: 👶 Kuro: 1. Quit 2. Skip → Ask "About the flower" → Skip until item → Quit 3. Skip until
+              item → Quit 4. Quit 5. Skip until item → Quit 💃 Emma: Quit 3 dialogs 👶 Kuro again: 1. Quit 2. Burn
+              incense → Skip till cutscene → Quit
+        """
         msg = (
             "👶 Kuro: "
             "1. Quit "
@@ -47,13 +57,30 @@ class TemporaryCommands(PersonalComponent):
 
     @commands.command(name="iss")
     async def immortal_severance_short(self, ctx: Context) -> None:
-        """Print a proper speed-run order for IS dialog."""
+        """Print a proper speed-run order for IS dialog.
+
+        Examples
+        --------
+        .. twitch-chat::
+
+           Tina: !iss
+           IrenesBot: Kuro: 1️⃣🟥2️⃣🟩🌸🟩3️⃣🟩4️⃣🟥5️⃣🟩 → Emma:🟥3x → Kuro:1️⃣🟥2️⃣🔥🟩
+        """
         msg = "Kuro: 1️⃣🟥2️⃣🟩🌸🟩3️⃣🟩4️⃣🟥5️⃣🟩 → Emma:🟥3x → Kuro:1️⃣🟥2️⃣🔥🟩 "
         await ctx.send(msg)
 
     @commands.command()
     async def abc(self, ctx: Context) -> None:
-        """Send all possible ``*uh`` emotes to the chat."""
+        """Send all possible ``*uh`` emotes to the chat.
+
+        Examples
+        --------
+        .. twitch-chat::
+
+           Tina: !abc
+           IrenesBot: auh buh cuh duh euh fuh guh huh iuh juh kuh luh muh nuh ouh puh quh ruh suh tuh uuh vuh
+              wuh xuh yuh zuh
+        """
         # fmt: off
         alphabet = [
             "a", "b", "c", "d", "e", "f", "g", "h", "i", "j", "k", "l", "m",
@@ -65,7 +92,18 @@ class TemporaryCommands(PersonalComponent):
 
     @commands.command()
     async def based(self, ctx: Context) -> None:
-        """Sword based."""
+        """Sword based.
+
+        Examples
+        --------
+        .. twitch-chat::
+
+           Tina: !based
+           IrenesBot: Sword ✨ BASED ✨ is my vision of how 'Sword Damage Only' restriction should have been
+              defined. Boss-combat is sword-only, while Stealth/QoL actives are okay (i.e. gachiin , Bloodsmoke,
+              Ceramics). This way the core spirit of the run is the same but running sections/SDB setups are a
+              bit better. I don't use yash / ako but they would be allowed I guess CaitThinking
+        """
         msg = (
             "Sword ✨ BASED ✨ is my vision of how 'Sword Damage Only' restriction "
             "should have been defined. Boss-combat is sword-only, while Stealth/QoL actives "
@@ -77,7 +115,18 @@ class TemporaryCommands(PersonalComponent):
 
     @commands.command()
     async def run(self, ctx: Context) -> None:
-        """My run."""
+        """My run.
+
+        Examples
+        --------
+        .. twitch-chat::
+
+           Tina: !run
+           IrenesBot: All Unique Bosses, which means I need to kill at least one boss from the same 'type', e.g.
+              I have to choose 1 Headless (but skip other 2), 1 Lone Shadow, etc. On paper, it becomes All
+              Memories + some extra minibosses. I also load a save-state for Emma + Isshin + Inner Father to
+              cover them too.
+        """
         msg = (
             "All Unique Bosses, which means I need to kill at least one boss from the same 'type', "
             "e.g. I have to choose 1 Headless (but skip other 2), 1 Lone Shadow, etc. "
@@ -92,6 +141,13 @@ class TemporaryCommands(PersonalComponent):
         """Repeat chatter's request.
 
         This is useful to bypass mod-only restriction of cyan-chat.
+
+        Examples
+        --------
+        .. twitch-chat::
+
+           Tina: !chat hello chat -d 10
+           IrenesBot: !chat hello chat -d 10
         """
         if self.is_dev(ctx.chatter.id):
             return

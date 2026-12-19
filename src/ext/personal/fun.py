@@ -32,12 +32,33 @@ class ChannelFun(PersonalComponent):
     @commands.cooldown(rate=1, per=60, key=commands.BucketType.channel)
     @commands.command()
     async def boink(self, ctx: Context) -> None:
-        """Send an announcement for an obligatory boink."""
+        """Send an announcement for an obligatory boink.
+
+        Examples
+        --------
+        .. twitch-chat::
+
+           Tina: !boink
+           @announcement IrenesBot: it's time to boink Boink
+        """
         await ctx.send_announcement(content=f"it's time to boink {const.Stv.Boink}", color="purple")
 
     @commands.command(aliases=["lorem", "ipsum"])
     async def loremipsum(self, ctx: Context) -> None:
-        """Lorem ipsum."""
+        """Lorem ipsum.
+
+        Examples
+        --------
+        .. twitch-chat::
+
+           Tina: !lorem
+           IrenesBot: Lorem ipsum dolor sit amet, consectetur adipiscing elit. Integer nec odio. Praesent
+              libero. Sed cursus ante dapibus diam. Sed nisi. Nulla quis sem at nibh elementum imperdiet. Duis
+              sagittis ipsum. Praesent mauris. Fusce nec tellus sed augue semper porta. Mauris massa. Vestibulum
+              lacinia arcu eget nulla. Class aptent taciti sociosqu ad litora torquent per conubia nostra, per
+              inceptos himenaeos. Curabitur sodales ligula in libero. Sed dignissim lacinia nunc. Curabitur
+              tortor. Pellentesque nibh.
+        """
         await ctx.send(  # cSpell:disable
             "Lorem ipsum dolor sit amet, consectetur adipiscing elit. Integer nec odio. Praesent libero. "
             "Sed cursus ante dapibus diam. Sed nisi. Nulla quis sem at nibh elementum imperdiet. "
@@ -52,6 +73,15 @@ class ChannelFun(PersonalComponent):
         """Measure love between chatter and `arg`.
 
         arg can be a user or anything else.
+
+        Examples
+        --------
+        .. twitch-chat::
+
+           Tina: !love @Xas
+           IrenesBot: 73% love between @Tina and @Xas widepeepoHappyRightHeart
+           Xas: !love @Irene_Adler__
+           IrenesBot: The @Xas's love for our beloved Irene transcends all
         """
 
         def choose_love_emote() -> tuple[int, str]:
@@ -86,6 +116,13 @@ class ChannelFun(PersonalComponent):
         """Get a random answer from a Magic Ball.
 
         Better than ChatGPT.
+
+        Examples
+        --------
+        .. twitch-chat::
+
+           Tina: !8ball will Irene beat Isshin today?
+           IrenesBot: The heavens point to yes
         """
         if text is None:
             await ctx.send(f"Wrong command usage! You need to ask the bot yes/no question with it {const.Ffz.peepoWTF}")
@@ -149,7 +186,20 @@ class ChannelFun(PersonalComponent):
     @commands.cooldown(rate=1, per=60, key=commands.BucketType.channel)
     @commands.command(aliases=["rr", "russianroulette"])  # cSpell: ignore russianroulette
     async def roulette(self, ctx: Context) -> None:
-        """Play russian roulette."""
+        """Play russian roulette.
+
+        Examples
+        --------
+        .. twitch-chat::
+
+           Tina: !rr
+           IrenesBot: /me places the revolver to @Tina's head monkaGIGAGUN
+           IrenesBot: 3️⃣ monkaS ...
+           IrenesBot: 2️⃣ monkaH ...
+           IrenesBot: 1️⃣ monkaGIGA ... The trigger is pulled...
+           IrenesBot: Revolver fires! @Tina lies dead in chat Deadge
+           @system Tina has been timed out for 30 seconds.
+        """
         mention = ctx.chatter.mention
 
         for phrase in [
@@ -175,7 +225,15 @@ class ChannelFun(PersonalComponent):
 
     @commands.command(aliases=["seppuku"])
     async def vanish(self, ctx: Context) -> None:
-        """Vanish from the chat by time-outing yourself."""
+        """Vanish from the chat by time-outing yourself.
+
+        Examples
+        --------
+        .. twitch-chat::
+
+           Tina: !vanish
+           @system Tina has been timed out for 1 second.
+        """
         if ctx.chatter.moderator:
             if "seppuku" in ctx.message.text:
                 msg = f"Emperor Kappa does not allow you this honour, {ctx.chatter.mention} (bcs you're a moderator)"

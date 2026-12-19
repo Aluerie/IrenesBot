@@ -139,6 +139,13 @@ class Tags(PersonalComponent):
         ----------
         tag_name
             Name of the tag to fetch.
+
+        Examples
+        --------
+        .. twitch-chat::
+
+           Tina: !tag info
+           IrenesBot: Some cool info
         """
         tag_name = tag_name.lower()
         query = """
@@ -164,8 +171,10 @@ class Tags(PersonalComponent):
 
         Examples
         --------
-        * ``!tag add info Some cool info`` - will add a tag under ``<tag_name>`` "info" with
-          ``<tag_content>`` being "Some cool info".
+        .. twitch-chat::
+
+           Irene_Adler__: !tag add info Some cool info
+           IrenesBot: Created tag 'info' uuhAcktshucally
         """
         tag_name = tag_name.lower()
         ensure_tag_name_is_free(tag_name)
@@ -192,6 +201,13 @@ class Tags(PersonalComponent):
         ----------
         tag_name
             Name of the tag to delete.
+
+        Examples
+        --------
+        .. twitch-chat::
+
+           Irene_Adler__: !tag delete faq
+           IrenesBot: Deleted tag 'faq' uuhAcktshucally
         """
         tag_name = tag_name.lower()
         query = """
@@ -215,6 +231,13 @@ class Tags(PersonalComponent):
             Name of the tag to edit.
         tag_content
             New content for the tag.
+
+        Examples
+        --------
+        .. twitch-chat::
+
+           Irene_Adler__: !tag edit info Some cooler info
+           IrenesBot: Edited tag 'info' uuhAcktshucally
         """
         tag_name = tag_name.lower()
         query = """
@@ -239,6 +262,13 @@ class Tags(PersonalComponent):
             Current name of the tag.
         new_tag_name
             New name for the tag, should be one word (no spaces).
+
+        Examples
+        --------
+        .. twitch-chat::
+
+           Irene_Adler__: !tag rename info faq
+           IrenesBot: Renamed tag 'info' into 'faq' uuhAcktshucally
         """
         tag_name = tag_name.lower()
         new_tag_name = new_tag_name.lower()
@@ -262,7 +292,15 @@ class Tags(PersonalComponent):
 
     @tag_group.command(name="names", aliases=["n"])
     async def tag_names(self, ctx: Context) -> None:
-        """Tag names list."""
+        """Tag names list.
+
+        Examples
+        --------
+        .. twitch-chat::
+
+           Tina: !tag names
+           IrenesBot: uuhAcktshucally faq, info, rules
+        """
         query = """
             SELECT tag_name FROM tags
             ORDER BY tag_name;
@@ -275,7 +313,15 @@ class Tags(PersonalComponent):
 
     @tag_group.command(name="list", aliases=["l", "all"])
     async def tag_list(self, ctx: Context) -> None:
-        """Tag list with contents."""
+        """Tag list with contents.
+
+        Examples
+        --------
+        .. twitch-chat::
+
+           Tina: !tag list
+           IrenesBot: uuhAcktshucally faq: Some FAQ | info: Some cool info | rules: Be nice
+        """
         query = """
             SELECT tag_name, tag_content FROM tags
             ORDER BY tag_name;

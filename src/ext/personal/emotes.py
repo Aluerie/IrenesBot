@@ -163,6 +163,13 @@ class EmoteChecker(PersonalComponent):
 
         Link to the tool: https://potat.app/help/mergeset.
         Using this command will trigger @PotatBotat automatically as it listens to other bots messages too.
+
+        Examples
+        --------
+        .. twitch-chat::
+
+           Irene_Adler__: !potat
+           IrenesBot: (#)mergeset 01FAQVCS500002EV4FV330P46A 01JS1XW1PAAKP34984FDYZVDR7 as:"Default but Dota 2"
         """
         await ctx.send(
             f'(#)mergeset {const.StvID.IRENE_EMOTE_SET} {const.StvID.DOTA_HEROES_EMOTE_SET} as:"Default but Dota 2"'

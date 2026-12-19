@@ -79,7 +79,17 @@ class StreamInformation(PersonalComponent):
 
     @commands.command(name="game", aliases=["category"])
     async def game_command(self, ctx: Context, *, game_name: str | None = None) -> None:
-        """Either get current channel game or update it."""
+        """Either get current channel game or update it.
+
+        Examples
+        --------
+        .. twitch-chat::
+
+           Tina: !game
+           IrenesBot: Sekiro DankDolmes
+           Irene_Adler__: !game er
+           IrenesBot: Changed game to "Elden Ring" DankMods
+        """
         if game_name is None:
             # 1. No argument
             # respond with current game name the channel is playing
@@ -129,8 +139,12 @@ class StreamInformation(PersonalComponent):
 
         Examples
         --------
-            * !title - shows current title.
-            * !title Hello World - title changes to "Hello World" (if mod)
+        .. twitch-chat::
+
+           Tina: !title
+           IrenesBot: Sekiro All Unique Bosses, sword based ✨
+           Irene_Adler__: !title Elden Ring blind first playthrough
+           IrenesBot: donkHappy Changed title to "Elden Ring blind first playthrough"
         """
         if not title:
             # 1. No argument
@@ -149,7 +163,15 @@ class StreamInformation(PersonalComponent):
     @commands.is_moderator()
     @title_group.command(name="set")
     async def title_set(self, ctx: Context, *, title: str) -> None:
-        """Set the title for the stream."""
+        """Set the title for the stream.
+
+        Examples
+        --------
+        .. twitch-chat::
+
+           Irene_Adler__: !title set Elden Ring blind first playthrough
+           IrenesBot: donkHappy Set title to "Elden Ring blind first playthrough"
+        """
         await self.update_title(ctx.broadcaster, title=title)
         await ctx.send(f'{const.Stv.donkHappy} Set title to "{title}"')
 
@@ -188,6 +210,13 @@ class StreamInformation(PersonalComponent):
         """Create a stream marker.
 
         Stream marker is a just a timestamp to mark in Twitch.tv Video Highlighter.
+
+        Examples
+        --------
+        .. twitch-chat::
+
+           Irene_Adler__: !marker Isshin
+           IrenesBot: Successfully created a marker. DankApprove
         """
         await ctx.broadcaster.create_stream_marker(token_for=const.UserID.Irene, description=description)
         await ctx.send(f"Successfully created a marker. {const.Stv.DankApprove}")
@@ -198,13 +227,29 @@ class StreamInformation(PersonalComponent):
 
     @ads_group.command(name="start", aliases=["run"])
     async def ads_start(self, ctx: Context, length: int = 180) -> None:
-        """Run ads."""
+        """Run ads.
+
+        Examples
+        --------
+        .. twitch-chat::
+
+           Irene_Adler__: !ads start
+           IrenesBot: Running ads in 3 2 1 (if possible)
+        """
         await ctx.broadcaster.start_commercial(length=length)
         await ctx.send("Running ads in 3 2 1 (if possible)")
 
     @ads_group.command(name="snooze")
     async def ads_snooze(self, ctx: Context) -> None:
-        """Snooze next ad."""
+        """Snooze next ad.
+
+        Examples
+        --------
+        .. twitch-chat::
+
+           Irene_Adler__: !ads snooze
+           IrenesBot: Snoozing next ad for 5 min DankApprove
+        """
         await ctx.broadcaster.snooze_next_ad()
         await ctx.send(f"Snoozing next ad for 5 min {const.Stv.DankApprove}")
 
@@ -212,7 +257,15 @@ class StreamInformation(PersonalComponent):
     @commands.is_moderator()
     @commands.command(aliases=["so"])
     async def shoutout(self, ctx: Context, user: twitchio.User) -> None:
-        """Do /shoutout to a user."""
+        """Do /shoutout to a user.
+
+        Examples
+        --------
+        .. twitch-chat::
+
+           Irene_Adler__: !so @Xas
+           @system Irene_Adler__ gave a shoutout to Xas
+        """
         await ctx.broadcaster.send_shoutout(to_broadcaster=user.id, moderator=const.UserID.Bot)
 
     async def check_youtube_music(self) -> None:
@@ -278,7 +331,15 @@ class StreamInformation(PersonalComponent):
     # @commands.cooldown(rate=1, per=10, key=commands.BucketType.channel)
     @commands.command()
     async def song(self, ctx: Context) -> None:
-        """Get currently played song on Spotify."""
+        """Get currently played song on Spotify.
+
+        Examples
+        --------
+        .. twitch-chat::
+
+           Tina: !song
+           IrenesBot: Spotify Daft Punk - Something About Us donkJam
+        """
         self.yt_music_on.clear()
         await asyncio.gather(
             self.check_spotify(ctx),
@@ -287,7 +348,15 @@ class StreamInformation(PersonalComponent):
 
     @commands.command()
     async def uptime(self, ctx: Context) -> None:
-        """Get stream uptime."""
+        """Get stream uptime.
+
+        Examples
+        --------
+        .. twitch-chat::
+
+           Tina: !uptime
+           IrenesBot: 3 hours 12 minutes peepoDapper
+        """
         stream = next(iter(await self.bot.fetch_streams(user_ids=[ctx.broadcaster.id])), None)
         if stream is None:
             await ctx.send(f"Stream is offline {const.Bttv.Offline}")

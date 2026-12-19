@@ -87,9 +87,14 @@ class Quotes(PersonalComponent):
 
         Examples
         --------
-        * ``!quote``
-        * ``!quote 12``
-        * ``!quote what a play``
+        .. twitch-chat::
+
+           Tina: !quote
+           IrenesBot: 💬 #12: "what a play" (Sekiro, 7 Dec 2026)
+           Xas: !quote 3
+           IrenesBot: 💬 #3: "gg" (Dota 2, 14 Mar 2025)
+           Tina: !quote play
+           IrenesBot: 💬 #12: "what a play" (Sekiro, 7 Dec 2026) [1 of 4 matches]
         """
         query = query.strip().removeprefix("#")
         if query.isdecimal():
@@ -125,7 +130,10 @@ class Quotes(PersonalComponent):
 
         Examples
         --------
-        * ``!quote add what a play``
+        .. twitch-chat::
+
+           Irene_Adler__: !quote add what a play
+           IrenesBot: 💬 Saved quote #12.
         """
         content = clean_quote(text)
         channel_info = await ctx.broadcaster.fetch_channel_info()
@@ -148,7 +156,10 @@ class Quotes(PersonalComponent):
 
         Examples
         --------
-        * ``!quote edit 12 what a play``
+        .. twitch-chat::
+
+           Irene_Adler__: !quote edit 12 what a play 🔥
+           IrenesBot: 💬 Edited quote #12.
         """
         query = "UPDATE quotes SET content = $2 WHERE id = $1 RETURNING id"
         if await self.bot.pool.fetchval(query, number, clean_quote(text)) is None:
@@ -167,7 +178,10 @@ class Quotes(PersonalComponent):
 
         Examples
         --------
-        * ``!quote delete 12``
+        .. twitch-chat::
+
+           Irene_Adler__: !quote delete 12
+           IrenesBot: 💬 Deleted quote #12.
         """
         if await self.bot.pool.fetchval("DELETE FROM quotes WHERE id = $1 RETURNING id", number) is None:
             raise no_quote_error(number)

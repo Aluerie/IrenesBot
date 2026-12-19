@@ -56,6 +56,7 @@ DEFAULT_COLORS: Final = (
 
 LINK_PATTERN: Final = re.compile(r"^(?:https?://)?(?:[\w-]+\.)+[a-z]{2,}(?:/\S*)?$", re.IGNORECASE)
 MESSAGE_PATTERN: Final = re.compile(r"^(?P<name>[\w]+):\s?(?P<text>.*)$")
+ANNOUNCEMENT_PATTERN: Final = re.compile(r"^@announcement\s+(?P<message>.+)$")
 REWARD_PATTERN: Final = re.compile(r"^@reward\s+(?:(?P<user>\w+):\s+)?(?P<title>.+?)(?:\s+\((?P<cost>\d+)\))?$")
 
 
@@ -83,6 +84,16 @@ def render_text(text: str) -> str:
     return " ".join(words)
 
 
+def render_message(name: str, text: str) -> str:
+    """Render a chat message, or a ``/me`` action message: its whole text in the chatter's color."""
+    who = chatter(name)
+    name_html = f'<span class="tc-name" style="color: {who.color}">{html.escape(who.name)}</span>'
+    if text.startswith("/me "):
+        action = render_text(text.removeprefix("/me "))
+        return f'<div class="tc-message">{who.badges}{name_html} <span style="color: {who.color}">{action}</span></div>'
+    return f'<div class="tc-message">{who.badges}{name_html}: {render_text(text)}</div>'
+
+
 def render_line(line: str) -> str:
     """Render one line of the directive's content."""
     if match := REWARD_PATTERN.match(line):
@@ -97,14 +108,15 @@ def render_line(line: str) -> str:
         return f'<div class="tc-reward {kind}">{redeemed} <strong>{title}</strong>{cost}</div>'
     if line.startswith("@system "):
         return f'<div class="tc-system">{render_text(line.removeprefix("@system "))}</div>'
+    if (announcement := ANNOUNCEMENT_PATTERN.match(line)) and (match := MESSAGE_PATTERN.match(announcement["message"])):
+        message = render_message(match["name"], match["text"])
+        return f'<div class="tc-announcement"><div class="tc-announcement-title">📣 Announcement</div>{message}</div>'
     if match := MESSAGE_PATTERN.match(line):
-        who = chatter(match["name"])
-        return (
-            f'<div class="tc-message">{who.badges}'
-            f'<span class="tc-name" style="color: {who.color}">{html.escape(who.name)}</span>: '
-            f"{render_text(match['text'])}</div>"
-        )
-    msg = f"Can't parse chat line {line!r}: expected 'Name: message', '@reward [Name:] Title (cost)' or '@system text'."
+        return render_message(match["name"], match["text"])
+    msg = (
+        f"Can't parse chat line {line!r}: expected 'Name: message', '@reward [Name:] Title (cost)', "
+        "'@announcement Name: message' or '@system text'."
+    )
     raise ValueError(msg)
 
 
@@ -113,7 +125,9 @@ class TwitchChat(SphinxDirective):
 
     Lines are ``Name: message``, ``@reward Title (cost)`` for a channel points redemption with text
     (the message with the text goes on the next line), ``@reward Name: Title (cost)`` for one without text,
-    or ``@system text`` for a grey notice. Words that are emote names become emotes.
+    ``@announcement Name: message`` for an announcement, or ``@system text`` for a grey notice.
+    A message that starts with ``/me`` is an action message, all in the chatter's color.
+    Words that are emote names become emotes.
     A line indented deeper than the one before it continues that line, to keep long messages under the line length.
 
     Examples
