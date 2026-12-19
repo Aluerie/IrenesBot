@@ -17,6 +17,8 @@ A few things to know:
   Hero names like ``!stats pa`` work once the heroes are there.
 * The live match commands work for the matches you play and the ones you spectate (they get a ``[Spectating]`` tag).
   Replays aren't live matches, so the bot doesn't see them.
+* For the first few hours after you add the bot, Valve hides you from it,
+  so during that time it finds your match only while you appear online in Steam.
 * Appearing online in Steam still has a few perks, because then the bot sees your Rich Presence:
   it notices your match the moment it starts, ``!gm`` shows the match's average MMR,
   and ``!party`` works (Steam doesn't show the party of people who appear offline).
