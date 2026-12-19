@@ -83,8 +83,8 @@ class EmoteCommands(SevenTVBase):
 
            IreneStreamer: !7tv add https://7tv.app/emotes/01FP8TR8G8000EJT2EVEY3JQTF SMH
            IrenesBot: Added SMH FeelsDankMan
-           BobModerator: !add DinoDance
-           IrenesBot: Added DinoDance FeelsDankMan
+           BobModerator: !add FurinaDance
+           IrenesBot: Added FurinaDance FeelsDankMan
         """
         await self.add_helper(ctx, emote_id_link_or_name, alias)
 
@@ -213,8 +213,8 @@ class EmoteCommands(SevenTVBase):
         --------
         .. twitch-chat::
 
-           IreneStreamer: !7tv remove DinoDance
-           IrenesBot: Removed DinoDance FeelsDankMan
+           IreneStreamer: !7tv remove FurinaDance
+           IrenesBot: Removed FurinaDance FeelsDankMan
         """
         await self.remove_emote_worker(ctx, emote_id_link_or_name)
 
@@ -293,7 +293,7 @@ class EmoteCommands(SevenTVBase):
 
            @reward Add 7TV emote (limited slots, old cycle out) (10)
            AliceChatter: smh
-           IrenesBot: Added smh, cycled out catJAM FeelsDankMan
+           IrenesBot: Added smh, cycled out pepeJAM FeelsDankMan
            AliceChatter: !replace 01F6R50PYR0004V0XPDH2CKXCH
            IrenesBot: Replaced your last emote with DuckSmh FeelsDankMan
         """
@@ -349,7 +349,7 @@ class EmoteCommands(SevenTVBase):
         --------
         .. twitch-chat::
 
-           ChloeChatter: !who-added DinoDance
+           ChloeChatter: !who-added FurinaDance
            IrenesBot: Temp emote: it was added by ChloeChatter FeelsDankMan
            CharlotteChatter: !who-added Erm
            IrenesBot: Permanent emote: it was added by IreneStreamer FeelsDankMan

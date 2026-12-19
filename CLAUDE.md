@@ -11,12 +11,14 @@ It installs `Shared-Bot-Utilities` from the sibling folder `../Shared-Bot-Utilit
 
 ## 💬 Chat messages
 
-- Links in chat messages go without `https://` and `www.`: Twitch chat makes `speedrun.com/...` clickable on
+- Links the bot posts go without `https://` and `www.`: Twitch chat makes `speedrun.com/...` clickable on
   its own, and the prefixes waste the 500-character limit. Pass every link through `utils.web.chat_link()`
-  before sending it, and write it the same way in docs examples.
+  before sending it (URLs from APIs and `bot.domain` have the prefixes), and write it the same way in docs examples.
 - Command docstring summaries start with an emoji and an imperative verb ("Show ..." for answers, the action itself
   for changes), and name people as chat does ("you", "the streamer"), not "broadcaster" or "user".
 - A command's chat example lives in the `Examples` section of its docstring, as a `.. twitch-chat::` block.
   Cast, badges and line wrapping are in [docs/_notes.md](docs/_notes.md).
+- Emotes in examples come from Irene's channel, the ones in `docs/_extensions/chat_emotes.json`,
+  so they render as images. A made-up emote name shows as plain text.
 - Examples of answers from web APIs (speedrun.com, Wikipedia, weather...) use real output: run the bot's own code
   to get it instead of making it up.

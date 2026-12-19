@@ -110,8 +110,8 @@ class CycleEmotes(SevenTVBase):
               visit your creator dashboard (dashboard.twitch.tv/u/irene_adler__/viewer-rewards/channel-points/rewards).
               Just don't remove `Require Viewer to Enter Text`, please FeelsDankMan
            @reward Add 7TV emote (limited slots, old cycle out) (10)
-           AliceChatter: DinoDance
-           IrenesBot: Added DinoDance, cycled out catJAM FeelsDankMan
+           AliceChatter: FurinaDance
+           IrenesBot: Added FurinaDance, cycled out pepeJAM FeelsDankMan
         """
         await self.create_custom_reward_helper(
             ctx,
@@ -136,7 +136,7 @@ class CycleEmotes(SevenTVBase):
            IrenesBot: title=Add 7TV emote (limited slots, old cycle out) • cost=10 •
               reward_id=3c1b8a2f-6d4e-4a9b-8c7f-1e2d3f4a5b6c • emote_limit=10 • emote_count=10 •
               emote_set_id=01HKQ8X3Z8000A6WZ1V6Y0DZCE •
-              page=https://parrot-thankful-trivially.ngrok-free.app/7tv/irene_adler__ FeelsDankMan
+              page: parrot-thankful-trivially.ngrok-free.app/7tv/irene_adler__ FeelsDankMan
         """
         custom_reward = await self.get_custom_reward(self.cycle, ctx.broadcaster)
         query = """
@@ -163,7 +163,7 @@ class CycleEmotes(SevenTVBase):
             f"emote_set_id={row.emote_set_id}",
         ])
         if (url := self.channel_page_url(ctx.broadcaster)) is not None:
-            status += f" \N{BULLET} page={url}"
+            status += f" \N{BULLET} page: {url}"
         await ctx.send(f"{status} {self.EMOTE}")
 
     @is_broadcaster_dev_or_editor()
@@ -225,8 +225,8 @@ class CycleEmotes(SevenTVBase):
         --------
         .. twitch-chat::
 
-           IreneStreamer: !7tv cycle drop DinoDance
-           IrenesBot: DinoDance won't be cycled out anymore, it stays for good FeelsDankMan
+           IreneStreamer: !7tv cycle drop FurinaDance
+           IrenesBot: FurinaDance won't be cycled out anymore, it stays for good FeelsDankMan
         """
         query = "DELETE FROM stv_cycle_emotes WHERE emote_id = $1 AND broadcaster_id = $2 RETURNING emote_id"
         emote_id: str | None = await self.bot.pool.fetchval(query, emote_id_link_or_name.id, ctx.broadcaster.id)
@@ -245,8 +245,8 @@ class CycleEmotes(SevenTVBase):
         .. twitch-chat::
 
            CharlotteChatter: !7tv cycle show-emotes
-           IrenesBot: Who added them and when: https://parrot-thankful-trivially.ngrok-free.app/7tv/irene_adler__ •
-              Total: 10; DinoDance smh Erm catJAM peepoHey BOOBA Clueless Aware Okayge xdd
+           IrenesBot: Who added them and when: parrot-thankful-trivially.ngrok-free.app/7tv/irene_adler__ •
+              Total: 10; FurinaDance smh Erm pepeJAM peepoHey BOOBA Clueless Aware Okayge xdd
         """
         query = "SELECT emote_id FROM stv_cycle_emotes WHERE broadcaster_id = $1;"
         emote_ids = [e for (e,) in await self.bot.pool.fetch(query, ctx.broadcaster.id)]

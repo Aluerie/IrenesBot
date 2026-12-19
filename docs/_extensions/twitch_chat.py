@@ -65,7 +65,10 @@ DEFAULT_COLORS: Final = (
     "#daa520", "#d2691e", "#5f9ea0", "#1e90ff", "#ff69b4", "#8a2be2", "#00ff7f",
 )  # fmt: skip
 
-LINK_PATTERN: Final = re.compile(r"^(?:https?://)?(?:[\w-]+\.)+[a-z]{2,}(?:/\S*)?$", re.IGNORECASE)
+LINK_IN_WORD: Final = re.compile(
+    r"^(?P<before>[(\"']?)(?P<link>(?:https?://)?(?:[\w-]+\.)+[a-z]{2,}(?:/\S*?)?)(?P<after>[)\"'.,:;!?]*)$",
+    re.IGNORECASE,
+)
 MESSAGE_PATTERN: Final = re.compile(r"^(?P<name>[\w]+):\s?(?P<text>.*)$")
 ANNOUNCEMENT_PATTERN: Final = re.compile(r"^@announcement\s+(?P<message>.+)$")
 REWARD_PATTERN: Final = re.compile(r"^@reward\s+(?:(?P<user>\w+):\s+)?(?P<title>.+?)(?:\s+\((?P<cost>\d+)\))?$")
@@ -94,9 +97,12 @@ def render_text(text: str) -> str:
     for word in text.split(" "):
         if url := EMOTES.get(word):
             words.append(f'<img class="tc-emote" src="{url}" alt="{html.escape(word)}" title="{html.escape(word)}">')
-        elif LINK_PATTERN.match(word):
-            href = word if word.startswith("http") else f"https://{word}"
-            words.append(f'<a class="tc-link" href="{html.escape(href)}" rel="nofollow">{html.escape(word)}</a>')
+        elif match := LINK_IN_WORD.match(word):
+            # Twitch links "(dashboard.twitch.tv/...)." without the brackets and punctuation around it.
+            before, link, after = match.group("before", "link", "after")
+            href = link if link.startswith("http") else f"https://{link}"
+            anchor = f'<a class="tc-link" href="{html.escape(href)}" rel="nofollow">{html.escape(link)}</a>'
+            words.append(f"{html.escape(before)}{anchor}{html.escape(after)}")
         elif word.startswith("@") and len(word) > 1:
             words.append(f"<strong>{html.escape(word)}</strong>")
         else:

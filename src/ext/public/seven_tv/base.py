@@ -21,7 +21,7 @@ from shared import clock, errors, globs
 from shared.apis.stv import EmoteNotFoundError, PartialEmote, PartialEmoteSet, StvClient, UnsatisfyingResultError
 from shared.concepts import loop, prefixed_logger
 from shared.models import db_row
-from utils import const, rewards
+from utils import const, rewards, web
 
 from .common_words import COMMON_WORDS
 from .live import EmoteSetWatcher
@@ -467,7 +467,7 @@ class SevenTVBase(Component):
         """Return the URL of the channel's 7TV page, or None if the bot serves no pages (the local adapter)."""
         if not isinstance(self.bot.adapter, StarletteAdapter) or broadcaster.name is None:
             return None
-        return f"{self.bot.domain}{CHANNEL_PAGE_PATH.format(channel=broadcaster.name)}"
+        return web.chat_link(f"{self.bot.domain}{CHANNEL_PAGE_PATH.format(channel=broadcaster.name)}")
 
     async def select_allow_common_words(self, broadcaster_id: str) -> bool:
         """Select broadcaster's allow common words boolean."""
