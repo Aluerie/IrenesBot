@@ -1,26 +1,15 @@
+# One pull request a month with the GitHub Actions updates. Only those: the Python packages can't go through Dependabot,
+# which checks out this repository alone, so `uv lock` fails on the `../Shared-Bot-Utilities` path dependency;
+# `make update` updates them instead. Merging deploys, after the checks pass.
 version: 2
 
-multi-ecosystem-groups:
-  uv-lock:
-    schedule:
-      interval: "monthly"
-      # interval: "cron"
-      # cronjob: "0 6 1 */3 *"
-    commit-message:
-      prefix: "🤖 Dependabot Chore:"
-
 updates:
-  - package-ecosystem: "uv"
-    directory: "/"
-    patterns: ["*"]
-    multi-ecosystem-group: "uv-lock"
-
   - package-ecosystem: "github-actions"
     directory: "/"
-    patterns: ["*"]
-    multi-ecosystem-group: "uv-lock"
-
-  - package-ecosystem: "pre-commit"
-    directory: "/"
-    patterns: ["*"]
-    multi-ecosystem-group: "uv-lock"
+    schedule:
+      interval: "monthly"
+    groups:
+      github-actions:
+        patterns: ["*"]
+    commit-message:
+      prefix: "⬆️"
