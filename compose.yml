@@ -23,7 +23,7 @@ services:
     # a fixed name instead of `irebot-irebot-1`, for `docker logs irebot` and the journal's CONTAINER_NAME
     container_name: irebot
 
-    # Docker starts it again whenever it exits (crash, freeze exit, `!restart`, reboot), except after `docker compose stop`
+    # Docker starts it again whenever it exits (crash, freeze exit, `!restart`, reboot), unless `docker compose stop`ped
     restart: unless-stopped
     # a tiny init process as PID 1, which passes signals on to the bot and reaps zombie processes
     init: true

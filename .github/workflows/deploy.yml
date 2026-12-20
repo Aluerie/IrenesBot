@@ -81,7 +81,7 @@ jobs:
           envs: IMAGE,TAGGED
           # `--wait` up to 5 min (the healthcheck's start period, plus some)
           command_timeout: 15m
-          script: |
+          script: | # shell
             set -e
             cd ./IrenesBot
             # compose.yml, and .git for the bot's commit messages (it's mounted into the container)
