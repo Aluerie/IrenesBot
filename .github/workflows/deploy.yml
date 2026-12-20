@@ -1,0 +1,53 @@
+name: Deploy
+
+on:
+  push:
+    branches:
+      - "main"
+  # weekly, so the image gets the base image's security updates even when nothing is pushed
+  # (the container is recreated only when the base image changed); GitHub pauses this after 60 days without commits
+  schedule:
+    - cron: "37 4 * * 1"
+  # the "Run workflow" button on GitHub
+  workflow_dispatch:
+
+jobs:
+  check:
+    # a broken commit must not reach the server
+    uses: ./.github/workflows/type_lint_test.yml
+    secrets: inherit
+
+  deploy:
+    needs: check
+    runs-on: ubuntu-latest
+    steps:
+      - name: Rebuilding and restarting the container
+        uses: appleboy/ssh-action@0ff4204d59e8e51228ff73bce53f80d53301dee2 # v1.2.5
+        with:
+          host: ${{ secrets.HOST }}
+          username: ${{ secrets.USERNAME }}
+          port: ${{ secrets.PORT }}
+          key: ${{ secrets.SSH_PRIVATE_KEY }}
+          # a cold build on the VPS takes a few minutes, and `--wait` up to 5 more (the healthcheck's start period)
+          command_timeout: 20m
+          script: |
+            set -e
+            cd ./IrenesBot
+            git pull --ff-only
+            # the image copies `shared-bot-utilities` from a checkout next to the bots, which all their deploys keep current.
+            # The other bots' deploys update this checkout too: take turns, so no `git pull` changes it mid-build
+            # and two concurrent `git pull`s don't fail to lock its refs.
+            (
+              flock 9
+              if [ -d ../Shared-Bot-Utilities ]; then git -C ../Shared-Bot-Utilities pull --ff-only
+              else git clone https://github.com/Aluerie/Shared-Bot-Utilities.git ../Shared-Bot-Utilities; fi
+              # `--pull`: a newer `python:3.15-slim` (security updates) if there is one, not the copy cached on the VPS;
+              # GIT_COMMIT: the image's revision label, for LalaBot's /versions
+              GIT_COMMIT=$(git rev-parse HEAD) docker compose build --pull
+            ) 9>../Shared-Bot-Utilities.lock
+            # recreates the container only when the image or compose.yml changed, then waits until it's healthy:
+            # a bot that crashes or never gets ready fails the deploy
+            docker compose up -d --wait --wait-timeout 300
+            # the image the new one replaced, now untagged; build cache unused for a week (`image prune` leaves it be)
+            docker image prune -f
+            docker builder prune -f --filter until=168h

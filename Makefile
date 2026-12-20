@@ -82,6 +82,12 @@ oauth:  # Print the OAuth links for the local adapter, to open while "make run" 
 	uv run src/main.py --adapter=local oauth-links
 
 
+.PHONY: docker
+.SILENT: docker
+docker:  # 🐳 Build and run the bot in Docker on the dev machine, against the dev-db (Ctrl+C stops it)
+	docker compose -f compose.yml -f compose.dev.yml up --build
+
+
 ##@ Linters, type-checkers, formatters and tests
 
 .PHONY: ruff
@@ -200,17 +206,16 @@ scp:  # Copy .env to the VPS
 .PHONY: logs
 .SILENT: logs
 logs:  # Follow the bot's log on the VPS live (Ctrl+C to stop)
-	ssh -t $(VPS) sudo journalctl -u irebot -f
+	ssh -t $(VPS) journalctl -t irebot -f
 
 
 .PHONY: status
 .SILENT: status
-# `-`: systemctl exits non-zero when the bot isn't running, which isn't a make error here.
-status:  # Show whether the bot is running on the VPS
-	-ssh $(VPS) systemctl status irebot --no-pager
+status:  # Show whether the bot's container is running and healthy on the VPS
+	ssh $(VPS) docker ps --all --filter name=^irebot$$
 
 
 .PHONY: restart
 .SILENT: restart
-restart:  # Restart the bot on the VPS
-	ssh $(VPS) sudo systemctl restart irebot
+restart:  # Restart the bot's container on the VPS
+	ssh $(VPS) docker restart irebot

@@ -5,7 +5,9 @@
 from __future__ import annotations
 
 import asyncio
+import os
 import re
+import signal
 from typing import TYPE_CHECKING, ClassVar, override
 
 import aiohttp
@@ -62,23 +64,8 @@ class Control(DevComponent):
 
     # --- PROCESS ------------------------------------------------------------------------------------------------------
 
-    @guards.is_production()
-    @commands.command(aliases=["kill"])
-    async def maintenance(self, ctx: Context) -> None:
-        """Kill the bot process on VPS.
-
-        Usable for bot testing so I don't have double responses.
-
-        Note that this will turn off the whole bot functionality so things like main bot alerts will also stop.
-        """
-        await ctx.send("Shutting down the bot in 3 2 1")
-        await asyncio.sleep(3.0)
-        try:
-            await asyncio.create_subprocess_shell("sudo systemctl stop irebot")
-        except Exception:
-            logger.exception("Failed to Stop the bot's process")
-            # it might not go off
-            await ctx.send("Something went wrong.")
+    # No command stops the bot: in Docker it can't stay stopped by itself (the container's restart policy starts it
+    # again), so stopping it for a while, e.g. to test without double responses, is LalaBot's `/stop irebot` in Discord.
 
     @guards.is_production()
     @commands.command(aliases=["restart"])
@@ -86,15 +73,12 @@ class Control(DevComponent):
         """Restart the bot process on VPS.
 
         Usable to restart the bot without logging to VPS machine or committing something.
+        The bot shuts down cleanly, as on `docker stop`, and the container's restart policy starts it again.
         """
         await ctx.send("Rebooting in 3 2 1")
         await asyncio.sleep(3.0)
-        try:
-            await asyncio.create_subprocess_shell("sudo systemctl restart irebot")
-        except Exception:
-            logger.exception("Failed to Restart the bot's process")
-            # it might not go off
-            await ctx.send("Something went wrong.")
+        # SIGTERM, not `runtime.request_restart`: its exit code means a failure, which LalaBot would alert as a crash
+        os.kill(os.getpid(), signal.SIGTERM)
 
     # --- MODULES ------------------------------------------------------------------------------------------------------
 

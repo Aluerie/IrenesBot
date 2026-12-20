@@ -98,13 +98,15 @@
 🌊 Process Managers
 ###################
 
-Personally, I use ``systemd`` for process managing.
+Personally, I run the bot in :iconify:`devicon:docker` Docker on my VPS, with Docker Compose.
 You can use anything you like though, even a simple manual :iconify:`devicon:python` ``python src/main.py``.
-My ``.service`` file is ``irebot.service`` in the repository root folder.
+My setup is ``Dockerfile`` and ``compose.yml`` in the repository root folder:
+Docker starts the bot again whenever it exits and checks that its event loop is alive (the healthcheck),
+and its logs go to the systemd journal (``journalctl -t irebot``).
 
 .. tip::
-   A good template for ``.service`` files can be found in `gist by @mikeshardmind <https://gist.github.com/mikeshardmind/4c88f17cc607e30be57a27a840fde617>`_. 
-   The options are explained pretty well at `freedesktop.org <https://www.freedesktop.org/software/systemd/man/latest/systemd.service.html>`_.
+   ``make docker`` runs the same image on your machine, with the test account and the local adapter
+   (``compose.dev.yml``). It needs ``../Shared-Bot-Utilities`` next to this repository, like the rest of the setup.
 
 .. _adapter_setup:
 

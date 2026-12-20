@@ -1,17 +1,13 @@
-# Ignore everything
-*
-
-# Allow files and directories
-!/Makefile
-!/uv.lock
-!/pyproject.toml
-!/src
-!/migrations
-
-
-# Ignore unnecessary files inside allowed directories
-**/*~
-**/*.log
+# The Dockerfile copies only src/ and migrations/ and mounts pyproject.toml and uv.lock,
+# but the build context is the whole folder: keep secrets and big folders out of it.
+.env
+.git
+.venv
+.temp
+_build
+assets
+docs
+ipynb
 **/__pycache__
-/src/devtools
-**/*.py[cod]
+.pytest_cache
+.ruff_cache

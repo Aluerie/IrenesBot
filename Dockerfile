@@ -1,21 +1,76 @@
-ARG PYTHON_BASE=3.14-slim-bookworm
-ARG UV_BASE=python3.14-bookworm-slim
+# syntax=docker/dockerfile:1
+# IreBot's image. Build it with compose (`docker compose build`), not plain `docker build`:
+# compose passes the `shared` build context, a checkout of Shared-Bot-Utilities next to this repository.
 
-FROM ghcr.io/astral-sh/uv:${UV_BASE} AS builder
+ARG PYTHON_IMAGE=python:3.15-slim-trixie
 
-ENV UV_PYTHON_DOWNLOADS=0
+# --- builder: installs the dependencies into a virtual environment ----------------------------------------------------
+FROM ${PYTHON_IMAGE} AS builder
 
-WORKDIR /irebot
+# uv itself, copied from its official image (pinned, so a new uv can't change a build by surprise)
+COPY --from=ghcr.io/astral-sh/uv:0.14.0 /uv /usr/local/bin/uv
 
-RUN apt-get update -y \
-    && apt-get install --no-install-recommends --no-install-suggests -y git \
+# twitchio, steamio and seven-tv-events are installed from git repositories (forks), so the build needs git;
+# some packages (e.g. lru-dict) have no wheels for Python 3.15 yet and are compiled from C, so it needs gcc too.
+# Both stay in this stage: the final image only gets the finished venv.
+RUN apt-get update \
+    && apt-get install --no-install-recommends --yes git build-essential \
     && rm -rf /var/lib/apt/lists/*
 
+# compile to .pyc now, so the bot doesn't do it on every start; copy files out of uv's cache (it's a mount, see below)
+# instead of linking to them; use the image's Python, never download one
+ENV UV_COMPILE_BYTECODE=1 \
+    UV_LINK_MODE=copy \
+    UV_PYTHON_DOWNLOADS=0
+
+# The same layout as on disk: uv.lock finds shared at `../Shared-Bot-Utilities`.
+WORKDIR /app/IreBot
+
+# 1) The third-party dependencies, which rarely change. Only pyproject.toml and uv.lock are mounted (not copied),
+#    so this layer is rebuilt only when they change; the cache mount keeps downloaded wheels between builds.
+#    `--frozen`: installs from uv.lock without checking it against shared's pyproject.toml, which isn't here yet.
 RUN --mount=type=cache,target=/root/.cache/uv \
-    --mount=type=bind,source=pyproject.toml,target=/irebot/pyproject.toml \
-    --mount=type=bind,source=uv.lock,target=/irebot/uv.lock \
-    uv sync --no-dev
+    --mount=type=bind,source=pyproject.toml,target=pyproject.toml \
+    --mount=type=bind,source=uv.lock,target=uv.lock \
+    uv sync --frozen --no-dev --no-install-project --no-install-package shared-bot-utilities
 
-COPY . .
+# 2) shared, which changes often. `--no-editable` installs it into the venv as a regular package,
+#    so the final image needs only the venv, not shared's sources. `--locked` fails if uv.lock is out of date.
+COPY --from=shared pyproject.toml README.md LICENSE /app/Shared-Bot-Utilities/
+COPY --from=shared src /app/Shared-Bot-Utilities/src
+RUN --mount=type=cache,target=/root/.cache/uv \
+    --mount=type=bind,source=pyproject.toml,target=pyproject.toml \
+    --mount=type=bind,source=uv.lock,target=uv.lock \
+    uv sync --locked --no-dev --no-install-project --no-editable
 
-CMD [ "uv", "run", "src/main.py"]
+# --- runtime: the venv and the bot's code, no uv, git or build leftovers ----------------------------------------------
+FROM ${PYTHON_IMAGE}
+
+WORKDIR /app/IreBot
+# the venv's `python` links to /usr/local/bin/python3.15, which this image has too, since both stages use the same base
+COPY --from=builder /app/IreBot/.venv .venv
+COPY migrations migrations
+COPY src src
+
+# the venv first on PATH, so `python` below is the venv's (not `uv run`: the bot is the container's main process);
+# unbuffered output, so log lines reach `docker logs`/journald right away;
+# the health file that `shared.runtime` touches every 10 s once the bot is ready
+ENV PATH=/app/IreBot/.venv/bin:$PATH \
+    PYTHONUNBUFFERED=1 \
+    BOT_HEALTH_FILE=/tmp/healthy
+
+# Not root. On the VPS, compose runs it as `ubuntu` (1001) instead, for PostgreSQL's peer authentication.
+USER 1000:1000
+
+# Healthy while the health file is fresh. The bot gets ready in about 40 s (Twitch, EventSub, Steam); 3 minutes of grace
+# (`start-period`); a frozen event loop stops the touches, and the bot then exits by itself (exit code 70).
+HEALTHCHECK --interval=30s --timeout=5s --start-period=180s --start-interval=5s --retries=3 \
+    CMD test $(( $(date +%s) - $(stat -c %Y /tmp/healthy) )) -lt 60
+
+CMD ["python", "src/main.py"]
+
+# The commit the image was built from, for LalaBot's /versions (compose passes `git rev-parse HEAD`).
+# Last, so a new commit only changes this metadata, not a layer. Every commit makes a new image, so the deploy
+# restarts the bot on every push, docs-only ones too, the way the systemd deploy did.
+ARG GIT_COMMIT=unknown
+LABEL org.opencontainers.image.revision=$GIT_COMMIT

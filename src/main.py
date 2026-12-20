@@ -72,7 +72,9 @@ async def start_the_bot(
                 is_test_account=is_test_account,
             ) as irebot,
         ):
-            await irebot.start()
+            # the tokens live in the database (`Bot.load_tokens`, `add_token`, `event_token_refreshed`):
+            # no TwitchIO's `.tio.tokens.json` copy on shutdown, which the container couldn't write anyway
+            await irebot.start(save_tokens=False)
     finally:
         watchdog_task.cancel()
 

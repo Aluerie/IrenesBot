@@ -1,7 +1,7 @@
 name: Type, Lint, Test
 
 on:
-  # `main` runs these checks as part of `deploy_service.yml` (which only deploys when they pass), not on its own.
+  # `main` runs these checks as part of `deploy.yml` (which only deploys when they pass), not on its own.
   push:
     branches-ignore:
       - main
