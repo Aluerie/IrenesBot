@@ -1,6 +1,7 @@
 # syntax=docker/dockerfile:1
-# IreBot's image. Build it with compose (`docker compose build`), not plain `docker build`:
-# compose passes the `shared` build context, a checkout of Shared-Bot-Utilities next to this repository.
+# IreBot's image. GitHub Actions builds it for the VPS (.github/workflows/deploy.yml); in dev, `make docker`.
+# Both pass the `shared` build context, a checkout of Shared-Bot-Utilities next to this repository, which plain
+# `docker build` needs too: `--build-context shared=../Shared-Bot-Utilities`.
 
 ARG PYTHON_IMAGE=python:3.15-slim-trixie
 
@@ -46,6 +47,9 @@ RUN --mount=type=cache,target=/root/.cache/uv \
 # --- runtime: the venv and the bot's code, no uv, git or build leftovers ----------------------------------------------
 FROM ${PYTHON_IMAGE}
 
+# links the image on ghcr.io to this repository (its page, README and permissions)
+LABEL org.opencontainers.image.source=https://github.com/Aluerie/IrenesBot
+
 WORKDIR /app/IreBot
 # the venv's `python` links to /usr/local/bin/python3.15, which this image has too, since both stages use the same base
 COPY --from=builder /app/IreBot/.venv .venv
@@ -54,9 +58,11 @@ COPY src src
 
 # the venv first on PATH, so `python` below is the venv's (not `uv run`: the bot is the container's main process);
 # unbuffered output, so log lines reach `docker logs`/journald right away;
+# a traceback in the log when the process dies of a fatal error (a segfault in a C extension), not only exit code 139;
 # the health file that `shared.runtime` touches every 10 s once the bot is ready
 ENV PATH=/app/IreBot/.venv/bin:$PATH \
     PYTHONUNBUFFERED=1 \
+    PYTHONFAULTHANDLER=1 \
     BOT_HEALTH_FILE=/tmp/healthy
 
 # Not root. On the VPS, compose runs it as `ubuntu` (1001) instead, for PostgreSQL's peer authentication.
@@ -69,8 +75,10 @@ HEALTHCHECK --interval=30s --timeout=5s --start-period=180s --start-interval=5s 
 
 CMD ["python", "src/main.py"]
 
-# The commit the image was built from, for LalaBot's /versions (compose passes `git rev-parse HEAD`).
+# The commit the image was built from (the deploy passes it): a label for LalaBot's /versions, and an environment
+# variable for the bot itself (`shared.gh`): the mounted .git may already be at a newer commit than the running one.
 # Last, so a new commit only changes this metadata, not a layer. Every commit makes a new image, so the deploy
 # restarts the bot on every push, docs-only ones too, the way the systemd deploy did.
 ARG GIT_COMMIT=unknown
 LABEL org.opencontainers.image.revision=$GIT_COMMIT
+ENV GIT_COMMIT=$GIT_COMMIT

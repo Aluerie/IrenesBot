@@ -5,49 +5,93 @@ on:
     branches:
       - "main"
   # weekly, so the image gets the base image's security updates even when nothing is pushed
-  # (the container is recreated only when the base image changed); GitHub pauses this after 60 days without commits
+  # (the container is recreated only when the base image changed: SOURCE_DATE_EPOCH below keeps the image identical
+  # otherwise); GitHub pauses this after 60 days without commits
   schedule:
     - cron: "37 4 * * 1"
   # the "Run workflow" button on GitHub
   workflow_dispatch:
 
+# one run at a time: a newer push waits instead of racing an older one to the VPS
+concurrency:
+  group: deploy
+  cancel-in-progress: false
+
+env:
+  IMAGE: ghcr.io/aluerie/irebot
+
 jobs:
   check:
-    # a broken commit must not reach the server
     uses: ./.github/workflows/type_lint_test.yml
     secrets: inherit
 
-  deploy:
+  build:
+    # a broken commit must not reach the server
     needs: check
+    # GitHub's ARM runner (free for public repositories): the VPS is ARM too, so a native build, no emulation
+    runs-on: ubuntu-24.04-arm
+    permissions:
+      contents: read
+      packages: write # push to ghcr.io
+    steps:
+      - uses: actions/checkout@v4
+      # the image copies `shared-bot-utilities` from a checkout next to the bot's folder (the `shared` build context)
+      - name: Clone Shared-Bot-Utilities
+        run: git clone --depth 1 https://github.com/Aluerie/Shared-Bot-Utilities.git ../Shared-Bot-Utilities
+      # the image's timestamps from the commit, not the build time: a rebuild of the same commit on the same base image
+      # then gives the same image, so the weekly run doesn't restart the bot for nothing
+      - name: Use the commit's time for the image
+        run: echo "SOURCE_DATE_EPOCH=$(git log -1 --format=%ct)" >> "$GITHUB_ENV"
+      - uses: docker/setup-buildx-action@v3
+      - uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - uses: docker/build-push-action@v6
+        with:
+          context: .
+          build-contexts: shared=${{ github.workspace }}/../Shared-Bot-Utilities
+          # a newer `python:3.15-slim` (security updates) if there is one
+          pull: true
+          push: true
+          # no provenance attestation: it records the build time, so every build would be a "new" image
+          provenance: false
+          build-args: GIT_COMMIT=${{ github.sha }}
+          tags: |
+            ${{ env.IMAGE }}:${{ github.sha }}
+            ${{ env.IMAGE }}:latest
+          # layers from earlier runs (GitHub's cache), so only what changed is rebuilt
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+
+  deploy:
+    needs: build
     runs-on: ubuntu-latest
     steps:
-      - name: Rebuilding and restarting the container
+      - name: Pulling the image and recreating the container
         uses: appleboy/ssh-action@0ff4204d59e8e51228ff73bce53f80d53301dee2 # v1.2.5
+        env:
+          TAGGED: ${{ env.IMAGE }}:${{ github.sha }}
         with:
           host: ${{ secrets.HOST }}
           username: ${{ secrets.USERNAME }}
           port: ${{ secrets.PORT }}
           key: ${{ secrets.SSH_PRIVATE_KEY }}
-          # a cold build on the VPS takes a few minutes, and `--wait` up to 5 more (the healthcheck's start period)
-          command_timeout: 20m
+          envs: IMAGE,TAGGED
+          # `--wait` up to 5 min (the healthcheck's start period, plus some)
+          command_timeout: 15m
           script: |
             set -e
             cd ./IrenesBot
+            # compose.yml, and .git for the bot's commit messages (it's mounted into the container)
             git pull --ff-only
-            # the image copies `shared-bot-utilities` from a checkout next to the bots, which all their deploys keep current.
-            # The other bots' deploys update this checkout too: take turns, so no `git pull` changes it mid-build
-            # and two concurrent `git pull`s don't fail to lock its refs.
-            (
-              flock 9
-              if [ -d ../Shared-Bot-Utilities ]; then git -C ../Shared-Bot-Utilities pull --ff-only
-              else git clone https://github.com/Aluerie/Shared-Bot-Utilities.git ../Shared-Bot-Utilities; fi
-              # `--pull`: a newer `python:3.15-slim` (security updates) if there is one, not the copy cached on the VPS;
-              # GIT_COMMIT: the image's revision label, for LalaBot's /versions
-              GIT_COMMIT=$(git rev-parse HEAD) docker compose build --pull
-            ) 9>../Shared-Bot-Utilities.lock
+            # the package is public (like the repository), so no `docker login`
+            docker pull "$TAGGED"
+            # `latest` on the VPS is the deployed image (compose.yml uses it), whatever ghcr.io's `latest` is by now
+            docker tag "$TAGGED" "$IMAGE"
             # recreates the container only when the image or compose.yml changed, then waits until it's healthy:
             # a bot that crashes or never gets ready fails the deploy
             docker compose up -d --wait --wait-timeout 300
-            # the image the new one replaced, now untagged; build cache unused for a week (`image prune` leaves it be)
-            docker image prune -f
-            docker builder prune -f --filter until=168h
+            # images no container uses, older than a week (newer ones stay for a quick rollback)
+            docker image prune -af --filter until=168h

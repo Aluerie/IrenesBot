@@ -1,21 +1,25 @@
 # IreBot as a Docker Compose service, set up for the VPS. In dev, add compose.dev.yml on top (`make docker`).
-# On the VPS:
-#   GIT_COMMIT=$(git rev-parse HEAD) docker compose up -d --build --wait
-#                                           build, start, and wait until the healthcheck says healthy
+# GitHub Actions builds the image and pushes it to ghcr.io, tagged with the commit; the deploy pulls it on the VPS
+# and tags it `latest` there, so `latest` on the VPS is always the deployed image. On the VPS:
+#   docker compose up -d --wait             start (or recreate after a change here), wait until healthy
 #   docker compose ps                       state and health
 #   docker compose logs -f                  follow the logs (also: journalctl -t irebot)
 #   docker compose restart / stop / down
+# Roll back to an earlier commit's image (ghcr.io keeps every one):
+#   docker pull ghcr.io/aluerie/irebot:<sha> && docker tag ghcr.io/aluerie/irebot:<sha> ghcr.io/aluerie/irebot
+#   docker compose up -d --wait
 services:
   irebot:
+    # only for `make docker` in dev; the VPS pulls the image that GitHub Actions built (.github/workflows/deploy.yml)
     build:
       context: .
       # Shared-Bot-Utilities, checked out next to this repository; the Dockerfile copies it with `COPY --from=shared`
       additional_contexts:
         shared: ../Shared-Bot-Utilities
       args:
-        # the commit, for the image's revision label (LalaBot's /versions); the deploy sets it
+        # the commit, for the image's label (LalaBot's /versions) and the bot's GIT_COMMIT; CI passes it
         GIT_COMMIT: ${GIT_COMMIT:-unknown}
-    image: irebot
+    image: ghcr.io/aluerie/irebot
     # a fixed name instead of `irebot-irebot-1`, for `docker logs irebot` and the journal's CONTAINER_NAME
     container_name: irebot
 
