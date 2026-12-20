@@ -93,5 +93,7 @@ jobs:
             # recreates the container only when the image or compose.yml changed, then waits until it's healthy:
             # a bot that crashes or never gets ready fails the deploy
             docker compose up -d --wait --wait-timeout 300
-            # images no container uses, older than a week (newer ones stay for a quick rollback)
-            docker image prune -af --filter until=168h
+            # this bot's images no container uses, older than a week (newer ones stay for a quick rollback).
+            # Only this bot's (its `source` label): other images on the VPS, like the VPN's locally built one, must
+            # survive even while their container is stopped.
+            docker image prune -af --filter until=168h --filter label=org.opencontainers.image.source=https://github.com/Aluerie/IrenesBot
