@@ -9,6 +9,22 @@ It installs `Shared-Bot-Utilities` from the sibling folder `../Shared-Bot-Utilit
 - `make docs` builds the docs, `make chat-emotes` refreshes the emotes that the docs' chat examples draw.
 - `make help` lists the rest (running the bot, VPS status and logs).
 
+## 🚀 Deploy
+
+A push to `main` deploys (`.github/workflows/deploy.yml`): `make ci`'s checks, then an arm64 image to
+`ghcr.io/aluerie/irebot`, then `docker compose up` on the VPS. A broken commit never deploys,
+but a passing one goes live right away. CI clones `Shared-Bot-Utilities` from GitHub's `main`,
+so push a change there before the bot change that needs it (`make commit` does both, in that order).
+Dota2Bot's API models live in `shared.apis.dota2bot`: a change there touches both bots.
+
+## 📐 Conventions
+
+- Commits use [gitmoji](https://gitmoji.dev/): a Unicode emoji, then a short imperative summary,
+  e.g. `✨ Add !played`, `🐛 Fix the weather for cities with spaces`.
+- Logging is loguru with `{}` placeholders, not `%s`. Exceptions and their policy live in `shared.errors`.
+- Silence a ruff rule by name, not by code: `# ruff: ignore[blind-except]`, not `# noqa: BLE001`.
+- Say "dev" (the dev machine) and "prod" (the VPS, `BOT_ENV=prod`). Don't write "at home".
+
 ## 💬 Chat messages
 
 - Links the bot posts go without `https://` and `www.`: Twitch chat makes `speedrun.com/...` clickable on
