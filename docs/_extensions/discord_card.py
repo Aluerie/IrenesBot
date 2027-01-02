@@ -94,7 +94,7 @@ def discord_card(*, title: str, description: str, page_url: str, site_url: str, 
 def add_discord_card(
     app: Sphinx,
     pagename: str,
-    templatename: str,  # ruff: ignore[unused-function-argument]
+    templatename: str,  # ruff: ignore[unused-function-parameter]
     context: dict[str, Any],
     doctree: nodes.document | None,
 ) -> None:

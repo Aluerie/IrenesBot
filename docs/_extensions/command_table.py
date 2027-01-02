@@ -190,11 +190,11 @@ class DropUndocumentedGroups(SphinxPostTransform):
     """Remove the rows of group commands that have no section in the docs, e.g. ``!7tv cycle``."""
 
     default_priority = 5  # before Sphinx resolves the references (10)
-    builders: ClassVar = ()  # every builder  # ty: ignore[invalid-attribute-override]
+    builders: ClassVar = ()  # every builder  # ty: ignore[incompatible-attribute-override]
 
     @override
     def run(self, **kwargs: Any) -> None:
-        labels = self.env.get_domain("std").anonlabels  # ty: ignore[unresolved-attribute]
+        labels = self.env.get_domain("std").anonlabels  # ty: ignore[missing-attribute]
         for xref in list(self.document.findall(addnodes.pending_xref)):
             if xref.get(GROUP_ATTRIBUTE) and xref["reftarget"] not in labels:
                 row = xref.parent
@@ -204,8 +204,8 @@ class DropUndocumentedGroups(SphinxPostTransform):
 
 
 def keep_undocumented_commands_as_text(
-    app: Sphinx,  # ruff: ignore[unused-function-argument]
-    env: BuildEnvironment,  # ruff: ignore[unused-function-argument]
+    app: Sphinx,  # ruff: ignore[unused-function-parameter]
+    env: BuildEnvironment,  # ruff: ignore[unused-function-parameter]
     node: nodes.Element,
     contnode: nodes.Element,
 ) -> nodes.Element | None:

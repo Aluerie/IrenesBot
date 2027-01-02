@@ -87,7 +87,7 @@ def _check_result(value: object) -> Number:
     if isinstance(value, int) and value.bit_length() > MAX_BITS:
         msg = "The number is too big."
         raise errors.BadUserInputError(msg)
-    return value  # ty: ignore[invalid-return-type]
+    return value  # ty: ignore[invalid-explicit-return]
 
 
 def _check_power(base: Number, exponent: Number) -> None:

@@ -247,7 +247,7 @@ class SearchEmoteConverter(commands.Converter[PartialEmote]):
     """
 
     @override
-    async def convert(self, ctx: Context, emote_id_link_or_name: str) -> PartialEmote:  # ty: ignore[invalid-method-override]
+    async def convert(self, ctx: Context, emote_id_link_or_name: str) -> PartialEmote:  # ty: ignore[incompatible-method-override]
         """Convert `user_input` to 7TV emote_id."""
         return await parse_emote(ctx.bot.stv, emote_id_link_or_name)
 
@@ -261,7 +261,7 @@ class UserEmoteConverter(commands.Converter[PartialEmote]):
     """
 
     @override
-    async def convert(self, ctx: Context, emote_id_link_or_name: str) -> PartialEmote:  # ty: ignore[invalid-method-override]
+    async def convert(self, ctx: Context, emote_id_link_or_name: str) -> PartialEmote:  # ty: ignore[incompatible-method-override]
         """Convert `user_input` to 7TV emote_id."""
         return await parse_emote(ctx.bot.stv, emote_id_link_or_name, ctx.broadcaster.id)
 
@@ -400,7 +400,7 @@ class SevenTVBase(Component):
 
         Just a convenience so we don't query database each redemption.
         """
-        query = f"SELECT reward_id FROM {reward.table}"  # ruff: ignore[hardcoded-sql-expression]
+        query = f"SELECT reward_id FROM {reward.table}"  # ruff: ignore[suspicious-sql-string-construction]
         reward.cache = {r for (r,) in await self.bot.pool.fetch(query)}
 
     @loop(seconds=10)
@@ -409,7 +409,7 @@ class SevenTVBase(Component):
         try:
             for literal in self.rewards:
                 await self.fill_cache(literal)
-        except Exception:  # ruff: ignore[blind-except]
+        except Exception:  # ruff: ignore[catch-exception-or-base-exception]
             return
         else:
             self.caches_ready.set()
@@ -425,11 +425,11 @@ class SevenTVBase(Component):
         * "Add permanent emote"
         """
         for reward in self.rewards:
-            query = f"SELECT reward_id, broadcaster_id FROM {reward.table}"  # ruff: ignore[hardcoded-sql-expression]
+            query = f"SELECT reward_id, broadcaster_id FROM {reward.table}"  # ruff: ignore[suspicious-sql-string-construction]
             for row in await self.bot.pool.fetch(query):
                 try:
                     await self.process_redemption_queue(reward, row["broadcaster_id"], row["reward_id"])
-                except Exception as error:  # ruff: ignore[blind-except], one broken channel must not stop the others
+                except Exception as error:  # ruff: ignore[catch-exception-or-base-exception], one broken channel must not stop the others
                     embed = discord.Embed(
                         colour=0x345245,
                         title=f"7TV: re-checking the {reward.name!r} queue failed",
@@ -534,7 +534,7 @@ class SevenTVBase(Component):
 
     async def validate_reward_exists(self, reward: Reward, broadcaster_id: str) -> None:
         """Validate whether the broadcaster has reward within the database."""
-        query = f"SELECT COUNT(1) FROM {reward.table} WHERE broadcaster_id = $1"  # ruff: ignore[hardcoded-sql-expression]
+        query = f"SELECT COUNT(1) FROM {reward.table} WHERE broadcaster_id = $1"  # ruff: ignore[suspicious-sql-string-construction]
         count: int = await self.bot.pool.fetchval(query, broadcaster_id)
         if count == 0:
             msg = self.NO_REWARD_ERROR_MSG.format(reward.name)
@@ -660,7 +660,7 @@ class SevenTVBase(Component):
             self.rewards_being_replaced.discard(removed.id)
             return
         for reward in self.rewards:
-            query = f"SELECT broadcaster_id FROM {reward.table} WHERE reward_id = $1"  # ruff: ignore[hardcoded-sql-expression]
+            query = f"SELECT broadcaster_id FROM {reward.table} WHERE reward_id = $1"  # ruff: ignore[suspicious-sql-string-construction]
             if await self.bot.pool.fetchval(query, removed.id) is None:
                 continue
             await removed.respond(
@@ -696,7 +696,7 @@ class SevenTVBase(Component):
             msg = "Custom reward prompt is not allowed to be more than 200 characters"
             raise ValueError(msg)
 
-        query = f"SELECT reward_id FROM {reward.table} WHERE broadcaster_id = $1"  # ruff: ignore[hardcoded-sql-expression]
+        query = f"SELECT reward_id FROM {reward.table} WHERE broadcaster_id = $1"  # ruff: ignore[suspicious-sql-string-construction]
         old_reward_id: str | None = await self.bot.pool.fetchval(query, ctx.broadcaster.id)
 
         # Validate database data
@@ -740,7 +740,7 @@ class SevenTVBase(Component):
             VALUES ($1, $2)
             ON CONFLICT (broadcaster_id)
                 DO UPDATE SET reward_id = $2
-        """  # ruff: ignore[hardcoded-sql-expression], table is developer-given.
+        """  # ruff: ignore[suspicious-sql-string-construction], table is developer-given.
         await self.bot.pool.execute(query, ctx.broadcaster.id, custom_reward.id)
 
         await self.fill_cache(reward)
@@ -754,7 +754,7 @@ class SevenTVBase(Component):
 
     async def get_custom_reward(self, reward: Reward, broadcaster: twitchio.PartialUser) -> twitchio.CustomReward:
         """Get custom reward helper."""
-        query = f"SELECT reward_id FROM {reward.table} WHERE broadcaster_id = $1"  # ruff: ignore[hardcoded-sql-expression]
+        query = f"SELECT reward_id FROM {reward.table} WHERE broadcaster_id = $1"  # ruff: ignore[suspicious-sql-string-construction]
         reward_id: str | None = await self.bot.pool.fetchval(query, broadcaster.id)
         if reward_id is None:
             msg = f"Broadcaster does not have {reward.name} channel points reward set up {self.EMOTE}"

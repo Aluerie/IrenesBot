@@ -70,7 +70,7 @@ class LanguageConverter(commands.Converter[str]):
     """Convert a language code or English language name, e.g. ``fr`` or ``French``, to a language code."""
 
     @override
-    async def convert(self, ctx: Context, arg: str) -> str:  # ty: ignore[invalid-method-override]
+    async def convert(self, ctx: Context, arg: str) -> str:  # ty: ignore[incompatible-method-override]
         """Convert ``arg`` to a language code supported by Google Translate."""
         language = arg.strip().lower()
         if language in translate.LANGUAGES:

@@ -116,7 +116,7 @@ class EmoteStats(SevenTVBase):
         for broadcaster_id, emote_set_id in await self.bot.pool.fetch(query):
             try:
                 emotes = await PartialEmoteSet(self.bot.stv, emote_set_id).fetch_all_emotes()
-            except Exception:  # ruff: ignore[blind-except], one broken emote set must not stop the others
+            except Exception:  # ruff: ignore[catch-exception-or-base-exception], one broken emote set must not stop the others
                 if broadcaster_id not in self.alias_refresh_failures:
                     self.alias_refresh_failures.add(broadcaster_id)
                     log.exception("Can't fetch 7TV emote set {} to count its emotes in chat", emote_set_id)

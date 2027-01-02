@@ -98,7 +98,7 @@ def chunk_parts(parts: list[str], *, separator: str, limit: int) -> Iterator[str
     """
     current = ""
     for part in parts:
-        part = part[:limit]  # ruff: ignore[redefined-loop-name]
+        part = part[:limit]  # ruff: ignore[redefined-for-or-with-target]
         candidate = f"{current}{separator}{part}" if current else part
         if current and len(candidate) > limit:
             yield current

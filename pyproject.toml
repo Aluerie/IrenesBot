@@ -74,7 +74,7 @@ all = "error"
 dynamic-function-decorator-return = "ignore" # TwitchIO's decorators return `Any`
 possibly-missing-import = "ignore" # False positives, maybe we'll try it later.
 unsound-assignment = "ignore" # `Any` is fine
-unsound-return-statement = "ignore" # `Any` is fine
+unsound-return = "ignore" # `Any` is fine
 unsound-yield = "ignore" # `Any` is fine
 
 
@@ -93,28 +93,28 @@ ignore = [
     "indentation-with-invalid-multiple",
     "indentation-with-invalid-multiple-comment",
     "over-indented",
-    "incorrect-blank-line-before-class",
+    "incorrect-blank-line-before-class-docstring",
     "docstring-tab-indentation",
-    "triple-single-quotes",
+    "unconventional-docstring-quotes",
     "bad-quotes-inline-string",
     "bad-quotes-multiline-string",
     "bad-quotes-docstring",
     "avoidable-escaped-quote",
     "unnecessary-escaped-quote",
     "missing-trailing-comma",
-    "prohibited-trailing-comma",
+    "unnecessary-trailing-comma",
     "multi-line-implicit-string-concatenation",
     # Docstring related
-    "docstring-missing-exception",
-    "docstring-missing-returns",
-    "docstring-missing-yields",
+    "undocumented-raised-exception",
+    "missing-docstring-returns-section",
+    "missing-docstring-yields-section",
     "undocumented-magic-method",
     # Complexity memes
     "complex-structure",
-    "too-many-arguments",
+    "too-many-parameters",
     "too-many-branches",
     "too-many-locals",
-    "too-many-positional-arguments",
+    "too-many-positional-parameters",
     "too-many-public-methods",
     "too-many-return-statements",
     "too-many-statements",
@@ -129,23 +129,23 @@ ignore = [
     "commented-out-code",
     "implicit-namespace-package", # Annoying rule, it doesn't know what **I** want to be an implicit namespace-package
     "magic-value-comparison", # I hate this rule (quoting @AbstractUmbra)
-    "no-self-use",
+    "unused-self",
     "non-empty-init-module", # we do some stuff here
     "suspicious-non-cryptographic-random-usage",
-    "undefined-local-with-import-star",
-    "undefined-local-with-import-star-usage",
+    "star-import",
+    "possibly-undefined-name-with-star-import",
     # Logging: we use `loguru` with `{}` formatting, these rules assume standard `logging` with `%s` formatting
-    "logging-too-many-args",
-    "logging-too-few-args",
+    "logging-too-many-arguments",
+    "logging-too-few-arguments",
 ]
 extend-select = [
     # NumPy Doc convention turns these rules off
-    "multi-line-summary-first-line",
-    "undocumented-param",
+    "multiline-docstring-summary-on-separate-line",
+    "undocumented-parameter",
 ]
 unfixable = [
     "commented-out-code",
-    "unused-noqa",
+    "unused-suppression-comment",
 ]
 flake8-quotes.inline-quotes = "double"
 logger-objects = ["loguru.logger"] # so `blind-except` etc. know `logger.exception` logs the traceback
@@ -157,19 +157,19 @@ logger-objects = ["loguru.logger"] # so `blind-except` etc. know `logger.excepti
     "D",
     "missing-copyright-notice",
     "print",
-    "p-print",
-    "unused-method-argument",
-    "unused-noqa",
+    "pprint",
+    "unused-method-parameter",
+    "unused-suppression-comment",
 ]
 "src/ext/*.py" = [
-    "undocumented-param", # I don't want to document all the `ctx: IreContext`
+    "undocumented-parameter", # I don't want to document all the `ctx: IreContext`
 ]
 "tests/*.py" = [
     "D",
     "DOC",
     "ARG",                    # fixtures and fakes often take arguments they don't use
     "private-member-access",       # tests poke at private members
-    "hardcoded-password-func-arg", # fake credentials
+    "hardcoded-password-argument", # fake credentials
     "unused-async",           # fake coroutines stand in for real async APIs
     "pytest-fixture-autouse",
 ]

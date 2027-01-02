@@ -168,7 +168,7 @@ class ChannelSetup(SevenTVBase):
         for (broadcaster_id,) in await self.bot.pool.fetch("SELECT broadcaster_id FROM stv_users"):
             try:
                 await self.refresh_stv_editors(broadcaster_id)
-            except Exception:  # ruff: ignore[blind-except], one broken channel must not stop the others
+            except Exception:  # ruff: ignore[catch-exception-or-base-exception], one broken channel must not stop the others
                 # e.g. the streamer unlinked their Twitch from 7TV; the next refresh tries again
                 log.exception("Failed to refresh the 7TV editors of broadcaster {}", broadcaster_id)
 
@@ -204,7 +204,7 @@ class ChannelSetup(SevenTVBase):
 
     @is_broadcaster_dev_or_editor()
     @stv_settings.command(name="allow-common-words", aliases=["allowcommonwords"])  # cSpell: ignore: allowcommonwords
-    async def stv_settings_allowcommonwords(self, ctx: Context, new_state: bool | None = None) -> None:  # ruff: ignore[boolean-type-hint-positional-argument]
+    async def stv_settings_allowcommonwords(self, ctx: Context, new_state: bool | None = None) -> None:  # ruff: ignore[boolean-annotated-positional-parameter]
         """💬 Set whether common words can be emote aliases in this channel.
 
         Parameters

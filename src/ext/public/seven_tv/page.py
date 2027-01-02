@@ -165,7 +165,7 @@ class ChannelPage(EmoteStats):
             return cached.response
         try:
             response = await self._render(login)
-        except Exception:  # ruff: ignore[blind-except], the visitor gets an error page, developers get the log
+        except Exception:  # ruff: ignore[catch-exception-or-base-exception], the visitor gets an error page, developers get the log
             log.exception("Failed to render the 7TV page of {}", login)
             return page("Error", "<h1>💥 Something went wrong</h1><p>Try again in a minute.</p>", status=500)
         self.page_cache[login] = _CachedPage(response, now + dt.timedelta(seconds=CACHE_SECONDS))

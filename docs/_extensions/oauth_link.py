@@ -35,7 +35,7 @@ class OAuthLink(SphinxDirective):
     """
 
     required_arguments = 1
-    option_spec: ClassVar = {  # ty: ignore[invalid-attribute-override]
+    option_spec: ClassVar = {  # ty: ignore[incompatible-attribute-override]
         "adapter": lambda argument: directives.choice(argument, [adapter.name for adapter in AdapterEnum]),
     }
 

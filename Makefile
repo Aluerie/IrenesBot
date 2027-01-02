@@ -108,6 +108,10 @@ format:  # 🎨 Format the code with Ruff
 	uv run ruff format $(sources)
 
 
+.PHONY: fix
+fix: format  # 🧹 Same as "make format"
+
+
 .PHONY: ty
 .SILENT: ty
 ty:  # 🏷️ Run the type-checker (ty)

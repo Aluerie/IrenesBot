@@ -43,7 +43,7 @@ class Fun(Component):
 
            AliceChatter: !coin
            IrenesBot: ⚪ Heads
-        """  # ruff: ignore[missing-trailing-period]
+        """  # ruff: ignore[docstring-summary-without-period]
         if random.random() < COIN_EDGE_CHANCE:
             await ctx.send("😱 The coin landed on its edge! Nobody wins.")
             return

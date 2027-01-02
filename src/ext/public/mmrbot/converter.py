@@ -294,6 +294,6 @@ class PlayerConverter(commands.Converter[MatchPlayer]):
     """
 
     @override
-    async def convert(self, ctx: Context, argument: str) -> MatchPlayer:  # ty: ignore[invalid-method-override]
+    async def convert(self, ctx: Context, argument: str) -> MatchPlayer:  # ty: ignore[incompatible-method-override]
         mmrbot = cast("MMRBotBase", ctx.component)
         return await mmrbot.get_match_player(ctx.broadcaster.id, argument)

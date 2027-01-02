@@ -53,19 +53,6 @@ class Socials(PersonalComponent):
         await ctx.send(f"{const.Stv.discord} discord.gg/K8FuDeP")
 
     @commands.command()
-    async def donate(self, ctx: Context) -> None:
-        """💸 Show the link to Irene's donation page.
-
-        Examples
-        --------
-        .. twitch-chat::
-
-           CharlotteChatter: !donate
-           IrenesBot: donationalerts.com/r/irene_adler__
-        """
-        await ctx.send("donationalerts.com/r/irene_adler__")  # cSpell: ignore donationalerts
-
-    @commands.command()
     async def followage(self, ctx: Context) -> None:  # cSpell: ignore followage
         """📆 Show how long you've followed the channel.
 
@@ -91,19 +78,6 @@ class Socials(PersonalComponent):
            IrenesBot: @ChloeChatter is now lurking DankLurk Have fun donkHappy
         """
         await ctx.send(f"{ctx.chatter.mention} is now lurking {const.Stv.DankLurk} Have fun {const.Stv.donkHappy}")
-
-    @commands.command()
-    async def nomic(self, ctx: Context) -> None:
-        """🔇 Point chat to the FAQ about why there's no mic.
-
-        Examples
-        --------
-        .. twitch-chat::
-
-           CharlotteChatter: !nomic
-           IrenesBot: Please read info below the stream, specifically, FAQ
-        """
-        await ctx.send("Please read info below the stream, specifically, FAQ")
 
     @commands.command(aliases=["pcparts", "specs"])  # cSpell: ignore pcparts
     async def pc(self, ctx: Context) -> None:
@@ -140,9 +114,22 @@ class Socials(PersonalComponent):
         .. twitch-chat::
 
            CharlotteChatter: !vods
-           IrenesBot: youtube.com/@AluerieVODS/ Cinema
+           IrenesBot: youtube.com/@AluerieVODS Cinema
         """
-        await ctx.send(f"youtube.com/@AluerieVODS/ {const.Stv.Cinema}")
+        await ctx.send(f"youtube.com/@AluerieVODS {const.Stv.Cinema}")
+
+    @commands.command(aliases=["yt"])
+    async def youtube(self, ctx: Context) -> None:
+        """📺 Show the link to Irene's YouTube channel.
+
+        Examples
+        --------
+        .. twitch-chat::
+
+           CharlotteChatter: !vods
+           IrenesBot: youtube.com/@Aluerie Cinema
+        """
+        await ctx.send(f"youtube.com/@Aluerie {const.Stv.Cinema}")
 
 
 async def setup(bot: Bot) -> None:

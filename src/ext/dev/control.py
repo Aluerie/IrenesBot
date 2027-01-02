@@ -218,7 +218,7 @@ class Control(DevComponent):
             return
         try:
             await self.bot.pool.fetchval("SELECT 1")
-        except Exception as exc:  # ruff: ignore[blind-except] any database failure just means "not healthy"
+        except Exception as exc:  # ruff: ignore[catch-exception-or-base-exception] any database failure just means "not healthy"
             logger.warning("Healthcheck: skipping the ping, the database doesn't answer: {!r}", exc)
             return
         if (problem := await self.check_tunnel()) is not None:
